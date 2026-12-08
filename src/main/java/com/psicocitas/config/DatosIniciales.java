@@ -14,6 +14,9 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
+import com.psicocitas.domain.horario;
+import com.psicocitas.repository.horarioRepository;
+import java.time.LocalTime;
 
 @Component
 @Profile("demo")
@@ -25,6 +28,7 @@ public class DatosIniciales implements CommandLineRunner {
     private final especialidadRepository especialidadRepository;
     private final estadoCitaRepository estadoCitaRepository;
     private final usuarioService usuarioService;
+    private final horarioRepository horarioRepository;
 
     @Override
     @Transactional
@@ -39,36 +43,40 @@ public class DatosIniciales implements CommandLineRunner {
         crearEspecialidad("Psicologia clinica");
 
         crearPsicologo(
-            "Valentina", "Ruiz",
-            "valentina@example.com",
-            "Ansiedad y gestion emocional"
+                "Valentina", "Ruiz",
+                "valentina@example.com",
+                "Ansiedad y gestion emocional"
         );
 
         crearPsicologo(
-            "Mateo", "Castillo",
-            "mateo@example.com",
-            "Terapia cognitivo-conductual"
+                "Mateo", "Castillo",
+                "mateo@example.com",
+                "Terapia cognitivo-conductual"
         );
 
         crearPsicologo(
-            "Lucia", "Herrera",
-            "lucia@example.com",
-            "Autoestima y relaciones"
+                "Lucia", "Herrera",
+                "lucia@example.com",
+                "Autoestima y relaciones"
         );
+
+        psicologoRepository.findByActivoTrue()
+                .forEach(p -> crearHorarios(p.getIdPsicologo()));
+
     }
 
     private especialidad crearEspecialidad(String nombre) {
 
         return especialidadRepository.findAll()
-            .stream()
-            .filter(e -> e.getNombre().equalsIgnoreCase(nombre))
-            .findFirst()
-            .orElseGet(() -> {
-                especialidad nueva = new especialidad();
-                nueva.setNombre(nombre);
-                nueva.setActivo(true);
-                return especialidadRepository.save(nueva);
-            });
+                .stream()
+                .filter(e -> e.getNombre().equalsIgnoreCase(nombre))
+                .findFirst()
+                .orElseGet(() -> {
+                    especialidad nueva = new especialidad();
+                    nueva.setNombre(nombre);
+                    nueva.setActivo(true);
+                    return especialidadRepository.save(nueva);
+                });
     }
 
     private void crearEstado(String nombre) {
@@ -89,25 +97,25 @@ public class DatosIniciales implements CommandLineRunner {
         especialidad esp = crearEspecialidad(nombreEspecialidad);
 
         usuario cuenta = usuarioRepository
-            .findByCorreoIgnoreCase(correo)
-            .orElseGet(() -> {
+                .findByCorreoIgnoreCase(correo)
+                .orElseGet(() -> {
 
-                usuario nuevo = new usuario();
+                    usuario nuevo = new usuario();
 
-                nuevo.setNombre(nombre);
-                nuevo.setApellidos(apellidos);
-                nuevo.setCorreo(correo);
-                nuevo.setRol("PSICOLOGO");
-                nuevo.setActivo(true);
+                    nuevo.setNombre(nombre);
+                    nuevo.setApellidos(apellidos);
+                    nuevo.setCorreo(correo);
+                    nuevo.setRol("PSICOLOGO");
+                    nuevo.setActivo(true);
 
-                usuarioService.guardar(nuevo, "CalmaDemo2026!");
+                    usuarioService.guardar(nuevo, "CalmaDemo2026!");
 
-                return nuevo;
-            });
+                    return nuevo;
+                });
 
         if (!"PSICOLOGO".equals(cuenta.getRol())) {
             throw new IllegalStateException(
-                "La cuenta de prueba tiene un rol incorrecto"
+                    "La cuenta de prueba tiene un rol incorrecto"
             );
         }
 
@@ -124,4 +132,50 @@ public class DatosIniciales implements CommandLineRunner {
             psicologoRepository.save(profesional);
         }
     }
+
+    private void crearHorarios(Integer idPsicologo) {
+
+        String[] dias = {
+            "Lunes",
+            "Martes",
+            "Miércoles",
+            "Jueves",
+            "Viernes",
+            "Sábado",
+            "Domingo"
+        };
+
+        var horariosExistentes = horarioRepository
+                .findByIdPsicologoOrderByIdHorarioAsc(idPsicologo);
+
+        for (int i = 0; i < dias.length; i++) {
+
+            String dia = dias[i];
+
+            boolean existe = horariosExistentes.stream()
+                    .anyMatch(h -> dia.equalsIgnoreCase(h.getDiaSemana()));
+
+            if (existe) {
+                continue;
+            }
+
+            horario nuevo = new horario();
+
+            nuevo.setIdPsicologo(idPsicologo);
+            nuevo.setDiaSemana(dia);
+            nuevo.setActivo(i < 5);
+            nuevo.setDuracionSesion(50);
+
+            nuevo.setHoraInicio(LocalTime.of(9, 0));
+
+            if (i == 4) {
+                nuevo.setHoraFin(LocalTime.of(14, 0));
+            } else {
+                nuevo.setHoraFin(LocalTime.of(18, 0));
+            }
+
+            horarioRepository.save(nuevo);
+        }
+    }
+
 }
