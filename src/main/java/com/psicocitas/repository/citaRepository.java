@@ -1,4 +1,3 @@
-
 package com.psicocitas.repository;
 
 import com.psicocitas.domain.cita;
@@ -23,6 +22,11 @@ public interface citaRepository
 
     List<cita> findByIdPacienteAndFechaGreaterThanEqualOrderByFechaAscHoraAsc(
             Integer idPaciente,
+            LocalDate fecha
+    );
+
+    List<cita> findByIdPsicologoAndFecha(
+            Integer idPsicologo,
             LocalDate fecha
     );
 }
