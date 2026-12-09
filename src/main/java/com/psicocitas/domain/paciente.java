@@ -21,6 +21,10 @@ public class paciente implements Serializable {
     @Column(name = "id_paciente")
     private Integer idPaciente;
 
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_usuario", unique = true)
+    private usuario usuario;
+
     @NotBlank
     @Size(max = 50)
     private String nombre;
@@ -41,4 +45,3 @@ public class paciente implements Serializable {
     @Column(nullable = false)
     private boolean activo = true;
 }
-

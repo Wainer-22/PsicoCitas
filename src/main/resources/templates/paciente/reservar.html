@@ -35,7 +35,7 @@
                 ⌂ &nbsp; Inicio
             </a>
 
-            <a href="#">
+            <a th:href="@{/paciente/citas}">
                 ▦ &nbsp; Mis citas
             </a>
 
@@ -100,60 +100,30 @@
 
                                 <div class="profesionales">
 
-                                    <label class="profesional">
+                                    <p th:if="${#lists.isEmpty(psicologos)}">
+                                        No hay profesionales disponibles.
+                                    </p>
+
+                                    <label class="profesional"
+                                           th:each="p, iter : ${psicologos}">
                                         <input type="radio"
                                                name="idPsicologo"
-                                               value="1"
-                                               th:checked="${idPsicologo == 1}">
+                                               th:value="${p.idPsicologo}"
+                                               th:checked="${idPsicologo == p.idPsicologo}"
+                                               required>
 
-                                        <span class="mini-avatar verde">
-                                            VR
+                                        <span class="mini-avatar"
+                                              th:classappend="${iter.index % 3 == 0 ? 'verde' : (iter.index % 3 == 1 ? 'naranja' : 'morado')}"
+                                              th:text="${#strings.substring(p.usuario.nombre, 0, 1) + #strings.substring(p.usuario.apellidos, 0, 1)}">
+                                            P
                                         </span>
 
-                                        <strong>
-                                            Dra. Valentina Ruiz
+                                        <strong th:text="${p.usuario.nombre + ' ' + p.usuario.apellidos}">
+                                            Profesional
                                         </strong>
 
-                                        <small>
-                                            Ansiedad y gestión emocional
-                                        </small>
-                                    </label>
-
-                                    <label class="profesional">
-                                        <input type="radio"
-                                               name="idPsicologo"
-                                               value="2"
-                                               th:checked="${idPsicologo == 2}">
-
-                                        <span class="mini-avatar naranja">
-                                            MC
-                                        </span>
-
-                                        <strong>
-                                            Dr. Mateo Castillo
-                                        </strong>
-
-                                        <small>
-                                            Terapia cognitivo-conductual
-                                        </small>
-                                    </label>
-
-                                    <label class="profesional">
-                                        <input type="radio"
-                                               name="idPsicologo"
-                                               value="3"
-                                               th:checked="${idPsicologo == 3}">
-
-                                        <span class="mini-avatar morado">
-                                            LH
-                                        </span>
-
-                                        <strong>
-                                            Dra. Lucía Herrera
-                                        </strong>
-
-                                        <small>
-                                            Autoestima y relaciones
+                                        <small th:text="${p.especialidad.nombre}">
+                                            Especialidad
                                         </small>
                                     </label>
 
@@ -190,7 +160,8 @@
                                        required>
 
                                 <button type="submit"
-                                        class="btn-consultar">
+                                        class="btn-consultar"
+                                        th:disabled="${#lists.isEmpty(psicologos)}">
                                     Consultar disponibilidad
                                 </button>
 
