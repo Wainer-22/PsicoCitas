@@ -41,6 +41,7 @@ public class reservaService {
     private final pacienteRepository pacienteRepository;
     private final psicologoRepository psicologoRepository;
     private final horarioRepository horarioRepository;
+    private final transaccionCitaService transaccionCitaService;
     private final EntityManager entityManager;
 
     private static final ZoneId ZONA =
@@ -251,7 +252,23 @@ public class reservaService {
         nueva.setModalidad(modalidad);
         nueva.setEstado("PROGRAMADA");
 
-        return citaRepository.saveAndFlush(nueva);
+        cita guardada =
+                citaRepository.saveAndFlush(nueva);
+
+        // Registrar la reservacion en la bitacora.
+        transaccionCitaService.registrar(
+                guardada.getIdCita(),
+                idUsuario,
+                "RESERVACION",
+                null,
+                null,
+                guardada.getFecha(),
+                guardada.getHora(),
+                null,
+                guardada.getEstado()
+        );
+
+        return guardada;
     }
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
@@ -262,7 +279,6 @@ public class reservaService {
         paciente pacienteActual =
                 obtenerPaciente(idUsuario);
 
-        // Buscar exclusivamente las citas del paciente.
         cita citaActual = citaRepository
                 .findByIdCitaAndIdPaciente(
                         idCita,
@@ -275,14 +291,12 @@ public class reservaService {
         Integer idPsicologo =
                 citaActual.getIdPsicologo();
 
-        // Utilizar el mismo bloqueo de las reservaciones.
         psicologoRepository
                 .buscarConBloqueo(idPsicologo)
                 .orElseThrow(() ->
                         new IllegalArgumentException(
                                 "El profesional no existe"));
 
-        // Recuperar el estado actualizado de la cita.
         entityManager.refresh(citaActual);
 
         if (!pacienteActual.getIdPaciente()
@@ -300,7 +314,6 @@ public class reservaService {
                     "La cita ha cambiado. Intenta nuevamente");
         }
 
-        // Verificar el estado actual.
         if (!ESTADOS_ACTIVOS.contains(
                 citaActual.getEstado())) {
 
@@ -319,9 +332,31 @@ public class reservaService {
                     "No puedes cancelar una cita pasada");
         }
 
-        // Conservar el registro y cambiar su estado.
+        // Conservar los datos anteriores.
+        LocalDate fechaAnterior =
+                citaActual.getFecha();
+
+        LocalTime horaAnterior =
+                citaActual.getHora();
+
+        String estadoAnterior =
+                citaActual.getEstado();
+
         citaActual.setEstado("CANCELADA");
 
         citaRepository.saveAndFlush(citaActual);
+
+        // Registrar la cancelacion en la bitacora.
+        transaccionCitaService.registrar(
+                citaActual.getIdCita(),
+                idUsuario,
+                "CANCELACION",
+                fechaAnterior,
+                horaAnterior,
+                null,
+                null,
+                estadoAnterior,
+                "CANCELADA"
+        );
     }
 }

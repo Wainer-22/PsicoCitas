@@ -31,6 +31,7 @@ public class reprogramacionService {
     private final citaRepository citaRepository;
     private final psicologoRepository psicologoRepository;
     private final reservaService reservaService;
+    private final transaccionCitaService transaccionCitaService;
     private final EntityManager entityManager;
 
     private static final ZoneId ZONA =
@@ -93,15 +94,12 @@ public class reprogramacionService {
         Integer idPsicologo =
                 citaActual.getIdPsicologo();
 
-        // Compartir el bloqueo con reservas,
-        // cancelaciones y cambios de disponibilidad.
         psicologo profesional = psicologoRepository
                 .buscarConBloqueo(idPsicologo)
                 .orElseThrow(() ->
                         new IllegalArgumentException(
                                 "El profesional no existe"));
 
-        // Recuperar el estado actualizado.
         entityManager.refresh(citaActual);
 
         if (!pacienteActual.getIdPaciente()
@@ -148,7 +146,6 @@ public class reprogramacionService {
                     "Selecciona un horario diferente");
         }
 
-        // Consultar disponibilidad dentro de la transaccion.
         Set<LocalTime> disponibles =
                 reservaService.consultarHoras(
                         idPsicologo,
@@ -160,12 +157,35 @@ public class reprogramacionService {
                     "El nuevo horario ya no esta disponible");
         }
 
+        // Conservar la informacion anterior.
+        LocalDate fechaAnterior =
+                citaActual.getFecha();
+
+        LocalTime horaAnterior =
+                citaActual.getHora();
+
+        String estadoAnterior =
+                citaActual.getEstado();
+
         // Actualizar la cita existente.
         citaActual.setFecha(nuevaFecha);
         citaActual.setHora(nuevaHora);
         citaActual.setEstado("REPROGRAMADA");
 
         citaRepository.saveAndFlush(citaActual);
+
+        // Registrar el cambio en la bitacora.
+        transaccionCitaService.registrar(
+                citaActual.getIdCita(),
+                idUsuario,
+                "REPROGRAMACION",
+                fechaAnterior,
+                horaAnterior,
+                nuevaFecha,
+                nuevaHora,
+                estadoAnterior,
+                "REPROGRAMADA"
+        );
     }
 
     private void validarCita(cita citaActual) {
