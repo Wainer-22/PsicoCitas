@@ -74,7 +74,7 @@ public class reprogramacionService {
             LocalTime nuevaHora) {
 
         paciente pacienteActual =
-                reservaService.obtenerPaciente(idUsuario);
+                reservaService.bloquearPaciente(idUsuario);
 
         if (nuevaFecha == null || nuevaHora == null) {
 
@@ -157,7 +157,13 @@ public class reprogramacionService {
                     "El nuevo horario ya no esta disponible");
         }
 
-        // Conservar la informacion anterior.
+        reservaService.validarSolapamientoPaciente(
+                pacienteActual.getIdPaciente(),
+                idPsicologo,
+                nuevaFecha,
+                nuevaHora,
+                idCita);
+
         LocalDate fechaAnterior =
                 citaActual.getFecha();
 
@@ -167,14 +173,12 @@ public class reprogramacionService {
         String estadoAnterior =
                 citaActual.getEstado();
 
-        // Actualizar la cita existente.
         citaActual.setFecha(nuevaFecha);
         citaActual.setHora(nuevaHora);
         citaActual.setEstado("REPROGRAMADA");
 
         citaRepository.saveAndFlush(citaActual);
 
-        // Registrar el cambio en la bitacora.
         transaccionCitaService.registrar(
                 citaActual.getIdCita(),
                 idUsuario,

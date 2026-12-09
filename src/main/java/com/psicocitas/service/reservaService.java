@@ -23,13 +23,14 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.Objects;
 
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.annotation.Isolation;
-
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -81,6 +82,36 @@ public class reservaService {
                         new ResponseStatusException(
                                 HttpStatus.FORBIDDEN,
                                 "Acceso exclusivo para pacientes"));
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public paciente bloquearPaciente(Integer idUsuario) {
+
+        paciente actual = obtenerPaciente(idUsuario);
+
+        paciente bloqueado = pacienteRepository
+                .buscarConBloqueo(actual.getIdPaciente())
+                .orElseThrow(() ->
+                        new ResponseStatusException(
+                                HttpStatus.FORBIDDEN,
+                                "Paciente no disponible"));
+
+        entityManager.refresh(bloqueado);
+
+        if (!bloqueado.isActivo()
+                || bloqueado.getUsuario() == null
+                || !bloqueado.getUsuario().isActivo()
+                || !idUsuario.equals(
+                        bloqueado.getUsuario().getIdUsuario())
+                || !"PACIENTE".equals(
+                        bloqueado.getUsuario().getRol())) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Acceso exclusivo para pacientes");
+        }
+
+        return bloqueado;
     }
 
     @Transactional(readOnly = true)
@@ -180,6 +211,88 @@ public class reservaService {
         return disponibles;
     }
 
+    private int obtenerDuracion(
+            Integer idPsicologo,
+            LocalDate fecha) {
+
+        String dia = fecha.getDayOfWeek()
+                .getDisplayName(
+                        TextStyle.FULL,
+                        Locale.forLanguageTag("es-CR"));
+
+        return horarioRepository
+                .findByIdPsicologoOrderByIdHorarioAsc(
+                        idPsicologo)
+                .stream()
+                .filter(h -> dia.equalsIgnoreCase(
+                        h.getDiaSemana()))
+                .filter(h -> h.getDuracionSesion() != null)
+                .filter(h -> DURACIONES.contains(
+                        h.getDuracionSesion()))
+                .map(h -> h.getDuracionSesion())
+                .findFirst()
+                .orElse(60);
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void validarSolapamientoPaciente(
+            Integer idPaciente,
+            Integer idPsicologo,
+            LocalDate fecha,
+            LocalTime hora,
+            Integer idCitaExcluir) {
+
+        int duracionNueva =
+                obtenerDuracion(idPsicologo, fecha);
+
+        LocalDateTime inicioNuevo =
+                fecha.atTime(hora);
+
+        LocalDateTime finNuevo =
+                inicioNuevo.plusMinutes(duracionNueva);
+
+        List<cita> existentes = citaRepository
+                .findByIdPacienteAndFechaGreaterThanEqualOrderByFechaAscHoraAsc(
+                        idPaciente, fecha);
+
+        for (cita existente : existentes) {
+
+            if (!fecha.equals(existente.getFecha())
+                    || !ESTADOS_ACTIVOS.contains(
+                            existente.getEstado())
+                    || Objects.equals(
+                            existente.getIdCita(),
+                            idCitaExcluir)) {
+
+                continue;
+            }
+
+            int duracionExistente =
+                    obtenerDuracion(
+                            existente.getIdPsicologo(),
+                            existente.getFecha());
+
+            LocalDateTime inicioExistente =
+                    existente.getFecha()
+                            .atTime(existente.getHora());
+
+            LocalDateTime finExistente =
+                    inicioExistente.plusMinutes(
+                            duracionExistente);
+
+            boolean solapamiento =
+                    inicioNuevo.isBefore(finExistente)
+                    && inicioExistente.isBefore(finNuevo);
+
+            if (solapamiento) {
+
+                throw new IllegalArgumentException(
+                        "Ya tienes otra cita que coincide "
+                        + "con el horario seleccionado");
+            }
+        }
+    }
+
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public cita reservar(
             Integer idUsuario,
@@ -189,7 +302,7 @@ public class reservaService {
             String modalidad) {
 
         paciente pacienteActual =
-                obtenerPaciente(idUsuario);
+                bloquearPaciente(idUsuario);
 
         if (idPsicologo == null
                 || fecha == null
@@ -241,6 +354,13 @@ public class reservaService {
                     "El horario seleccionado ya no esta disponible");
         }
 
+        validarSolapamientoPaciente(
+                pacienteActual.getIdPaciente(),
+                idPsicologo,
+                fecha,
+                hora,
+                null);
+
         cita nueva = new cita();
 
         nueva.setIdPaciente(
@@ -255,7 +375,6 @@ public class reservaService {
         cita guardada =
                 citaRepository.saveAndFlush(nueva);
 
-        // Registrar la reservacion en la bitacora.
         transaccionCitaService.registrar(
                 guardada.getIdCita(),
                 idUsuario,
@@ -277,7 +396,7 @@ public class reservaService {
             Integer idCita) {
 
         paciente pacienteActual =
-                obtenerPaciente(idUsuario);
+                bloquearPaciente(idUsuario);
 
         cita citaActual = citaRepository
                 .findByIdCitaAndIdPaciente(
@@ -332,7 +451,6 @@ public class reservaService {
                     "No puedes cancelar una cita pasada");
         }
 
-        // Conservar los datos anteriores.
         LocalDate fechaAnterior =
                 citaActual.getFecha();
 
@@ -346,7 +464,6 @@ public class reservaService {
 
         citaRepository.saveAndFlush(citaActual);
 
-        // Registrar la cancelacion en la bitacora.
         transaccionCitaService.registrar(
                 citaActual.getIdCita(),
                 idUsuario,

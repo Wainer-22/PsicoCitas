@@ -216,8 +216,8 @@
                                        id="fecha"
                                        name="fecha"
                                        class="form-control"
-                                       th:value="${fecha}"
-                                       th:min="${fechaMinima}"
+                                       th:value="${fecha.toString()}"
+                                       th:min="${fechaMinima.toString()}"
                                        required>
 
                                 <button type="submit"
@@ -246,7 +246,11 @@
 
                         <input type="hidden"
                                name="fecha"
-                               th:value="${fecha}">
+                               th:value="${fecha.toString()}">
+
+                        <input type="hidden"
+                               name="tokenReserva"
+                               th:value="${tokenReserva}">
 
                         <section class="tarjeta">
 

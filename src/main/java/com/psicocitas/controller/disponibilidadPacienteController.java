@@ -12,15 +12,18 @@ import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.UUID;
 
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
@@ -59,7 +62,6 @@ public class disponibilidadPacienteController {
             return "redirect:/login";
         }
 
-        // Validar la identidad del paciente autenticado.
         reservaService.obtenerPaciente(idUsuario);
 
         LocalDate hoy = LocalDate.now(ZONA);
@@ -105,6 +107,24 @@ public class disponibilidadPacienteController {
                 + " "
                 + seleccionado.getUsuario().getApellidos();
 
+        String tokenReserva;
+
+        synchronized (session) {
+
+            tokenReserva = (String)
+                    session.getAttribute("tokenReserva");
+
+            if (tokenReserva == null) {
+
+                tokenReserva = UUID.randomUUID().toString();
+
+                session.setAttribute(
+                        "tokenReserva",
+                        tokenReserva);
+            }
+        }
+
+        model.addAttribute("tokenReserva", tokenReserva);
         model.addAttribute("psicologos", profesionales);
 
         model.addAttribute(
@@ -137,6 +157,9 @@ public class disponibilidadPacienteController {
 
             @RequestParam String modalidad,
 
+            @RequestParam(required = false)
+            String tokenReserva,
+
             HttpSession session,
             RedirectAttributes redirectAttributes) {
 
@@ -145,6 +168,17 @@ public class disponibilidadPacienteController {
 
         if (idUsuario == null) {
             return "redirect:/login";
+        }
+
+        String tokenSesion = (String)
+                session.getAttribute("tokenReserva");
+
+        if (tokenSesion == null
+                || !tokenSesion.equals(tokenReserva)) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Solicitud no autorizada");
         }
 
         try {
@@ -172,7 +206,6 @@ public class disponibilidadPacienteController {
                     "idPsicologo",
                     idPsicologo);
 
-            // Mantener el formato ISO durante la redireccion.
             redirectAttributes.addAttribute(
                     "fecha",
                     fecha.format(FORMATO_FECHA));
