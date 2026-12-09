@@ -11,6 +11,8 @@ import com.psicocitas.repository.pacienteRepository;
 import com.psicocitas.repository.psicologoRepository;
 import com.psicocitas.repository.horarioRepository;
 
+import jakarta.persistence.EntityManager;
+
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.LocalDateTime;
@@ -39,6 +41,7 @@ public class reservaService {
     private final pacienteRepository pacienteRepository;
     private final psicologoRepository psicologoRepository;
     private final horarioRepository horarioRepository;
+    private final EntityManager entityManager;
 
     private static final ZoneId ZONA =
             ZoneId.of("America/Costa_Rica");
@@ -49,10 +52,18 @@ public class reservaService {
     private static final Set<Integer> DURACIONES =
             Set.of(30, 45, 50, 60);
 
+    private static final Set<String> ESTADOS_ACTIVOS =
+            Set.of(
+                    "PROGRAMADA",
+                    "CONFIRMADA",
+                    "REPROGRAMADA"
+            );
+
     @Transactional(readOnly = true)
     public paciente obtenerPaciente(Integer idUsuario) {
 
         if (idUsuario == null) {
+
             throw new ResponseStatusException(
                     HttpStatus.UNAUTHORIZED,
                     "Debes iniciar sesion");
@@ -204,7 +215,6 @@ public class reservaService {
                     "No puedes reservar una cita en el pasado");
         }
 
-        // Bloquear al profesional durante la reservacion.
         psicologo profesional = psicologoRepository
                 .buscarConBloqueo(idPsicologo)
                 .orElseThrow(() ->
@@ -221,7 +231,6 @@ public class reservaService {
                     "El profesional no esta disponible");
         }
 
-        // Consultar nuevamente dentro de la transaccion.
         Set<LocalTime> disponibles =
                 calcularHoras(idPsicologo, fecha);
 
@@ -231,7 +240,6 @@ public class reservaService {
                     "El horario seleccionado ya no esta disponible");
         }
 
-        // Crear la nueva cita.
         cita nueva = new cita();
 
         nueva.setIdPaciente(
@@ -244,5 +252,76 @@ public class reservaService {
         nueva.setEstado("PROGRAMADA");
 
         return citaRepository.saveAndFlush(nueva);
+    }
+
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public void cancelar(
+            Integer idUsuario,
+            Integer idCita) {
+
+        paciente pacienteActual =
+                obtenerPaciente(idUsuario);
+
+        // Buscar exclusivamente las citas del paciente.
+        cita citaActual = citaRepository
+                .findByIdCitaAndIdPaciente(
+                        idCita,
+                        pacienteActual.getIdPaciente())
+                .orElseThrow(() ->
+                        new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "La cita no existe"));
+
+        Integer idPsicologo =
+                citaActual.getIdPsicologo();
+
+        // Utilizar el mismo bloqueo de las reservaciones.
+        psicologoRepository
+                .buscarConBloqueo(idPsicologo)
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "El profesional no existe"));
+
+        // Recuperar el estado actualizado de la cita.
+        entityManager.refresh(citaActual);
+
+        if (!pacienteActual.getIdPaciente()
+                .equals(citaActual.getIdPaciente())) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "La cita no existe");
+        }
+
+        if (!idPsicologo.equals(
+                citaActual.getIdPsicologo())) {
+
+            throw new IllegalArgumentException(
+                    "La cita ha cambiado. Intenta nuevamente");
+        }
+
+        // Verificar el estado actual.
+        if (!ESTADOS_ACTIVOS.contains(
+                citaActual.getEstado())) {
+
+            throw new IllegalArgumentException(
+                    "Esta cita no se puede cancelar");
+        }
+
+        LocalDateTime fechaHora =
+                citaActual.getFecha()
+                        .atTime(citaActual.getHora());
+
+        if (!fechaHora.isAfter(
+                LocalDateTime.now(ZONA))) {
+
+            throw new IllegalArgumentException(
+                    "No puedes cancelar una cita pasada");
+        }
+
+        // Conservar el registro y cambiar su estado.
+        citaActual.setEstado("CANCELADA");
+
+        citaRepository.saveAndFlush(citaActual);
     }
 }
