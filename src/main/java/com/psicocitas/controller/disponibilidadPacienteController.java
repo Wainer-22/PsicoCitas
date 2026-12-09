@@ -1,58 +1,80 @@
+
 package com.psicocitas.controller;
 
-import com.psicocitas.domain.horario;
 import com.psicocitas.domain.psicologo;
-import com.psicocitas.domain.cita;
 import com.psicocitas.repository.psicologoRepository;
-import com.psicocitas.repository.citaRepository;
-import com.psicocitas.service.horarioService;
+import com.psicocitas.service.reservaService;
+
+import jakarta.servlet.http.HttpSession;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
-import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
-import java.time.format.TextStyle;
 import java.util.List;
-import java.util.Locale;
-import java.util.TreeSet;
-import java.util.Set;
 
 import lombok.RequiredArgsConstructor;
+
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 @RequiredArgsConstructor
 public class disponibilidadPacienteController {
 
-    private final horarioService horarioService;
+    private final reservaService reservaService;
     private final psicologoRepository psicologoRepository;
-    private final citaRepository citaRepository;
+
+    private static final ZoneId ZONA =
+            ZoneId.of("America/Costa_Rica");
+
+    private static final DateTimeFormatter FORMATO_FECHA =
+            DateTimeFormatter.ISO_LOCAL_DATE;
+
+    private static final DateTimeFormatter FORMATO_HORA =
+            DateTimeFormatter.ofPattern("HH:mm");
 
     @GetMapping("/paciente/reservar")
     public String consultarDisponibilidad(
-            @RequestParam(required = false) Integer idPsicologo,
+
             @RequestParam(required = false)
-            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha,
-            Model model) {
+            Integer idPsicologo,
 
-        ZoneId zona = ZoneId.of("America/Costa_Rica");
-        LocalDateTime ahora = LocalDateTime.now(zona);
+            @RequestParam(required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            LocalDate fecha,
 
-        if (fecha == null) {
-            fecha = ahora.toLocalDate();
+            Model model,
+            HttpSession session) {
+
+        Integer idUsuario =
+                (Integer) session.getAttribute("idUsuario");
+
+        if (idUsuario == null) {
+            return "redirect:/login";
         }
 
-        final LocalDate fechaSeleccionada = fecha;
+        // Validar la identidad del paciente autenticado.
+        reservaService.obtenerPaciente(idUsuario);
 
-        List<psicologo> profesionales
-                = psicologoRepository.findByActivoTrue()
+        LocalDate hoy = LocalDate.now(ZONA);
+
+        if (fecha == null) {
+            fecha = hoy;
+        }
+
+        List<psicologo> profesionales =
+                psicologoRepository.findByActivoTrue()
                         .stream()
+                        .filter(p -> p.getUsuario() != null)
                         .filter(p -> p.getUsuario().isActivo())
+                        .filter(p -> "PSICOLOGO".equals(
+                                p.getUsuario().getRol()))
                         .toList();
 
         final Integer idSeleccionado = idPsicologo;
@@ -64,82 +86,18 @@ public class disponibilidadPacienteController {
                 .orElse(profesionales.isEmpty()
                         ? null : profesionales.get(0));
 
-        Set<LocalTime> horasDisponibles = new TreeSet<>();
+        List<String> horas = List.of();
 
         if (seleccionado != null
-                && !fecha.isBefore(ahora.toLocalDate())) {
+                && !fecha.isBefore(hoy)) {
 
-            List<horario> horarios
-                    = horarioService.getHorarios(
-                            seleccionado.getIdPsicologo());
-
-            List<cita> citasReservadas
-                    = citaRepository.findByIdPsicologoAndFecha(
-                            seleccionado.getIdPsicologo(), fecha);
-
-            String diaSemana = fecha.getDayOfWeek()
-                    .getDisplayName(
-                            TextStyle.FULL,
-                            Locale.forLanguageTag("es-CR"));
-
-            for (horario h : horarios) {
-
-                if (!h.isActivo()
-                        || !diaSemana.equalsIgnoreCase(h.getDiaSemana())
-                        || h.getHoraInicio() == null
-                        || h.getHoraFin() == null) {
-                    continue;
-                }
-
-                int duracion = h.getDuracionSesion() == null
-                        ? 50 : h.getDuracionSesion();
-
-                if (duracion <= 0 || duracion > 1440) {
-                    continue;
-                }
-
-                LocalDateTime inicio
-                        = fecha.atTime(h.getHoraInicio());
-
-                LocalDateTime fin
-                        = fecha.atTime(h.getHoraFin());
-
-                while (!inicio.plusMinutes(duracion).isAfter(fin)) {
-
-                    LocalDateTime inicioSesion = inicio;
-                    LocalDateTime finSesion
-                            = inicio.plusMinutes(duracion);
-
-                    boolean ocupado = citasReservadas.stream()
-                            .filter(c -> !"CANCELADA"
-                                    .equalsIgnoreCase(c.getEstado()))
-                            .anyMatch(c -> {
-
-                                LocalDateTime inicioCita
-                                        = fechaSeleccionada.atTime(c.getHora());
-
-                                LocalDateTime finCita
-                                        = inicioCita.plusMinutes(duracion);
-
-                                return inicioSesion.isBefore(finCita)
-                                        && inicioCita.isBefore(finSesion);
-                            });
-
-                    if (!ocupado && inicio.isAfter(ahora)) {
-                        horasDisponibles.add(inicio.toLocalTime());
-                    }
-
-                    inicio = inicio.plusMinutes(duracion + 10L);
-                }
-            }
+            horas = reservaService.consultarHoras(
+                            seleccionado.getIdPsicologo(),
+                            fecha)
+                    .stream()
+                    .map(h -> h.format(FORMATO_HORA))
+                    .toList();
         }
-
-        DateTimeFormatter formato
-                = DateTimeFormatter.ofPattern("HH:mm");
-
-        List<String> horas = horasDisponibles.stream()
-                .map(h -> h.format(formato))
-                .toList();
 
         String nombrePsicologo = seleccionado == null
                 ? "Sin profesionales disponibles"
@@ -148,15 +106,78 @@ public class disponibilidadPacienteController {
                 + seleccionado.getUsuario().getApellidos();
 
         model.addAttribute("psicologos", profesionales);
-        model.addAttribute("idPsicologo",
+
+        model.addAttribute(
+                "idPsicologo",
                 seleccionado == null
                         ? null : seleccionado.getIdPsicologo());
 
-        model.addAttribute("nombrePsicologo", nombrePsicologo);
+        model.addAttribute(
+                "nombrePsicologo", nombrePsicologo);
+
         model.addAttribute("fecha", fecha);
-        model.addAttribute("fechaMinima", ahora.toLocalDate());
+        model.addAttribute("fechaMinima", hoy);
         model.addAttribute("horas", horas);
 
         return "paciente/reservar";
+    }
+
+    @PostMapping("/paciente/reservar/confirmar")
+    public String confirmarReserva(
+
+            @RequestParam Integer idPsicologo,
+
+            @RequestParam
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            LocalDate fecha,
+
+            @RequestParam
+            @DateTimeFormat(iso = DateTimeFormat.ISO.TIME)
+            LocalTime hora,
+
+            @RequestParam String modalidad,
+
+            HttpSession session,
+            RedirectAttributes redirectAttributes) {
+
+        Integer idUsuario =
+                (Integer) session.getAttribute("idUsuario");
+
+        if (idUsuario == null) {
+            return "redirect:/login";
+        }
+
+        try {
+
+            reservaService.reservar(
+                    idUsuario,
+                    idPsicologo,
+                    fecha,
+                    hora,
+                    modalidad);
+
+            redirectAttributes.addFlashAttribute(
+                    "mensaje",
+                    "Tu cita fue reservada correctamente");
+
+            return "redirect:/paciente/citas";
+
+        } catch (IllegalArgumentException e) {
+
+            redirectAttributes.addFlashAttribute(
+                    "error",
+                    e.getMessage());
+
+            redirectAttributes.addAttribute(
+                    "idPsicologo",
+                    idPsicologo);
+
+            // Mantener el formato ISO durante la redireccion.
+            redirectAttributes.addAttribute(
+                    "fecha",
+                    fecha.format(FORMATO_FECHA));
+
+            return "redirect:/paciente/reservar";
+        }
     }
 }

@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es"
       xmlns:th="http://www.thymeleaf.org">
@@ -32,6 +33,7 @@
         </div>
 
         <nav class="menu">
+
             <a th:href="@{/paciente/inicio}">
                 ⌂ &nbsp; Inicio
             </a>
@@ -44,14 +46,22 @@
             <a th:href="@{/paciente/reservar}">
                 ＋ &nbsp; Reservar cita
             </a>
+
         </nav>
 
         <div class="sidebar-inferior">
+
             <div class="seguridad">
+
                 <strong>Tu espacio es seguro</strong>
-                <p>Tus datos están protegidos
-                   y son confidenciales.</p>
+
+                <p>
+                    Tus datos están protegidos
+                    y son confidenciales.
+                </p>
+
             </div>
+
         </div>
 
     </aside>
@@ -62,53 +72,99 @@
         <header class="topbar">
 
             <div class="usuario">
+
                 <div class="avatar">SM</div>
+
                 <div>
                     <strong>Sofía Martínez</strong>
                     <small>Paciente</small>
                 </div>
+
             </div>
 
         </header>
 
         <main class="dashboard">
 
+            <!-- MENSAJE DE EXITO -->
+
+            <div th:if="${mensaje != null}"
+                 class="alert alert-success"
+                 role="alert"
+                 th:text="${mensaje}">
+            </div>
+
+            <!-- MENSAJE DE ERROR -->
+
+            <div th:if="${error != null}"
+                 class="alert alert-danger"
+                 role="alert"
+                 th:text="${error}">
+            </div>
+
+            <!-- ENCABEZADO -->
+
             <section class="encabezado">
 
                 <div>
-                    <p class="etiqueta">MI ESPACIO</p>
+
+                    <p class="etiqueta">
+                        MI ESPACIO
+                    </p>
+
                     <h1>Mis citas</h1>
-                    <p>Consulta y gestiona tus próximas sesiones.</p>
+
+                    <p>
+                        Consulta y gestiona tus próximas sesiones.
+                    </p>
+
                 </div>
 
                 <a th:href="@{/paciente/reservar}"
                    class="btn-nueva">
+
                     + &nbsp; Nueva cita
+
                 </a>
 
             </section>
 
             <!-- PESTAÑAS -->
+
             <div class="pestanas">
 
-                <a href="#proximas" class="activo">
+                <a href="#proximas"
+                   class="activo">
+
                     Próximas
-                    <span th:text="${cantidadProximas}">0</span>
+
+                    <span th:text="${cantidadProximas}">
+                        0
+                    </span>
+
                 </a>
 
                 <a href="#historial">
+
                     Historial
-                    <span th:text="${cantidadHistorial}">0</span>
+
+                    <span th:text="${cantidadHistorial}">
+                        0
+                    </span>
+
                 </a>
 
             </div>
 
             <!-- PROXIMAS CITAS -->
+
             <section id="proximas">
 
                 <div th:if="${#lists.isEmpty(proximas)}"
                      class="sin-citas">
+
                     No tienes próximas citas programadas.
+
                 </div>
 
                 <div class="cita-card"
@@ -121,11 +177,15 @@
                         </div>
 
                         <div>
+
                             <strong th:text="${nombresPsicologos[c.idPsicologo]}">
                                 Psicólogo
                             </strong>
 
-                            <small>Sesión psicológica</small>
+                            <small>
+                                Sesión psicológica
+                            </small>
+
                         </div>
 
                     </div>
@@ -133,24 +193,39 @@
                     <div class="datos-cita">
 
                         <div>
-                            <p class="etiqueta">FECHA</p>
+
+                            <p class="etiqueta">
+                                FECHA
+                            </p>
+
                             <strong th:text="${#temporals.format(c.fecha,'dd/MM/yyyy')}">
                                 22/04/2026
                             </strong>
+
                         </div>
 
                         <div>
-                            <p class="etiqueta">HORA</p>
+
+                            <p class="etiqueta">
+                                HORA
+                            </p>
+
                             <strong th:text="${#temporals.format(c.hora,'HH:mm')}">
                                 10:30
                             </strong>
+
                         </div>
 
                         <div>
-                            <p class="etiqueta">MODALIDAD</p>
+
+                            <p class="etiqueta">
+                                MODALIDAD
+                            </p>
+
                             <strong th:text="${c.modalidad}">
                                 Videollamada
                             </strong>
+
                         </div>
 
                     </div>
@@ -160,17 +235,22 @@
             </section>
 
             <!-- HISTORIAL -->
+
             <section id="historial">
 
                 <p class="etiqueta historial-titulo">
+
                     HISTORIAL RECIENTE
+
                 </p>
 
                 <div class="historial-contenedor">
 
                     <div th:if="${#lists.isEmpty(historial)}"
                          class="sin-citas">
+
                         Todavía no tienes citas en tu historial.
+
                     </div>
 
                     <div class="historial-fila"
@@ -187,6 +267,7 @@
                             </strong>
 
                             <small>
+
                                 <span th:text="${#temporals.format(c.fecha,'dd/MM/yyyy')}">
                                     08/04/2026
                                 </span>
@@ -202,13 +283,16 @@
                                 <span th:text="${c.modalidad}">
                                     Videollamada
                                 </span>
+
                             </small>
 
                         </div>
 
                         <span class="estado"
                               th:text="${c.estado}">
+
                             COMPLETADA
+
                         </span>
 
                     </div>
