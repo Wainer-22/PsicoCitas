@@ -126,6 +126,37 @@
 
             </div>
 
+            <!-- LEYENDA DE ESTADOS -->
+
+            <div class="leyenda-estados">
+
+                <span class="leyenda-item">
+                    <span class="punto programada"></span>
+                    Programada
+                </span>
+
+                <span class="leyenda-item">
+                    <span class="punto confirmada"></span>
+                    Confirmada
+                </span>
+
+                <span class="leyenda-item">
+                    <span class="punto reprogramada"></span>
+                    Reprogramada
+                </span>
+
+                <span class="leyenda-item">
+                    <span class="punto completada"></span>
+                    Completada
+                </span>
+
+                <span class="leyenda-item">
+                    <span class="punto cancelada"></span>
+                    Cancelada
+                </span>
+
+            </div>
+
             <section class="calendario">
 
                 <div class="calendario-barra">
@@ -188,9 +219,11 @@
                         <div class="dia-contenido">
 
                             <div class="cita"
-                                 th:each="c : ${citasPorDia.get(dia)}">
+                                 th:each="c : ${citasPorDia.get(dia)}"
+                                 th:classappend="${'cita-' + #strings.toLowerCase(c.estado)}">
 
-                                <strong th:text="${#temporals.format(c.hora,'HH:mm')}">
+                                <strong class="hora-semanal"
+                                        th:text="${#temporals.format(c.hora,'HH:mm')}">
                                     09:00
                                 </strong>
 
@@ -202,7 +235,8 @@
                                     Presencial
                                 </small>
 
-                                <small th:text="${c.estado}">
+                                <small class="estado-semanal"
+                                       th:text="${c.estado}">
                                     PROGRAMADA
                                 </small>
 
@@ -228,7 +262,8 @@
                     </div>
 
                     <div class="cita-fila"
-                         th:each="c : ${citas}">
+                         th:each="c : ${citas}"
+                         th:classappend="${'cita-' + #strings.toLowerCase(c.estado)}">
 
                         <div class="cita-fecha">
 
@@ -262,6 +297,7 @@
                         </div>
 
                         <span class="estado"
+                              th:classappend="${'estado-' + #strings.toLowerCase(c.estado)}"
                               th:text="${c.estado}">
 
                             PROGRAMADA

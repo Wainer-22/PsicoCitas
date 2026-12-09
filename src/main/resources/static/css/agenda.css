@@ -1,9 +1,25 @@
+
 :root {
     --verde: #3d765f;
     --oscuro: #183f34;
     --claro: #e7f1ea;
     --borde: #e0e9e2;
     --gris: #82948a;
+
+    --programada-fondo: #e1f0e6;
+    --programada-color: #39745b;
+
+    --confirmada-fondo: #d5eadb;
+    --confirmada-color: #24633e;
+
+    --reprogramada-fondo: #e4edf9;
+    --reprogramada-color: #315b94;
+
+    --completada-fondo: #edf0f2;
+    --completada-color: #59636c;
+
+    --cancelada-fondo: #fbe8e8;
+    --cancelada-color: #a33d3d;
 }
 
 * {
@@ -195,6 +211,53 @@ body {
     font-weight: bold;
 }
 
+/* LEYENDA DE ESTADOS */
+
+.leyenda-estados {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin-bottom: 20px;
+}
+
+.leyenda-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: #687c70;
+    font-size: 12px;
+}
+
+.punto {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+.punto.programada {
+    background: var(--programada-color);
+}
+
+.punto.confirmada {
+    background: var(--confirmada-color);
+}
+
+.punto.reprogramada {
+    background: var(--reprogramada-color);
+}
+
+.punto.completada {
+    background: var(--completada-color);
+}
+
+.punto.cancelada {
+    background: var(--cancelada-color);
+}
+
+/* CALENDARIO */
+
 .calendario {
     background: white;
     border: 1px solid var(--borde);
@@ -237,6 +300,8 @@ body {
     background: var(--claro);
 }
 
+/* VISTA SEMANAL */
+
 .semana {
     display: grid;
     grid-template-columns: repeat(7, minmax(110px, 1fr));
@@ -276,7 +341,7 @@ body {
 }
 
 .cita {
-    background: #e1f0e6;
+    background: var(--programada-fondo);
     border-left: 3px solid var(--verde);
     border-radius: 8px;
     padding: 12px 8px;
@@ -296,12 +361,74 @@ body {
     color: #698575;
 }
 
+.cita .estado-semanal {
+    font-size: 10px;
+    font-weight: bold;
+}
+
+/* ESTADOS DE LAS CITAS SEMANALES */
+
+.cita.cita-programada {
+    background: var(--programada-fondo);
+    border-left-color: var(--programada-color);
+}
+
+.cita.cita-programada .estado-semanal {
+    color: var(--programada-color);
+}
+
+.cita.cita-confirmada {
+    background: var(--confirmada-fondo);
+    border-left-color: var(--confirmada-color);
+}
+
+.cita.cita-confirmada .estado-semanal {
+    color: var(--confirmada-color);
+}
+
+.cita.cita-reprogramada {
+    background: var(--reprogramada-fondo);
+    border-left-color: var(--reprogramada-color);
+}
+
+.cita.cita-reprogramada .estado-semanal {
+    color: var(--reprogramada-color);
+}
+
+.cita.cita-completada {
+    background: var(--completada-fondo);
+    border-left-color: var(--completada-color);
+    color: var(--completada-color);
+}
+
+.cita.cita-completada small {
+    color: var(--completada-color);
+}
+
+.cita.cita-cancelada {
+    background: var(--cancelada-fondo);
+    border-left-color: var(--cancelada-color);
+    color: var(--cancelada-color);
+}
+
+.cita.cita-cancelada small {
+    color: var(--cancelada-color);
+}
+
+.cita.cita-cancelada .hora-semanal {
+    text-decoration: line-through;
+}
+
+/* MENSAJE SIN CITAS */
+
 .sin-citas {
     padding: 35px;
     text-align: center;
     color: var(--gris);
     font-size: 13px;
 }
+
+/* VISTA DIARIA Y MENSUAL */
 
 .cita-fila {
     display: flex;
@@ -356,9 +483,73 @@ body {
     border-radius: 20px;
     padding: 8px 12px;
     font-size: 10px;
+    font-weight: bold;
 }
 
+/* ESTADOS EN VISTAS DIARIA Y MENSUAL */
+
+.estado-programada {
+    background: var(--programada-fondo);
+    color: var(--programada-color);
+}
+
+.estado-confirmada {
+    background: var(--confirmada-fondo);
+    color: var(--confirmada-color);
+}
+
+.estado-reprogramada {
+    background: var(--reprogramada-fondo);
+    color: var(--reprogramada-color);
+}
+
+.estado-completada {
+    background: var(--completada-fondo);
+    color: var(--completada-color);
+}
+
+.estado-cancelada {
+    background: var(--cancelada-fondo);
+    color: var(--cancelada-color);
+}
+
+.cita-fila.cita-cancelada {
+    background: #fffafa;
+}
+
+.cita-fila.cita-cancelada .cita-fecha {
+    background: var(--cancelada-fondo);
+    color: var(--cancelada-color);
+}
+
+.cita-fila.cita-cancelada .cita-hora {
+    text-decoration: line-through;
+    color: var(--cancelada-color);
+}
+
+.cita-fila.cita-cancelada .cita-paciente strong {
+    color: var(--cancelada-color);
+}
+
+.cita-fila.cita-reprogramada .cita-fecha {
+    background: var(--reprogramada-fondo);
+    color: var(--reprogramada-color);
+}
+
+.cita-fila.cita-completada .cita-fecha {
+    background: var(--completada-fondo);
+    color: var(--completada-color);
+}
+
+.cita-fila.cita-confirmada .cita-fecha {
+    background: var(--confirmada-fondo);
+    color: var(--confirmada-color);
+}
+
+/* DISENO RESPONSIVO */
+
 @media (max-width: 1150px) {
+
     .semana {
         overflow-x: auto;
     }
@@ -369,6 +560,7 @@ body {
 }
 
 @media (max-width: 700px) {
+
     .app {
         flex-direction: column;
     }
@@ -398,5 +590,13 @@ body {
     .calendario-barra {
         gap: 15px;
         flex-wrap: wrap;
+    }
+
+    .leyenda-estados {
+        gap: 12px;
+    }
+
+    .leyenda-item {
+        font-size: 11px;
     }
 }

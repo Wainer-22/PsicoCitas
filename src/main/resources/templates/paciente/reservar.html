@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es"
       xmlns:th="http://www.thymeleaf.org">
@@ -14,6 +15,50 @@
 
     <link rel="stylesheet"
           th:href="@{/css/reservar.css}">
+
+    <style>
+        .hora {
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .hora:has(input:checked),
+        .modalidad:has(input:checked) {
+            background: #39745b;
+            color: white;
+            border-color: #39745b;
+        }
+
+        .modalidad {
+            cursor: pointer;
+        }
+
+        .hora input,
+        .modalidad input {
+            accent-color: #39745b;
+        }
+
+        .btn-confirmar {
+            width: 100%;
+            background: #39745b;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 14px;
+            font-weight: 600;
+            margin-top: 20px;
+        }
+
+        .btn-confirmar:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .btn-confirmar:not(:disabled):hover {
+            background: #285640;
+        }
+    </style>
+
 </head>
 
 <body>
@@ -31,6 +76,7 @@
         </div>
 
         <nav class="menu">
+
             <a th:href="@{/paciente/inicio}">
                 ⌂ &nbsp; Inicio
             </a>
@@ -43,6 +89,7 @@
                class="activo">
                 ＋ &nbsp; Reservar cita
             </a>
+
         </nav>
 
         <div class="sidebar-inferior">
@@ -69,20 +116,32 @@
         <main class="dashboard">
 
             <div class="titulo">
+
                 <p class="etiqueta">NUEVA CITA</p>
+
                 <h1>Encuentra un momento para ti</h1>
+
                 <p>
                     Elige el profesional y el horario
                     que mejor se adapte a tu día.
                 </p>
+
+            </div>
+
+            <div th:if="${error != null}"
+                 class="alert alert-danger"
+                 th:text="${error}">
             </div>
 
             <div class="columnas">
 
                 <div>
 
+                    <!-- CONSULTAR DISPONIBILIDAD -->
+
                     <form th:action="@{/paciente/reservar}"
-                          method="get">
+                          method="get"
+                          id="formConsulta">
 
                         <section class="tarjeta">
 
@@ -106,6 +165,7 @@
 
                                     <label class="profesional"
                                            th:each="p, iter : ${psicologos}">
+
                                         <input type="radio"
                                                name="idPsicologo"
                                                th:value="${p.idPsicologo}"
@@ -125,6 +185,7 @@
                                         <small th:text="${p.especialidad.nombre}">
                                             Especialidad
                                         </small>
+
                                     </label>
 
                                 </div>
@@ -143,11 +204,11 @@
                                 </h3>
 
                                 <p class="descripcion">
-                                    Consulta los horarios
-                                    de atención configurados
+                                    Consulta los horarios disponibles
                                 </p>
 
-                                <label for="fecha" class="form-label">
+                                <label for="fecha"
+                                       class="form-label">
                                     Fecha de la sesión
                                 </label>
 
@@ -155,17 +216,47 @@
                                        id="fecha"
                                        name="fecha"
                                        class="form-control"
-                                       th:value="${fecha}"
-                                       th:min="${fechaMinima}"
+                                       th:value="${fecha.toString()}"
+                                       th:min="${fechaMinima.toString()}"
                                        required>
 
                                 <button type="submit"
                                         class="btn-consultar"
                                         th:disabled="${#lists.isEmpty(psicologos)}">
+
                                     Consultar disponibilidad
+
                                 </button>
 
-                                <p class="etiqueta mt-4">
+                            </div>
+
+                        </section>
+
+                    </form>
+
+                    <!-- CONFIRMAR RESERVACION -->
+
+                    <form th:action="@{/paciente/reservar/confirmar}"
+                          method="post"
+                          id="formReserva">
+
+                        <input type="hidden"
+                               name="idPsicologo"
+                               th:value="${idPsicologo}">
+
+                        <input type="hidden"
+                               name="fecha"
+                               th:value="${fecha.toString()}">
+
+                        <input type="hidden"
+                               name="tokenReserva"
+                               th:value="${tokenReserva}">
+
+                        <section class="tarjeta">
+
+                            <div class="tarjeta-contenido">
+
+                                <p class="etiqueta">
                                     HORARIOS DISPONIBLES
                                 </p>
 
@@ -181,11 +272,66 @@
                                 <div class="horarios"
                                      th:unless="${#lists.isEmpty(horas)}">
 
-                                    <div class="hora"
-                                         th:each="hora : ${horas}"
-                                         th:text="${hora}">
-                                        09:00
-                                    </div>
+                                    <label class="hora"
+                                           th:each="hora : ${horas}">
+
+                                        <input type="radio"
+                                               name="hora"
+                                               th:value="${hora}"
+                                               required>
+
+                                        <span th:text="${hora}">
+                                            09:00
+                                        </span>
+
+                                    </label>
+
+                                </div>
+
+                            </div>
+
+                        </section>
+
+                        <section class="tarjeta">
+
+                            <div class="tarjeta-contenido">
+
+                                <h3>
+                                    <span class="numero">3</span>
+                                    Modalidad de la sesión
+                                </h3>
+
+                                <p class="descripcion">
+                                    Elige cómo deseas recibir atención
+                                </p>
+
+                                <div class="modalidades">
+
+                                    <label class="modalidad">
+
+                                        <input type="radio"
+                                               name="modalidad"
+                                               value="VIRTUAL"
+                                               required>
+
+                                        <strong>Videollamada</strong>
+
+                                        <small>Desde donde estés</small>
+
+                                    </label>
+
+                                    <label class="modalidad">
+
+                                        <input type="radio"
+                                               name="modalidad"
+                                               value="PRESENCIAL"
+                                               required>
+
+                                        <strong>Presencial</strong>
+
+                                        <small>Atención en consultorio</small>
+
+                                    </label>
 
                                 </div>
 
@@ -195,44 +341,18 @@
 
                     </form>
 
-                    <section class="tarjeta">
-
-                        <div class="tarjeta-contenido">
-
-                            <h3>
-                                <span class="numero">3</span>
-                                Modalidad de la sesión
-                            </h3>
-
-                            <p class="descripcion">
-                                Opciones del prototipo
-                            </p>
-
-                            <div class="modalidades">
-
-                                <div class="modalidad">
-                                    <strong>Videollamada</strong>
-                                    <small>Desde donde estés</small>
-                                </div>
-
-                                <div class="modalidad">
-                                    <strong>Presencial</strong>
-                                    <small>Consultorio Providencia</small>
-                                </div>
-
-                            </div>
-
-                        </div>
-
-                    </section>
-
                 </div>
+
+                <!-- RESUMEN DINAMICO -->
 
                 <aside class="tarjeta resumen">
 
                     <div class="resumen-titulo">
+
                         <p>RESUMEN DE TU CITA</p>
-                        <h3>Consulta de disponibilidad</h3>
+
+                        <h3>Tu próxima sesión</h3>
+
                     </div>
 
                     <div class="resumen-contenido">
@@ -240,33 +360,50 @@
                         <p class="etiqueta">PROFESIONAL</p>
 
                         <h4 th:text="${nombrePsicologo}">
-                            Dra. Valentina Ruiz
+                            Profesional
                         </h4>
 
                         <hr>
 
                         <p class="etiqueta">FECHA</p>
 
-                        <p th:text="${fecha}">
-                            2026-11-06
+                        <p th:text="${#temporals.format(fecha,'dd/MM/yyyy')}">
+                            09/12/2026
                         </p>
 
                         <hr>
 
-                        <p class="etiqueta">
-                            HORARIOS ENCONTRADOS
+                        <p class="etiqueta">HORA</p>
+
+                        <p id="resumenHora">
+                            Sin seleccionar
                         </p>
 
-                        <p th:text="${#lists.size(horas)}">
-                            0
+                        <hr>
+
+                        <p class="etiqueta">MODALIDAD</p>
+
+                        <p id="resumenModalidad">
+                            Sin seleccionar
                         </p>
 
-                        <div class="aviso">
-                            Esta pantalla permite consultar
-                            horarios. La confirmación de citas
-                            se integrará con el módulo
-                            de reservaciones.
+                        <div class="aviso"
+                             id="avisoReserva">
+
+                            Selecciona una hora y modalidad
+                            para confirmar tu cita.
+
                         </div>
+
+                        <button type="submit"
+                                form="formReserva"
+                                id="btnConfirmar"
+                                class="btn-confirmar"
+                                disabled>
+
+                            Confirmar reservación
+
+                        </button>
 
                     </div>
 
@@ -279,6 +416,95 @@
     </div>
 
 </div>
+
+<script>
+
+    const formReserva =
+            document.getElementById("formReserva");
+
+    const formConsulta =
+            document.getElementById("formConsulta");
+
+    const btnConfirmar =
+            document.getElementById("btnConfirmar");
+
+    const resumenHora =
+            document.getElementById("resumenHora");
+
+    const resumenModalidad =
+            document.getElementById("resumenModalidad");
+
+    const avisoReserva =
+            document.getElementById("avisoReserva");
+
+    let consultaModificada = false;
+
+    function actualizarResumen() {
+
+        const hora = formReserva.querySelector(
+                'input[name="hora"]:checked');
+
+        const modalidad = formReserva.querySelector(
+                'input[name="modalidad"]:checked');
+
+        resumenHora.textContent = hora
+                ? hora.value
+                : "Sin seleccionar";
+
+        resumenModalidad.textContent = modalidad
+                ? (modalidad.value === "VIRTUAL"
+                    ? "Videollamada"
+                    : "Presencial")
+                : "Sin seleccionar";
+
+        btnConfirmar.disabled =
+                consultaModificada || !hora || !modalidad;
+
+        if (consultaModificada) {
+
+            avisoReserva.textContent =
+                    "Consulta nuevamente la disponibilidad.";
+
+        } else if (hora && modalidad) {
+
+            avisoReserva.textContent =
+                    "Verifica los datos antes de confirmar.";
+
+        } else {
+
+            avisoReserva.textContent =
+                    "Selecciona una hora y modalidad.";
+
+        }
+    }
+
+    formReserva.addEventListener(
+            "change", actualizarResumen);
+
+    formConsulta.addEventListener("change", function () {
+
+        consultaModificada = true;
+
+        actualizarResumen();
+    });
+
+    formReserva.addEventListener("submit", function (event) {
+
+        if (consultaModificada || btnConfirmar.disabled) {
+
+            event.preventDefault();
+
+            return;
+        }
+
+        btnConfirmar.disabled = true;
+
+        btnConfirmar.textContent = "Reservando...";
+    });
+
+    actualizarResumen();
+
+</script>
 
 </body>
 </html>

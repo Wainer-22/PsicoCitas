@@ -1,23 +1,31 @@
+
 package com.psicocitas.service;
 
 import com.psicocitas.domain.horario;
 import com.psicocitas.domain.cita;
+
 import com.psicocitas.repository.horarioRepository;
 import com.psicocitas.repository.citaRepository;
+import com.psicocitas.repository.psicologoRepository;
+
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.Duration;
 import java.time.format.TextStyle;
+
 import java.util.List;
 import java.util.Set;
 import java.util.HashSet;
 import java.util.Locale;
 import java.util.Objects;
+
 import lombok.RequiredArgsConstructor;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.annotation.Isolation;
 
 @Service
 @RequiredArgsConstructor
@@ -25,10 +33,16 @@ public class horarioService {
 
     private final horarioRepository horarioRepository;
     private final citaRepository citaRepository;
+    private final psicologoRepository psicologoRepository;
 
     private static final List<String> DIAS = List.of(
-            "Lunes", "Martes", "Miércoles",
-            "Jueves", "Viernes", "Sábado", "Domingo"
+            "Lunes",
+            "Martes",
+            "Mi\u00e9rcoles",
+            "Jueves",
+            "Viernes",
+            "S\u00e1bado",
+            "Domingo"
     );
 
     private static final Set<Integer> DURACIONES =
@@ -42,10 +56,17 @@ public class horarioService {
                         idPsicologo);
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public void guardarHorarios(
             List<horario> horarios,
             Integer idPsicologo) {
+
+        // Bloquear al psicologo mientras se modifican
+        // sus horarios de disponibilidad.
+        psicologoRepository.buscarConBloqueo(idPsicologo)
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "El profesional no existe"));
 
         if (horarios == null || horarios.size() != 7) {
 
@@ -87,6 +108,8 @@ public class horarioService {
                         .isBefore(ahora))
                 .toList();
 
+        // Validar que los nuevos horarios no afecten
+        // las citas previamente registradas.
         for (horario nuevo : horarios) {
 
             horario anterior = existentes.stream()
@@ -99,6 +122,7 @@ public class horarioService {
                     nuevo, anterior, citasFuturas);
         }
 
+        // Guardar los siete dias de disponibilidad.
         for (horario nuevo : horarios) {
 
             horario guardado = existentes.stream()
