@@ -23,8 +23,26 @@ public class cita implements Serializable {
     @Column(name = "id_paciente", nullable = false)
     private Integer idPaciente;
 
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(
+        name = "id_paciente",
+        insertable = false,
+        updatable = false,
+        nullable = false
+    )
+    private paciente paciente;
+
     @Column(name = "id_psicologo", nullable = false)
     private Integer idPsicologo;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(
+        name = "id_psicologo",
+        insertable = false,
+        updatable = false,
+        nullable = false
+    )
+    private psicologo psicologo;
 
     @Column(nullable = false)
     private LocalDate fecha;
@@ -37,4 +55,16 @@ public class cita implements Serializable {
 
     @Column(nullable = false)
     private String estado = "PROGRAMADA";
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(
+        name = "estado",
+        referencedColumnName = "nombre",
+        insertable = false,
+        updatable = false
+    )
+    private estadoCita estadoDetalle;
+
+    @Column(name = "enlace_sesion", length = 500)
+    private String enlaceSesion;
 }
