@@ -4,7 +4,9 @@
       xmlns:th="http://www.thymeleaf.org">
 
 <head>
+
     <meta charset="UTF-8">
+
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
@@ -48,6 +50,23 @@
             border-color: #b54747;
         }
 
+        .btn-reprogramar {
+            background: #e7f1ea;
+            color: #39745b;
+            border: 1px solid #c9ded0;
+            padding: 9px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .btn-reprogramar:hover {
+            background: #d5e7dc;
+            color: #285640;
+        }
+
         .estado-cita {
             display: inline-block;
             background: #e3f0e7;
@@ -61,6 +80,21 @@
         .estado-cancelada {
             background: #fce5e5 !important;
             color: #b54747 !important;
+        }
+
+        .estado-reprogramada {
+            background: #e4edf9 !important;
+            color: #315b94 !important;
+        }
+
+        .estado-confirmada {
+            background: #d5eadb !important;
+            color: #24633e !important;
+        }
+
+        .estado-completada {
+            background: #edf0f2 !important;
+            color: #59636c !important;
         }
 
         .modal-content {
@@ -113,16 +147,17 @@
 
 <div class="app">
 
-    <!-- MENU LATERAL -->
-
     <aside class="sidebar">
 
         <div class="marca">
+
             <div class="logo">♡</div>
+
             <div>
                 <h3>Calma</h3>
                 <small>PSICOLOGÍA</small>
             </div>
+
         </div>
 
         <nav class="menu">
@@ -158,8 +193,6 @@
         </div>
 
     </aside>
-
-    <!-- CONTENIDO -->
 
     <div class="contenido">
 
@@ -219,7 +252,7 @@
 
             </section>
 
-            <!-- PESTAÑAS -->
+            <!-- PESTANAS -->
 
             <div class="pestanas">
 
@@ -276,8 +309,11 @@
                             </small>
 
                             <span class="estado-cita"
+                                  th:classappend="${'estado-' + #strings.toLowerCase(c.estado)}"
                                   th:text="${c.estado}">
+
                                 PROGRAMADA
+
                             </span>
 
                         </div>
@@ -291,7 +327,7 @@
                             <p class="etiqueta">FECHA</p>
 
                             <strong th:text="${#temporals.format(c.fecha,'dd/MM/yyyy')}">
-                                22/04/2026
+                                09/12/2026
                             </strong>
 
                         </div>
@@ -318,9 +354,16 @@
 
                     </div>
 
-                    <!-- ACCIONES -->
+                    <!-- ACCIONES DE LA CITA -->
 
                     <div class="acciones-cita">
+
+                        <a class="btn-reprogramar"
+                           th:href="@{/paciente/citas/reprogramar(idCita=${c.idCita})}">
+
+                            Reprogramar cita
+
+                        </a>
 
                         <button type="button"
                                 class="btn-cancelar"
@@ -373,9 +416,7 @@
                         <div class="historial-detalles">
 
                             <strong th:text="${nombresPsicologos[c.idPsicologo]}">
-
                                 Psicólogo
-
                             </strong>
 
                             <small>
@@ -401,7 +442,7 @@
                         </div>
 
                         <span class="estado"
-                              th:classappend="${c.estado == 'CANCELADA' ? 'estado-cancelada' : ''}"
+                              th:classappend="${'estado-' + #strings.toLowerCase(c.estado)}"
                               th:text="${c.estado}">
 
                             COMPLETADA
@@ -420,7 +461,7 @@
 
 </div>
 
-<!-- MODAL DE CONFIRMACION -->
+<!-- MODAL DE CANCELACION -->
 
 <div class="modal fade"
      id="modalCancelar"
@@ -457,6 +498,7 @@
                             class="btn-close"
                             data-bs-dismiss="modal"
                             aria-label="Cerrar">
+
                     </button>
 
                 </div>
@@ -545,6 +587,7 @@
                 const boton = event.relatedTarget;
 
                 if (!boton) {
+
                     return;
                 }
 
