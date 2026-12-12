@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es"
       xmlns:th="http://www.thymeleaf.org">
@@ -31,23 +32,33 @@
         </div>
 
         <nav class="menu">
+
             <a href="#">⌂ &nbsp; Resumen</a>
-            <a href="#">▦ &nbsp; Mi agenda</a>
+
+            <a th:href="@{/psicologo/agenda}">
+                ▦ &nbsp; Mi agenda
+            </a>
+
             <a th:href="@{/psicologo/disponibilidad}"
                class="activo">
                 ◷ &nbsp; Disponibilidad
             </a>
+
         </nav>
 
         <div class="sidebar-inferior">
+
             <div class="seguridad">
+
                 <strong>Tu espacio es seguro</strong>
-                <p>Tus datos están protegidos y son confidenciales.</p>
+
+                <p>
+                    Tus datos están protegidos
+                    y son confidenciales.
+                </p>
+
             </div>
-            <p class="texto-pequeno">VISTA DEL PROTOTIPO</p>
-            <select class="form-select form-select-sm" disabled>
-                <option>Psicólogo</option>
-            </select>
+
         </div>
 
     </aside>
@@ -55,31 +66,54 @@
     <div class="contenido">
 
         <header class="topbar">
-            <span class="campana">♧</span>
+
             <div class="usuario">
-                <div class="avatar">VR</div>
-                <div>
-                    <strong>Dra. Valentina Ruiz</strong>
-                    <small>Psicólogo</small>
+
+                <div class="avatar"
+                     th:text="${inicialesPsicologo}">
+                    PS
                 </div>
+
+                <div>
+
+                    <strong th:text="${nombrePsicologo}">
+                        Profesional
+                    </strong>
+
+                    <small th:text="${especialidadPsicologo}">
+                        Psicólogo
+                    </small>
+
+                </div>
+
             </div>
+
         </header>
 
         <main class="dashboard">
 
             <div class="titulo">
+
                 <p class="etiqueta">TU TIEMPO</p>
+
                 <h1>Disponibilidad</h1>
-                <p>Define los horarios en los que tus pacientes pueden reservar.</p>
+
+                <p>
+                    Define los horarios en los que
+                    tus pacientes pueden reservar.
+                </p>
+
             </div>
 
             <div th:if="${mensaje != null}"
                  class="alert alert-success"
+                 role="status"
                  th:text="${mensaje}">
             </div>
 
             <div th:if="${error != null}"
                  class="alert alert-danger"
+                 role="alert"
                  th:text="${error}">
             </div>
 
@@ -91,22 +125,32 @@
                     <section class="tarjeta horarios">
 
                         <div class="tarjeta-titulo">
+
                             <h3>Horario semanal</h3>
-                            <p>Activa los días y ajusta tus bloques disponibles.</p>
+
+                            <p>
+                                Activa los días y ajusta
+                                tus bloques disponibles.
+                            </p>
+
                         </div>
 
                         <div class="fila-horario"
                              th:each="h, estado : ${horarios}">
 
                             <div class="dia">
+
                                 <input type="checkbox"
                                        name="activo"
+                                       th:id="|activo-${estado.index}|"
                                        th:value="${estado.index}"
                                        th:checked="${h.activo}">
 
-                                <span th:text="${h.diaSemana}">
+                                <label th:for="|activo-${estado.index}|"
+                                       th:text="${h.diaSemana}">
                                     Lunes
-                                </span>
+                                </label>
+
                             </div>
 
                             <input type="hidden"
@@ -114,26 +158,32 @@
                                    th:value="${h.diaSemana}">
 
                             <div class="horas">
+
                                 <input type="time"
                                        name="horaInicio"
-                                       th:value="${h.horaInicio}"
+                                       th:value="${#temporals.format(h.horaInicio,'HH:mm')}"
+                                       th:attr="aria-label=|Hora de inicio ${h.diaSemana}|"
                                        required>
 
                                 <span>a</span>
 
                                 <input type="time"
                                        name="horaFin"
-                                       th:value="${h.horaFin}"
+                                       th:value="${#temporals.format(h.horaFin,'HH:mm')}"
+                                       th:attr="aria-label=|Hora de finalización ${h.diaSemana}|"
                                        required>
+
                             </div>
 
                         </div>
 
                         <div class="pie-tarjeta">
+
                             <button type="submit"
                                     class="btn-guardar">
                                 Guardar cambios
                             </button>
+
                         </div>
 
                     </section>
@@ -141,33 +191,71 @@
                     <div class="columna-derecha">
 
                         <section class="tarjeta configuracion">
-                            <p class="etiqueta">CONFIGURACIÓN</p>
+
+                            <p class="etiqueta">
+                                CONFIGURACIÓN
+                            </p>
+
                             <h3>Duración de sesión</h3>
 
                             <select name="duracionSesion"
-                                    class="form-select">
-                                <option value="30">30 minutos</option>
-                                <option value="45">45 minutos</option>
-                                <option value="50" selected>
+                                    class="form-select"
+                                    aria-label="Duración de sesión"
+                                    required>
+
+                                <option value="30"
+                                        th:selected="${duracionSesion == 30}">
+                                    30 minutos
+                                </option>
+
+                                <option value="45"
+                                        th:selected="${duracionSesion == 45}">
+                                    45 minutos
+                                </option>
+
+                                <option value="50"
+                                        th:selected="${duracionSesion == 50}">
                                     50 minutos
                                 </option>
-                                <option value="60">60 minutos</option>
+
+                                <option value="60"
+                                        th:selected="${duracionSesion == 60}">
+                                    60 minutos
+                                </option>
+
                             </select>
 
                             <p class="nota">
-                                Se reservarán 10 minutos entre sesiones
-                                para que puedas prepararte.
+
+                                Se reservarán 10 minutos
+                                entre sesiones para que
+                                puedas prepararte.
+
                             </p>
+
                         </section>
 
                         <section class="consejo">
+
                             <p>◷</p>
+
                             <strong>Consejo</strong>
+
                             <p>
+
                                 Mantén tus horarios actualizados
                                 para evitar reprogramaciones y
                                 brindar una mejor experiencia.
+
                             </p>
+
+                            <p>
+
+                                Los cambios no pueden afectar
+                                citas futuras ya programadas.
+
+                            </p>
+
                         </section>
 
                     </div>

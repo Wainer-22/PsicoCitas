@@ -1,9 +1,12 @@
+
 <!DOCTYPE html>
 <html lang="es"
       xmlns:th="http://www.thymeleaf.org">
 
 <head>
+
     <meta charset="UTF-8">
+
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
@@ -14,24 +17,151 @@
 
     <link rel="stylesheet"
           th:href="@{/css/misCitas.css}">
+
+    <style>
+
+        .acciones-cita {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .cita-card {
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .btn-cancelar {
+            background: transparent;
+            color: #b54747;
+            border: 1px solid #e6baba;
+            padding: 9px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-cancelar:hover {
+            background: #fbeaea;
+            border-color: #b54747;
+        }
+
+        .btn-reprogramar {
+            background: #e7f1ea;
+            color: #39745b;
+            border: 1px solid #c9ded0;
+            padding: 9px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .btn-reprogramar:hover {
+            background: #d5e7dc;
+            color: #285640;
+        }
+
+        .estado-cita {
+            display: inline-block;
+            background: #e3f0e7;
+            color: #39745b;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 600;
+        }
+
+        .estado-cancelada {
+            background: #fce5e5 !important;
+            color: #b54747 !important;
+        }
+
+        .estado-reprogramada {
+            background: #e4edf9 !important;
+            color: #315b94 !important;
+        }
+
+        .estado-confirmada {
+            background: #d5eadb !important;
+            color: #24633e !important;
+        }
+
+        .estado-completada {
+            background: #edf0f2 !important;
+            color: #59636c !important;
+        }
+
+        .modal-content {
+            border: none;
+            border-radius: 16px;
+        }
+
+        .modal-header {
+            border-bottom: 1px solid #e4ebe6;
+        }
+
+        .modal-title {
+            color: #193f34;
+            font-weight: 600;
+        }
+
+        .modal-footer {
+            border-top: 1px solid #e4ebe6;
+        }
+
+        .btn-conservar {
+            background: #e4eee7;
+            color: #39745b;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 18px;
+        }
+
+        .btn-conservar:hover {
+            background: #d5e7dc;
+        }
+
+        .btn-confirmar-cancelacion {
+            background: #b54747;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 18px;
+        }
+
+        .btn-confirmar-cancelacion:hover {
+            background: #983838;
+        }
+
+    </style>
+
 </head>
 
 <body>
 
 <div class="app">
 
-    <!-- MENU LATERAL -->
     <aside class="sidebar">
 
         <div class="marca">
+
             <div class="logo">♡</div>
+
             <div>
                 <h3>Calma</h3>
                 <small>PSICOLOGÍA</small>
             </div>
+
         </div>
 
         <nav class="menu">
+
             <a th:href="@{/paciente/inicio}">
                 ⌂ &nbsp; Inicio
             </a>
@@ -44,71 +174,119 @@
             <a th:href="@{/paciente/reservar}">
                 ＋ &nbsp; Reservar cita
             </a>
+
         </nav>
 
         <div class="sidebar-inferior">
+
             <div class="seguridad">
+
                 <strong>Tu espacio es seguro</strong>
-                <p>Tus datos están protegidos
-                   y son confidenciales.</p>
+
+                <p>
+                    Tus datos están protegidos
+                    y son confidenciales.
+                </p>
+
             </div>
+
         </div>
 
     </aside>
 
-    <!-- CONTENIDO -->
     <div class="contenido">
 
         <header class="topbar">
 
             <div class="usuario">
+
                 <div class="avatar">SM</div>
+
                 <div>
                     <strong>Sofía Martínez</strong>
                     <small>Paciente</small>
                 </div>
+
             </div>
 
         </header>
 
         <main class="dashboard">
 
+            <!-- MENSAJES -->
+
+            <div th:if="${mensaje != null}"
+                 class="alert alert-success"
+                 role="alert"
+                 th:text="${mensaje}">
+            </div>
+
+            <div th:if="${error != null}"
+                 class="alert alert-danger"
+                 role="alert"
+                 th:text="${error}">
+            </div>
+
+            <!-- ENCABEZADO -->
+
             <section class="encabezado">
 
                 <div>
+
                     <p class="etiqueta">MI ESPACIO</p>
+
                     <h1>Mis citas</h1>
-                    <p>Consulta y gestiona tus próximas sesiones.</p>
+
+                    <p>
+                        Consulta y gestiona tus próximas sesiones.
+                    </p>
+
                 </div>
 
                 <a th:href="@{/paciente/reservar}"
                    class="btn-nueva">
+
                     + &nbsp; Nueva cita
+
                 </a>
 
             </section>
 
-            <!-- PESTAÑAS -->
+            <!-- PESTANAS -->
+
             <div class="pestanas">
 
                 <a href="#proximas" class="activo">
+
                     Próximas
-                    <span th:text="${cantidadProximas}">0</span>
+
+                    <span th:text="${cantidadProximas}">
+                        0
+                    </span>
+
                 </a>
 
                 <a href="#historial">
+
                     Historial
-                    <span th:text="${cantidadHistorial}">0</span>
+
+                    <span th:text="${cantidadHistorial}">
+                        0
+                    </span>
+
                 </a>
 
             </div>
 
             <!-- PROXIMAS CITAS -->
+
             <section id="proximas">
 
                 <div th:if="${#lists.isEmpty(proximas)}"
                      class="sin-citas">
+
                     No tienes próximas citas programadas.
+
                 </div>
 
                 <div class="cita-card"
@@ -121,11 +299,23 @@
                         </div>
 
                         <div>
+
                             <strong th:text="${nombresPsicologos[c.idPsicologo]}">
                                 Psicólogo
                             </strong>
 
-                            <small>Sesión psicológica</small>
+                            <small>
+                                Sesión psicológica
+                            </small>
+
+                            <span class="estado-cita"
+                                  th:classappend="${'estado-' + #strings.toLowerCase(c.estado)}"
+                                  th:text="${c.estado}">
+
+                                PROGRAMADA
+
+                            </span>
+
                         </div>
 
                     </div>
@@ -133,25 +323,60 @@
                     <div class="datos-cita">
 
                         <div>
+
                             <p class="etiqueta">FECHA</p>
+
                             <strong th:text="${#temporals.format(c.fecha,'dd/MM/yyyy')}">
-                                22/04/2026
+                                09/12/2026
                             </strong>
+
                         </div>
 
                         <div>
+
                             <p class="etiqueta">HORA</p>
+
                             <strong th:text="${#temporals.format(c.hora,'HH:mm')}">
                                 10:30
                             </strong>
+
                         </div>
 
                         <div>
+
                             <p class="etiqueta">MODALIDAD</p>
+
                             <strong th:text="${c.modalidad}">
-                                Videollamada
+                                VIRTUAL
                             </strong>
+
                         </div>
+
+                    </div>
+
+                    <!-- ACCIONES DE LA CITA -->
+
+                    <div class="acciones-cita">
+
+                        <a class="btn-reprogramar"
+                           th:href="@{/paciente/citas/reprogramar(idCita=${c.idCita})}">
+
+                            Reprogramar cita
+
+                        </a>
+
+                        <button type="button"
+                                class="btn-cancelar"
+                                data-bs-toggle="modal"
+                                data-bs-target="#modalCancelar"
+                                th:attr="data-id=${c.idCita},
+                                         data-profesional=${nombresPsicologos[c.idPsicologo]},
+                                         data-fecha=${#temporals.format(c.fecha,'dd/MM/yyyy')},
+                                         data-hora=${#temporals.format(c.hora,'HH:mm')}">
+
+                            Cancelar cita
+
+                        </button>
 
                     </div>
 
@@ -160,24 +385,32 @@
             </section>
 
             <!-- HISTORIAL -->
+
             <section id="historial">
 
                 <p class="etiqueta historial-titulo">
+
                     HISTORIAL RECIENTE
+
                 </p>
 
                 <div class="historial-contenedor">
 
                     <div th:if="${#lists.isEmpty(historial)}"
                          class="sin-citas">
+
                         Todavía no tienes citas en tu historial.
+
                     </div>
 
                     <div class="historial-fila"
                          th:each="c : ${historial}">
 
-                        <div class="historial-icono">
+                        <div class="historial-icono"
+                             th:text="${c.estado == 'CANCELADA' ? '×' : '✓'}">
+
                             ✓
+
                         </div>
 
                         <div class="historial-detalles">
@@ -187,6 +420,7 @@
                             </strong>
 
                             <small>
+
                                 <span th:text="${#temporals.format(c.fecha,'dd/MM/yyyy')}">
                                     08/04/2026
                                 </span>
@@ -200,15 +434,19 @@
                                 ·
 
                                 <span th:text="${c.modalidad}">
-                                    Videollamada
+                                    VIRTUAL
                                 </span>
+
                             </small>
 
                         </div>
 
                         <span class="estado"
+                              th:classappend="${'estado-' + #strings.toLowerCase(c.estado)}"
                               th:text="${c.estado}">
+
                             COMPLETADA
+
                         </span>
 
                     </div>
@@ -222,6 +460,170 @@
     </div>
 
 </div>
+
+<!-- MODAL DE CANCELACION -->
+
+<div class="modal fade"
+     id="modalCancelar"
+     tabindex="-1"
+     aria-labelledby="tituloCancelar"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content">
+
+            <form th:action="@{/paciente/citas/cancelar}"
+                  method="post"
+                  id="formCancelar">
+
+                <input type="hidden"
+                       name="idCita"
+                       id="cancelarId">
+
+                <input type="hidden"
+                       name="tokenCancelar"
+                       th:value="${tokenCancelar}">
+
+                <div class="modal-header">
+
+                    <h5 class="modal-title"
+                        id="tituloCancelar">
+
+                        ¿Cancelar esta cita?
+
+                    </h5>
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                            aria-label="Cerrar">
+
+                    </button>
+
+                </div>
+
+                <div class="modal-body">
+
+                    <p>
+                        Estás a punto de cancelar
+                        la siguiente sesión:
+                    </p>
+
+                    <div class="p-3 rounded bg-light">
+
+                        <strong id="cancelarProfesional">
+                            Profesional
+                        </strong>
+
+                        <p class="mb-0 mt-2">
+
+                            <span id="cancelarFecha"></span>
+
+                            a las
+
+                            <span id="cancelarHora"></span>
+
+                        </p>
+
+                    </div>
+
+                    <p class="mt-3 mb-0 text-secondary">
+
+                        La cita pasará a tu historial
+                        y el horario quedará disponible
+                        para otros pacientes.
+
+                    </p>
+
+                </div>
+
+                <div class="modal-footer">
+
+                    <button type="button"
+                            class="btn-conservar"
+                            data-bs-dismiss="modal">
+
+                        Conservar cita
+
+                    </button>
+
+                    <button type="submit"
+                            class="btn-confirmar-cancelacion"
+                            id="btnConfirmarCancelacion">
+
+                        Sí, cancelar cita
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js">
+</script>
+
+<script>
+
+    const modalCancelar =
+            document.getElementById("modalCancelar");
+
+    const formCancelar =
+            document.getElementById("formCancelar");
+
+    const btnConfirmar =
+            document.getElementById("btnConfirmarCancelacion");
+
+    modalCancelar.addEventListener(
+            "show.bs.modal",
+            function (event) {
+
+                const boton = event.relatedTarget;
+
+                if (!boton) {
+
+                    return;
+                }
+
+                document.getElementById(
+                        "cancelarId").value =
+                        boton.dataset.id;
+
+                document.getElementById(
+                        "cancelarProfesional").textContent =
+                        boton.dataset.profesional;
+
+                document.getElementById(
+                        "cancelarFecha").textContent =
+                        boton.dataset.fecha;
+
+                document.getElementById(
+                        "cancelarHora").textContent =
+                        boton.dataset.hora;
+
+                btnConfirmar.disabled = false;
+
+                btnConfirmar.textContent =
+                        "Sí, cancelar cita";
+            });
+
+    formCancelar.addEventListener(
+            "submit",
+            function () {
+
+                btnConfirmar.disabled = true;
+
+                btnConfirmar.textContent =
+                        "Cancelando...";
+            });
+
+</script>
 
 </body>
 </html>

@@ -22,6 +22,15 @@ public class horario implements Serializable {
     @Column(name = "id_psicologo", nullable = false)
     private Integer idPsicologo;
 
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(
+        name = "id_psicologo",
+        insertable = false,
+        updatable = false,
+        nullable = false
+    )
+    private psicologo psicologo;
+
     @Column(nullable = false)
     private String diaSemana;
 

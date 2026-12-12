@@ -1,0 +1,523 @@
+
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Reprogramar cita | Calma</title>
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css">
+
+    <link rel="stylesheet"
+          th:href="@{/css/reservar.css}">
+
+    <style>
+
+        .hora {
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .hora:has(input:checked) {
+            background: #39745b;
+            border-color: #39745b;
+            color: white;
+        }
+
+        .hora input {
+            accent-color: #39745b;
+        }
+
+        .cita-original {
+            background: #e7f1ea;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 15px;
+        }
+
+        .btn-confirmar {
+            width: 100%;
+            background: #39745b;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 14px;
+            font-weight: 600;
+            margin-top: 20px;
+        }
+
+        .btn-confirmar:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .btn-confirmar:not(:disabled):hover {
+            background: #285640;
+        }
+
+        .btn-volver {
+            display: block;
+            padding: 12px;
+            margin-top: 12px;
+            border-radius: 10px;
+            border: 1px solid #dce7df;
+            color: #39745b;
+            text-align: center;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .btn-volver:hover {
+            background: #e7f1ea;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="app">
+
+    <aside class="sidebar">
+
+        <div class="marca">
+
+            <div class="logo">♡</div>
+
+            <div>
+                <h3>Calma</h3>
+                <small>PSICOLOGÍA</small>
+            </div>
+
+        </div>
+
+        <nav class="menu">
+
+            <a th:href="@{/paciente/inicio}">
+                ⌂ &nbsp; Inicio
+            </a>
+
+            <a th:href="@{/paciente/citas}"
+               class="activo">
+                ▦ &nbsp; Mis citas
+            </a>
+
+            <a th:href="@{/paciente/reservar}">
+                ＋ &nbsp; Reservar cita
+            </a>
+
+        </nav>
+
+        <div class="sidebar-inferior">
+
+            <div class="seguridad">
+
+                <strong>Tu espacio es seguro</strong>
+
+                <p>Tu información es confidencial.</p>
+
+            </div>
+
+        </div>
+
+    </aside>
+
+    <div class="contenido">
+
+        <header class="topbar">
+
+            <div class="usuario">
+
+                <div class="avatar">♡</div>
+
+                <div>
+                    <strong>Mi espacio</strong>
+                    <small>Paciente</small>
+                </div>
+
+            </div>
+
+        </header>
+
+        <main class="dashboard">
+
+            <div class="titulo">
+
+                <p class="etiqueta">
+                    GESTIONAR CITA
+                </p>
+
+                <h1>Reprogramar tu sesión</h1>
+
+                <p>
+                    Encuentra una nueva fecha y hora
+                    que se adapte a tus necesidades.
+                </p>
+
+            </div>
+
+            <div th:if="${error != null}"
+                 class="alert alert-danger"
+                 role="alert"
+                 th:text="${error}">
+            </div>
+
+            <div class="columnas">
+
+                <div>
+
+                    <!-- CITA ORIGINAL -->
+
+                    <section class="tarjeta">
+
+                        <div class="tarjeta-contenido">
+
+                            <h3>
+                                <span class="numero">1</span>
+                                Tu cita actual
+                            </h3>
+
+                            <div class="cita-original">
+
+                                <h4 th:text="${nombrePsicologo}">
+                                    Profesional
+                                </h4>
+
+                                <p class="mb-2">
+
+                                    Fecha:
+
+                                    <strong th:text="${#temporals.format(citaActual.fecha,'dd/MM/yyyy')}">
+                                        09/12/2026
+                                    </strong>
+
+                                </p>
+
+                                <p class="mb-2">
+
+                                    Hora:
+
+                                    <strong th:text="${#temporals.format(citaActual.hora,'HH:mm')}">
+                                        13:00
+                                    </strong>
+
+                                </p>
+
+                                <p class="mb-0">
+
+                                    Modalidad:
+
+                                    <strong th:text="${citaActual.modalidad}">
+                                        PRESENCIAL
+                                    </strong>
+
+                                </p>
+
+                            </div>
+
+                            <p class="descripcion mt-3">
+
+                                Se conservarán el profesional
+                                y la modalidad de tu sesión.
+
+                            </p>
+
+                        </div>
+
+                    </section>
+
+                    <!-- CONSULTAR NUEVA FECHA -->
+
+                    <form th:action="@{/paciente/citas/reprogramar}"
+                          method="get"
+                          id="formConsulta">
+
+                        <input type="hidden"
+                               name="idCita"
+                               th:value="${citaActual.idCita}">
+
+                        <section class="tarjeta">
+
+                            <div class="tarjeta-contenido">
+
+                                <h3>
+
+                                    <span class="numero">2</span>
+
+                                    Selecciona una nueva fecha
+
+                                </h3>
+
+                                <label for="fecha"
+                                       class="form-label mt-3">
+
+                                    Nueva fecha de la sesión
+
+                                </label>
+
+                                <input type="date"
+                                       id="fecha"
+                                       name="fecha"
+                                       class="form-control"
+                                       th:value="${fecha.toString()}"
+                                       th:min="${fechaMinima.toString()}"
+                                       required>
+
+                                <button type="submit"
+                                        class="btn-consultar">
+
+                                    Consultar disponibilidad
+
+                                </button>
+
+                            </div>
+
+                        </section>
+
+                    </form>
+
+                    <!-- CONFIRMAR CAMBIO -->
+
+                    <form th:action="@{/paciente/citas/reprogramar/confirmar}"
+                          method="post"
+                          id="formReprogramar">
+
+                        <input type="hidden"
+                               name="idCita"
+                               th:value="${citaActual.idCita}">
+
+                        <input type="hidden"
+                               name="fecha"
+                               th:value="${fecha.toString()}">
+
+                        <input type="hidden"
+                               name="tokenReprogramar"
+                               th:value="${tokenReprogramar}">
+
+                        <section class="tarjeta">
+
+                            <div class="tarjeta-contenido">
+
+                                <h3>
+
+                                    <span class="numero">3</span>
+
+                                    Selecciona una nueva hora
+
+                                </h3>
+
+                                <div th:if="${#lists.isEmpty(horas)}"
+                                     class="sin-horarios">
+
+                                    No hay horarios disponibles
+                                    para esta fecha.
+
+                                </div>
+
+                                <div class="horarios mt-3"
+                                     th:unless="${#lists.isEmpty(horas)}">
+
+                                    <label class="hora"
+                                           th:each="hora : ${horas}">
+
+                                        <input type="radio"
+                                               name="hora"
+                                               th:value="${hora}"
+                                               required>
+
+                                        <span th:text="${hora}">
+                                            15:00
+                                        </span>
+
+                                    </label>
+
+                                </div>
+
+                            </div>
+
+                        </section>
+
+                    </form>
+
+                </div>
+
+                <!-- RESUMEN -->
+
+                <aside class="tarjeta resumen">
+
+                    <div class="resumen-titulo">
+
+                        <p>RESUMEN DEL CAMBIO</p>
+
+                        <h3>Tu nueva sesión</h3>
+
+                    </div>
+
+                    <div class="resumen-contenido">
+
+                        <p class="etiqueta">PROFESIONAL</p>
+
+                        <h4 th:text="${nombrePsicologo}">
+                            Profesional
+                        </h4>
+
+                        <hr>
+
+                        <p class="etiqueta">NUEVA FECHA</p>
+
+                        <p th:text="${#temporals.format(fecha,'dd/MM/yyyy')}">
+                            09/12/2026
+                        </p>
+
+                        <hr>
+
+                        <p class="etiqueta">NUEVA HORA</p>
+
+                        <p id="resumenHora">
+                            Sin seleccionar
+                        </p>
+
+                        <hr>
+
+                        <p class="etiqueta">MODALIDAD</p>
+
+                        <p th:text="${citaActual.modalidad}">
+                            PRESENCIAL
+                        </p>
+
+                        <div class="aviso"
+                             id="avisoReprogramacion">
+
+                            Tu cita original se conservará
+                            hasta confirmar el nuevo horario.
+
+                        </div>
+
+                        <button type="submit"
+                                form="formReprogramar"
+                                id="btnConfirmar"
+                                class="btn-confirmar"
+                                disabled>
+
+                            Confirmar reprogramación
+
+                        </button>
+
+                        <a th:href="@{/paciente/citas}"
+                           class="btn-volver">
+
+                            Conservar mi cita
+
+                        </a>
+
+                    </div>
+
+                </aside>
+
+            </div>
+
+        </main>
+
+    </div>
+
+</div>
+
+<script>
+
+    const formConsulta =
+            document.getElementById("formConsulta");
+
+    const formReprogramar =
+            document.getElementById("formReprogramar");
+
+    const btnConfirmar =
+            document.getElementById("btnConfirmar");
+
+    const resumenHora =
+            document.getElementById("resumenHora");
+
+    const aviso =
+            document.getElementById("avisoReprogramacion");
+
+    let consultaModificada = false;
+
+    function actualizarResumen() {
+
+        const hora = formReprogramar.querySelector(
+                'input[name="hora"]:checked');
+
+        resumenHora.textContent = hora
+                ? hora.value
+                : "Sin seleccionar";
+
+        btnConfirmar.disabled =
+                consultaModificada || !hora;
+
+        if (consultaModificada) {
+
+            aviso.textContent =
+                    "Consulta nuevamente la disponibilidad.";
+
+        } else if (hora) {
+
+            aviso.textContent =
+                    "Al confirmar, se liberará el horario anterior.";
+
+        } else {
+
+            aviso.textContent =
+                    "Selecciona un nuevo horario.";
+        }
+    }
+
+    formConsulta.addEventListener("change", function () {
+
+        consultaModificada = true;
+
+        actualizarResumen();
+    });
+
+    formReprogramar.addEventListener(
+            "change",
+            actualizarResumen);
+
+    formReprogramar.addEventListener(
+            "submit",
+            function (event) {
+
+                if (consultaModificada
+                        || btnConfirmar.disabled) {
+
+                    event.preventDefault();
+
+                    return;
+                }
+
+                if (!window.confirm(
+                        "¿Confirmas el cambio de fecha y hora?")) {
+
+                    event.preventDefault();
+
+                    return;
+                }
+
+                btnConfirmar.disabled = true;
+
+                btnConfirmar.textContent =
+                        "Reprogramando...";
+            });
+
+    actualizarResumen();
+
+</script>
+
+</body>
+</html>

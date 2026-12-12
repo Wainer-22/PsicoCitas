@@ -4,6 +4,7 @@ package com.psicocitas.repository;
 import com.psicocitas.domain.cita;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -22,6 +23,21 @@ public interface citaRepository
     );
 
     List<cita> findByIdPacienteAndFechaGreaterThanEqualOrderByFechaAscHoraAsc(
+            Integer idPaciente,
+            LocalDate fecha
+    );
+
+    List<cita> findByIdPsicologoAndFecha(
+            Integer idPsicologo,
+            LocalDate fecha
+    );
+
+    Optional<cita> findByIdCitaAndIdPaciente(
+            Integer idCita,
+            Integer idPaciente
+    );
+
+    List<cita> findByIdPacienteAndFecha(
             Integer idPaciente,
             LocalDate fecha
     );
