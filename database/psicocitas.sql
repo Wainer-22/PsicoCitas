@@ -37,6 +37,7 @@ CREATE TABLE `estado_cita` (
 
 CREATE TABLE `paciente` (
   `id_paciente` int NOT NULL AUTO_INCREMENT,
+  `canal_recordatorio` varchar(10) DEFAULT NULL,
   `activo` bit(1) NOT NULL,
   `apellidos` varchar(80) COLLATE utf8mb4_unicode_ci NOT NULL,
   `correo` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
@@ -97,6 +98,20 @@ CREATE TABLE `cita` (
   CONSTRAINT `FKdabo2f2md0epcragtcaeqhtt3` FOREIGN KEY (`id_psicologo`) REFERENCES `psicologo` (`id_psicologo`),
   CONSTRAINT `FKkco5pahr6ck6x7njrnoxv67g1` FOREIGN KEY (`estado`) REFERENCES `estado_cita` (`nombre`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS recordatorio (
+  id_recordatorio INT NOT NULL AUTO_INCREMENT,
+  id_cita INT NOT NULL,
+  fecha_cita DATETIME NOT NULL,
+  canal VARCHAR(10) NOT NULL,
+  estado VARCHAR(12) NOT NULL,
+  intentos INT NOT NULL DEFAULT 0,
+  ultimo_intento DATETIME DEFAULT NULL,
+  mensaje VARCHAR(255) DEFAULT NULL,
+  PRIMARY KEY (id_recordatorio),
+  UNIQUE KEY uk_aviso_cita (id_cita, fecha_cita, canal),
+  CONSTRAINT fk_recordatorio_cita FOREIGN KEY (id_cita) REFERENCES cita (id_cita)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE `notificacion` (
   `id_notificacion` int NOT NULL AUTO_INCREMENT,

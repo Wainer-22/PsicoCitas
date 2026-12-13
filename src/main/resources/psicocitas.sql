@@ -143,6 +143,20 @@ UNLOCK TABLES;
 
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE IF NOT EXISTS recordatorio (
+  id_recordatorio INT NOT NULL AUTO_INCREMENT,
+  id_cita INT NOT NULL,
+  fecha_cita DATETIME NOT NULL,
+  canal VARCHAR(10) NOT NULL,
+  estado VARCHAR(12) NOT NULL,
+  intentos INT NOT NULL DEFAULT 0,
+  ultimo_intento DATETIME DEFAULT NULL,
+  mensaje VARCHAR(255) DEFAULT NULL,
+  PRIMARY KEY (id_recordatorio),
+  UNIQUE KEY uk_aviso_cita (id_cita, fecha_cita, canal),
+  CONSTRAINT fk_recordatorio_cita FOREIGN KEY (id_cita) REFERENCES cita (id_cita)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 CREATE TABLE `notificacion` (
   `id_notificacion` int NOT NULL AUTO_INCREMENT,
   `fecha_creacion` datetime(6) NOT NULL,
@@ -173,6 +187,7 @@ UNLOCK TABLES;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `paciente` (
   `id_paciente` int NOT NULL AUTO_INCREMENT,
+  `canal_recordatorio` varchar(10) DEFAULT NULL,
   `activo` bit(1) NOT NULL,
   `apellidos` varchar(80) COLLATE utf8mb4_unicode_ci NOT NULL,
   `correo` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,

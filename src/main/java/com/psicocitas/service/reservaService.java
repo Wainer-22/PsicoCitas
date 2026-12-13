@@ -44,6 +44,7 @@ public class reservaService {
     private final horarioRepository horarioRepository;
     private final transaccionCitaService transaccionCitaService;
     private final EntityManager entityManager;
+    private final recordatorioService recordatorioService;
 
     private static final ZoneId ZONA =
             ZoneId.of("America/Costa_Rica");
@@ -388,6 +389,7 @@ public class reservaService {
 
         cita guardada =
                 citaRepository.saveAndFlush(nueva);
+        recordatorioService.programar(pacienteActual, guardada);
 
         transaccionCitaService.registrar(
                 guardada.getIdCita(),
@@ -488,6 +490,7 @@ public class reservaService {
         citaActual.setEstado("CANCELADA");
 
         citaRepository.saveAndFlush(citaActual);
+        recordatorioService.programar(pacienteActual, citaActual);
 
         transaccionCitaService.registrar(
                 citaActual.getIdCita(),

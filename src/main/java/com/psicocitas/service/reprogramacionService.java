@@ -33,6 +33,7 @@ public class reprogramacionService {
     private final reservaService reservaService;
     private final transaccionCitaService transaccionCitaService;
     private final EntityManager entityManager;
+    private final recordatorioService recordatorioService;
 
     private static final ZoneId ZONA =
             ZoneId.of("America/Costa_Rica");
@@ -183,6 +184,7 @@ public class reprogramacionService {
         citaActual.setEstado("REPROGRAMADA");
 
         citaRepository.saveAndFlush(citaActual);
+        recordatorioService.programar(pacienteActual, citaActual);
 
         transaccionCitaService.registrar(
                 citaActual.getIdCita(),

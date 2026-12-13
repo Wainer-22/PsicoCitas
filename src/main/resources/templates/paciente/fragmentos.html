@@ -12,7 +12,7 @@
                 <a th:href="@{/paciente/reservar}" th:attr="aria-current=${pagina == 'reservar' ? 'page' : null}">Reservar</a>
                 <a th:href="@{/paciente/citas}" th:attr="aria-current=${pagina == 'citas' ? 'page' : null}">Mis citas</a>
                 <a th:href="@{/paciente/citas/historial}" th:attr="aria-current=${pagina == 'historial' ? 'page' : null}">Historial</a>
-                <span aria-disabled="true">Recordatorios</span>
+                <a th:href="@{/paciente/recordatorios}" th:attr="aria-current=${pagina == 'recordatorios' ? 'page' : null}">Recordatorios</a>
                 <span aria-disabled="true">Perfil</span>
             </nav>
             <form th:action="@{/acceso/logout}" method="post">
@@ -346,6 +346,81 @@
                 </tr>
             </tbody>
         </table>
+    </section>
+
+    <section th:fragment="canalAvisos" class="bloque-reserva canal-avisos">
+        <h2>Canal de notificación</h2>
+        <form method="post" th:action="@{/paciente/recordatorios/guardar}">
+            <input type="hidden" name="tokenAvisos" th:value="${tokenAvisos}">
+            <label>¿Por dónde quieres recibir tus recordatorios?
+                <select name="canal" required>
+                    <option value="CORREO" th:selected="${canal == 'CORREO'}">Correo electrónico</option>
+                    <option value="SMS" th:selected="${canal == 'SMS'}">SMS</option>
+                    <option value="AMBOS" th:selected="${canal == 'AMBOS'}">Ambos</option>
+                </select>
+            </label>
+            <button type="submit" class="accion-reserva">Guardar canal</button>
+        </form>
+        <p>Los avisos se programan 24 horas antes de la cita. Solo incluyen la fecha, la hora y el nombre del profesional.</p>
+    </section>
+
+    <section th:fragment="bitacoraAvisos" class="bloque-reserva lista-historial bitacora">
+        <h2 id="tituloBitacora">Bitácora de envíos <span class="contador-citas" th:text="${avisos.size()}"></span></h2>
+        <p th:if="${avisos.isEmpty()}">Aún no tienes recordatorios. Al reservar una cita, aparecerán aquí.</p>
+        <th:block th:unless="${avisos.isEmpty()}">
+            <p>Cada horario tiene un aviso por canal. Puedes adelantar el envío o simular un fallo para probar el reintento.</p>
+            <table aria-labelledby="tituloBitacora">
+                <thead>
+                    <tr>
+                        <th scope="col">Cita</th>
+                        <th scope="col">Fecha y hora</th>
+                        <th scope="col">Canal</th>
+                        <th scope="col">Estado</th>
+                        <th scope="col">Último intento</th>
+                        <th scope="col">Acción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="r : ${avisos}">
+                        <td data-etiqueta="Cita">
+                            <a th:href="@{/paciente/citas/detalle(idCita=${r.cita.idCita})}" th:text="|#${r.cita.idCita}|"></a>
+                        </td>
+                        <td data-etiqueta="Fecha y hora">
+                            <span th:text="${#temporals.format(r.fechaCita, 'dd/MM/yyyy HH:mm')}"></span>
+                        </td>
+                        <td data-etiqueta="Canal" th:text="${r.canal == 'SMS' ? 'SMS' : 'Correo'}"></td>
+                        <td data-etiqueta="Estado">
+                            <span class="estado-cita" th:attr="data-estado=${r.estado}"
+                                  th:text="${#strings.capitalize(#strings.toLowerCase(r.estado))}"></span>
+                        </td>
+                        <td data-etiqueta="Último intento">
+                            <div th:if="${r.ultimoIntento != null}">
+                                <span th:text="${#temporals.format(r.ultimoIntento, 'dd/MM/yyyy HH:mm')}"></span>
+                                <small th:text="|Intentos: ${r.intentos}|"></small>
+                            </div>
+                            <span th:unless="${r.ultimoIntento != null}">—</span>
+                        </td>
+                        <td>
+                            <form th:if="${r.estado == 'PENDIENTE' || r.estado == 'ERROR'}"
+                                  method="post" th:action="@{/paciente/recordatorios/enviar}">
+                                <input type="hidden" name="idRecordatorio" th:value="${r.idRecordatorio}">
+                                <input type="hidden" name="tokenAvisos" th:value="${tokenAvisos}">
+                                <th:block th:if="${r.estado == 'PENDIENTE'}">
+                                    <button name="accion" value="enviar">Enviar ahora</button>
+                                    <button name="accion" value="fallo">Simular fallo</button>
+                                </th:block>
+                                <button th:if="${r.estado == 'ERROR'}" name="accion" value="reintentar">Reintentar envío</button>
+                            </form>
+                            <details th:if="${r.estado == 'SIMULADO'}">
+                                <summary>Ver mensaje</summary>
+                                <p th:text="${r.mensaje}"></p>
+                            </details>
+                            <span th:if="${r.estado == 'CANCELADO'}">—</span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </th:block>
     </section>
 </body>
 </html>
