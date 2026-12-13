@@ -20,6 +20,8 @@ public interface pacienteRepository
 
     boolean existsByCorreo(String correo);
 
+    boolean existsByCorreoIgnoreCaseAndIdPacienteNot(String correo, Integer idPaciente);
+
     Optional<paciente> findByUsuario_IdUsuario(
             Integer idUsuario);
 

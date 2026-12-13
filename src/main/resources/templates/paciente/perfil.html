@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mi perfil · PsicoCitas</title>
+    <link rel="stylesheet" th:href="@{/css/paciente.css}">
+    <script defer th:src="@{/js/acceso.js}"></script>
+</head>
+<body class="inicio-paciente">
+    <header th:replace="~{paciente/fragmentos :: encabezado('perfil')}"></header>
+    <main class="panel perfil-paciente">
+        <h1>Mi perfil</h1>
+        <form th:replace="~{paciente/fragmentos :: formularioPerfil}"></form>
+    </main>
+</body>
+</html>

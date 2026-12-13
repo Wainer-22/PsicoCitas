@@ -1,6 +1,11 @@
 package com.psicocitas.controller;
 
 import com.psicocitas.domain.paciente;
+import com.psicocitas.form.PerfilPacienteForm;
+import java.util.UUID;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.server.ResponseStatusException;
 import com.psicocitas.service.horarioService;
 import com.psicocitas.service.pacienteService;
 import com.psicocitas.service.psicologoService;
@@ -59,6 +64,47 @@ public class pacienteController {
         model.addAttribute("resumen", resumen);
         model.addAttribute("idioma", Locale.forLanguageTag("es-CR"));
         return "paciente/inicio";
+    }
+
+    @GetMapping("/perfil")
+    public String perfil(HttpSession sesion, Model model) {
+        var perfil = pacienteService.getPerfil((Integer) sesion.getAttribute("idUsuario"));
+        model.addAttribute("perfil", perfil);
+        if (sesion.getAttribute("tokenPerfil") == null) {
+            sesion.setAttribute("tokenPerfil", UUID.randomUUID().toString());
+        }
+        return "paciente/perfil";
+    }
+
+    @PostMapping("/perfil/guardar")
+    public String guardarPerfil(@Valid @ModelAttribute("perfil") PerfilPacienteForm perfil,
+            BindingResult errores, @RequestParam(defaultValue = "") String tokenPerfil,
+            HttpSession sesion, RedirectAttributes redirectAttributes) {
+        if (!tokenPerfil.equals(sesion.getAttribute("tokenPerfil"))) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        }
+        if (!perfil.getContrasena().equals(perfil.getConfirmacion())) {
+            errores.rejectValue("confirmacion", "distintas", "Las contraseñas deben coincidir.");
+        }
+        if (!errores.hasErrors()) {
+            try {
+                pacienteService.actualizarPerfil((Integer) sesion.getAttribute("idUsuario"), perfil);
+            } catch (pacienteService.ErrorPerfil e) {
+                errores.rejectValue(e.campo, "perfil", e.getMessage());
+            } catch (DataIntegrityViolationException e) {
+                errores.rejectValue("correo", "duplicado", "El correo ya se encuentra registrado.");
+            }
+        }
+        if (errores.hasErrors()) {
+            perfil.setContrasenaActual("");
+            perfil.setContrasena("");
+            perfil.setConfirmacion("");
+            return "paciente/perfil";
+        }
+        sesion.removeAttribute("tokenPerfil");
+        sesion.setAttribute("correo", perfil.getCorreo());
+        redirectAttributes.addFlashAttribute("mensaje", "Tu perfil se actualizó correctamente.");
+        return "redirect:/paciente/inicio";
     }
 
     @GetMapping("/registro")

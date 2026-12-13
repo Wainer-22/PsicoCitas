@@ -1,6 +1,10 @@
 package com.psicocitas.service;
 
 import com.psicocitas.domain.cita;
+import com.psicocitas.form.PerfilPacienteForm;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
+import org.springframework.transaction.annotation.Isolation;
 import com.psicocitas.domain.paciente;
 import com.psicocitas.repository.citaRepository;
 import com.psicocitas.repository.pacienteRepository;
@@ -22,6 +26,68 @@ public class pacienteService {
     private final citaRepository citaRepository;
     private final psicologoService psicologoService;
     private final reservaService reservaService;
+    private final usuarioService usuarioService;
+    private final recordatorioService recordatorioService;
+    private final EntityManager entityManager;
+
+    @Transactional(readOnly = true)
+    public PerfilPacienteForm getPerfil(Integer idUsuario) {
+        var actual = reservaService.obtenerPaciente(idUsuario);
+        var cuenta = actual.getUsuario();
+        var perfil = new PerfilPacienteForm();
+        perfil.setNombre(cuenta.getNombre());
+        perfil.setApellidos(cuenta.getApellidos());
+        perfil.setCorreo(cuenta.getCorreo());
+        perfil.setTelefono(actual.getTelefono());
+        perfil.setCanalRecordatorio(actual.getCanalRecordatorio());
+        return perfil;
+    }
+
+    public static class ErrorPerfil extends RuntimeException {
+        public final String campo;
+
+        ErrorPerfil(String campo, String mensaje) {
+            super(mensaje);
+            this.campo = campo;
+        }
+    }
+
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public void actualizarPerfil(Integer idUsuario, PerfilPacienteForm perfil) {
+        var actual = reservaService.bloquearPaciente(idUsuario);
+        var cuenta = actual.getUsuario();
+        // La cuenta puede estar en la caché de la petición desde el control de acceso.
+        entityManager.refresh(cuenta, LockModeType.PESSIMISTIC_WRITE);
+        if (!cuenta.isActivo() || !"PACIENTE".equals(cuenta.getRol())) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.FORBIDDEN);
+        }
+        String correo = perfil.getCorreo();
+        boolean nuevaClave = !perfil.getContrasena().isEmpty();
+        if (nuevaClave || !correo.equalsIgnoreCase(cuenta.getCorreo())) {
+            if (!usuarioService.validarClave(cuenta, perfil.getContrasenaActual())) {
+                throw new ErrorPerfil("contrasenaActual", "Ingresa tu contraseña actual correcta.");
+            }
+        }
+        if (usuarioService.correoEnUso(correo, idUsuario)
+                || pacienteRepository.existsByCorreoIgnoreCaseAndIdPacienteNot(correo, actual.getIdPaciente())) {
+            throw new ErrorPerfil("correo", "El correo ya se encuentra registrado.");
+        }
+
+        cuenta.setNombre(perfil.getNombre().strip());
+        cuenta.setApellidos(perfil.getApellidos().strip());
+        cuenta.setCorreo(correo);
+        if (nuevaClave) {
+            usuarioService.cambiarClave(cuenta, perfil.getContrasena());
+        }
+        actual.setNombre(cuenta.getNombre());
+        actual.setApellidos(cuenta.getApellidos());
+        actual.setCorreo(correo);
+        actual.setTelefono(perfil.getTelefono().strip());
+        if (!actual.getCanalRecordatorio().equals(perfil.getCanalRecordatorio())) {
+            recordatorioService.guardarCanal(actual.getIdPaciente(), perfil.getCanalRecordatorio());
+        }
+    }
 
     private static final Set<String> ESTADOS_ACTIVOS =
             Set.of("PROGRAMADA", "CONFIRMADA", "REPROGRAMADA");

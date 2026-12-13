@@ -8,7 +8,8 @@
 </head>
 <body class="inicio-paciente">
     <header th:replace="~{paciente/fragmentos :: encabezado('inicio')}"></header>
-    <main class="panel">
+    <main class="panel gestion-citas">
+        <p th:if="${mensaje}" class="aviso-citas" role="status" th:text="${mensaje}"></p>
         <div class="bienvenida">
             <h1 th:text="|¡Hola, ${resumen.nombre}!|"></h1>
             <p>Este es el resumen de tus citas.</p>

@@ -13,7 +13,7 @@
                 <a th:href="@{/paciente/citas}" th:attr="aria-current=${pagina == 'citas' ? 'page' : null}">Mis citas</a>
                 <a th:href="@{/paciente/citas/historial}" th:attr="aria-current=${pagina == 'historial' ? 'page' : null}">Historial</a>
                 <a th:href="@{/paciente/recordatorios}" th:attr="aria-current=${pagina == 'recordatorios' ? 'page' : null}">Recordatorios</a>
-                <span aria-disabled="true">Perfil</span>
+                <a th:href="@{/paciente/perfil}" th:attr="aria-current=${pagina == 'perfil' ? 'page' : null}">Perfil</a>
             </nav>
             <form th:action="@{/acceso/logout}" method="post">
                 <button type="submit">Cerrar sesión</button>
@@ -422,5 +422,89 @@
             </table>
         </th:block>
     </section>
+
+    <form th:fragment="formularioPerfil" class="bloque-reserva formulario-perfil"
+          th:action="@{/paciente/perfil/guardar}" th:object="${perfil}" method="post">
+        <input type="hidden" name="tokenPerfil" th:value="${session.tokenPerfil}">
+        <section>
+            <h2>Información personal</h2>
+            <div class="campos-perfil">
+                <div>
+                    <label for="nombre">Nombre</label>
+                    <input type="text" th:field="*{nombre}" maxlength="50" autocomplete="given-name" required>
+                    <small role="alert" th:errors="*{nombre}"></small>
+                </div>
+                <div>
+                    <label for="apellidos">Apellidos</label>
+                    <input type="text" th:field="*{apellidos}" maxlength="80" autocomplete="family-name" required>
+                    <small role="alert" th:errors="*{apellidos}"></small>
+                </div>
+                <div>
+                    <label for="correo">Correo electrónico</label>
+                    <input type="email" th:field="*{correo}" maxlength="120" autocomplete="email" required>
+                    <small role="alert" th:errors="*{correo}"></small>
+                </div>
+                <div>
+                    <label for="telefono">Teléfono</label>
+                    <input type="tel" th:field="*{telefono}" maxlength="20" autocomplete="tel" required>
+                    <small role="alert" th:errors="*{telefono}"></small>
+                </div>
+            </div>
+        </section>
+        <section class="preferencias-perfil">
+            <div>
+                <h2>Preferencias de recordatorios</h2>
+                <p>Esta opción también se actualiza en Recordatorios.</p>
+            </div>
+            <div>
+                <label for="canalRecordatorio">Canal de envío</label>
+                <select th:field="*{canalRecordatorio}" required>
+                    <option value="CORREO">Correo electrónico</option>
+                    <option value="SMS">SMS</option>
+                    <option value="AMBOS">Ambos</option>
+                </select>
+                <small role="alert" th:errors="*{canalRecordatorio}"></small>
+            </div>
+        </section>
+        <section>
+            <h2>Seguridad de la cuenta</h2>
+            <p>Ingresa tu contraseña actual solo si cambias el correo o la contraseña.</p>
+            <div class="campos-perfil claves-perfil">
+                <div>
+                    <label for="contrasenaActual">Contraseña actual</label>
+                    <div class="clave-perfil">
+                        <input type="password" id="contrasenaActual" name="contrasenaActual" autocomplete="current-password">
+                        <button type="button" class="mostrar" hidden aria-controls="contrasenaActual"
+                                aria-label="Mostrar contraseña actual">Ver</button>
+                    </div>
+                    <small role="alert" th:errors="*{contrasenaActual}"></small>
+                </div>
+                <div>
+                    <label for="contrasena">Nueva contraseña</label>
+                    <div class="clave-perfil">
+                        <input type="password" id="contrasena" name="contrasena" autocomplete="new-password" minlength="8">
+                        <button type="button" class="mostrar" hidden aria-controls="contrasena"
+                                aria-label="Mostrar nueva contraseña">Ver</button>
+                    </div>
+                    <small role="alert" th:errors="*{contrasena}"></small>
+                </div>
+                <div>
+                    <label for="confirmacion">Confirmar contraseña</label>
+                    <div class="clave-perfil">
+                        <input type="password" id="confirmacion" name="confirmacion" autocomplete="new-password">
+                        <button type="button" class="mostrar" hidden aria-controls="confirmacion"
+                                aria-label="Mostrar confirmar contraseña">Ver</button>
+                    </div>
+                    <small role="alert" th:errors="*{confirmacion}"></small>
+                </div>
+            </div>
+            <p>La nueva contraseña debe tener al menos 8 caracteres, con letras y números.</p>
+        </section>
+        <p class="nota-perfil">Al actualizar tu perfil se conserva tu historial de citas.</p>
+        <div class="botones-reserva">
+            <a th:href="@{/paciente/perfil}">Descartar</a>
+            <button type="submit" class="accion-reserva">Guardar cambios</button>
+        </div>
+    </form>
 </body>
 </html>

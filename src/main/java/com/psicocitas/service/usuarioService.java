@@ -126,6 +126,18 @@ public class usuarioService {
                 .orElse(null);
     }
 
+    boolean correoEnUso(String correo, Integer idUsuario) {
+        return usuarioRepository.existsByCorreoIgnoreCaseAndIdUsuarioNot(correo, idUsuario);
+    }
+
+    boolean validarClave(usuario cuenta, String actual) {
+        return verificarContrasena(actual, cuenta.getContrasena());
+    }
+
+    void cambiarClave(usuario cuenta, String nueva) {
+        cuenta.setContrasena(hashContrasena(nueva));
+    }
+
     private String hashContrasena(String contrasena) {
 
         try {
