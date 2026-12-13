@@ -342,3 +342,182 @@
     .acciones-profesional a { flex: 1 1 110px; padding-inline: 8px; }
     .perfil-profesional .acciones-profesional a { flex: auto; }
 }
+
+/* Reserva de citas */
+.panel.reserva { max-width: 960px; }
+.pasos-reserva {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    list-style: none;
+    padding: 0;
+    margin: 28px 0;
+}
+.pasos-reserva li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 0 14px;
+    border-bottom: 3px solid #d5e2da;
+}
+.pasos-reserva li > :first-child {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    background: white;
+    border: 1px solid var(--borde);
+    border-radius: 50%;
+}
+.pasos-reserva .activo {
+    font-weight: 600;
+    color: var(--verde);
+    border-color: var(--verde);
+}
+.pasos-reserva .activo > :first-child { color: white; background: var(--verde); }
+.bloque-reserva {
+    background: white;
+    padding: clamp(18px, 3vw, 36px);
+    border: 1px solid #dae6de;
+    border-radius: 22px;
+    box-shadow: 0 8px 28px #203e3509;
+    margin: 20px auto;
+}
+.bloque-reserva :is(input, select, button) {
+    font: inherit;
+    color: var(--oscuro);
+    min-width: 0;
+}
+.consulta-reserva {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 190px auto;
+    align-items: end;
+    gap: 16px;
+    border-bottom: 1px solid #e2ebe5;
+    padding-bottom: 28px;
+}
+.consulta-reserva label, .seleccion-reserva legend {
+    font-weight: 600;
+    color: var(--oscuro);
+}
+.consulta-reserva :is(input, select) {
+    display: block;
+    width: 100%;
+    height: 48px;
+    margin-top: 8px;
+    padding: 0 12px;
+    font-weight: 400;
+    border: 1px solid var(--borde);
+    border-radius: 12px;
+    background: white;
+}
+.bloque-reserva a { color: var(--verde); font-weight: 600; text-underline-offset: 4px; }
+.bloque-reserva .accion-reserva {
+    padding: 12px 24px;
+    color: white;
+    border: 0;
+    border-radius: 12px;
+    background: var(--verde);
+    text-decoration: none;
+    cursor: pointer;
+    font-weight: 600;
+}
+.accion-reserva:disabled { opacity: .55; cursor: not-allowed; }
+.accion-reserva:not(:disabled):hover { background: #305a49; }
+.periodo, .botones-reserva, .periodo div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+}
+.periodo { margin: 26px 0 18px; }
+.periodo a { text-decoration: none; }
+.periodo a:hover { text-decoration: underline; }
+.dias-reserva, .opciones-reserva {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.dias-reserva button, .opciones-reserva label {
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+    padding: 14px 8px;
+    border-radius: 14px;
+    border: 1px solid var(--borde);
+    background: white;
+    cursor: pointer;
+}
+.dias-reserva strong { font: bold 24px Georgia, serif; }
+.dias-reserva small { color: var(--verde); font-size: 14px; }
+.dias-reserva button:disabled {
+    background: #f5f7f5;
+    border-color: #e3ebe6;
+    cursor: not-allowed;
+}
+.dias-reserva button:disabled, .dias-reserva button:disabled * { color: #6a7872; }
+.dias-reserva button:enabled:hover, .opciones-reserva label:hover {
+    background: var(--suave);
+    border-color: var(--verde);
+}
+.seleccion-reserva fieldset { border: 0; padding: 0; margin: 24px 0 0; min-width: 0; }
+.seleccion-reserva legend { margin-bottom: 12px; padding: 0; }
+.opciones-reserva { grid-template-columns: repeat(auto-fit,minmax(86px,1fr)); }
+.modalidades-reserva { grid-template-columns: 1fr 1fr; }
+.opciones-reserva label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-weight: 600;
+    color: var(--verde);
+}
+.opciones-reserva input { margin: 0; accent-color: var(--verde); }
+.opciones-reserva label:has(:checked) { color: white; background: var(--verde); }
+.opciones-reserva label:has(:focus-visible) { outline: 3px solid var(--verde); outline-offset: 3px; }
+.botones-reserva { margin-top: 28px; }
+.revision-reserva, .resultado-reserva { max-width: 640px; }
+.datos-reserva { margin: 20px 0; text-align: left; }
+.datos-reserva div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid #e2ebe5;
+}
+.datos-reserva dd { margin: 0; font-weight: 600; color: var(--oscuro); text-align: right; }
+.resultado-reserva {
+    width: min(92%, 560px);
+    margin: auto;
+    text-align: center;
+    color: var(--texto);
+}
+.resultado-reserva::backdrop { background: #203e3566; backdrop-filter: blur(3px); }
+.resultado-reserva > span {
+    display: grid;
+    place-items: center;
+    margin: 0 auto 14px;
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    background: var(--suave);
+    color: var(--verde);
+    font-size: 28px;
+}
+.especialidad-reserva { display: none; }
+@media (max-width: 760px) {
+    .especialidad-reserva { display: block; margin-top: 4px; font-weight: 400; color: var(--texto); }
+    .consulta-reserva { grid-template-columns: 1fr; }
+    .dias-reserva { grid-template-columns: 1fr 1fr; }
+    .pasos-reserva li { flex-direction: column; gap: 6px; font-size: 13px; }
+}
+@media (max-width: 560px) {
+    .pasos-reserva { margin: 20px 0; }
+    .pasos-reserva li { font-size: 12px; text-align: center; }
+    .botones-reserva { flex-direction: column-reverse; text-align: center; }
+    .botones-reserva .accion-reserva { width: 100%; }
+    .datos-reserva div { flex-direction: column; gap: 2px; padding: 8px 0; }
+    .datos-reserva dd { text-align: left; }
+    .opciones-reserva { gap: 8px; }
+    .opciones-reserva label { font-size: 14px; gap: 4px; }
+}

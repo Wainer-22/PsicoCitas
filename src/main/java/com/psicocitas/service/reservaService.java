@@ -122,29 +122,40 @@ public class reservaService {
         return calcularHoras(idPsicologo, fecha);
     }
 
-    private Set<LocalTime> calcularHoras(
-            Integer idPsicologo,
-            LocalDate fecha) {
+    @Transactional(readOnly = true)
+    public cita getCitaPaciente(Integer idCita, Integer idPaciente) {
+        return citaRepository.findByIdCitaAndIdPaciente(idCita, idPaciente)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+    }
 
-        Set<LocalTime> disponibles = new TreeSet<>();
+    public record DiaDisponible(LocalDate fecha, int cupos) {
+    }
 
-        LocalDateTime ahora =
-                LocalDateTime.now(ZONA);
+    @Transactional(readOnly = true)
+    public List<DiaDisponible> consultarPeriodo(Integer idPsicologo, LocalDate inicio) {
+        var horarios = horarioRepository.findByIdPsicologoOrderByIdHorarioAsc(idPsicologo);
+        var citas = citaRepository.findByIdPsicologoAndFechaBetweenOrderByFechaAscHoraAsc(
+                idPsicologo, inicio, inicio.plusDays(7));
+        var ahora = LocalDateTime.now(ZONA);
+        return inicio.datesUntil(inicio.plusDays(8))
+                .map(fecha -> new DiaDisponible(fecha, calcularHoras(fecha, horarios,
+                        citas.stream().filter(c -> fecha.equals(c.getFecha())).toList(), ahora).size()))
+                .toList();
+    }
 
-        if (fecha == null
-                || fecha.isBefore(ahora.toLocalDate())) {
-
-            return disponibles;
+    private Set<LocalTime> calcularHoras(Integer idPsicologo, LocalDate fecha) {
+        var ahora = LocalDateTime.now(ZONA);
+        if (fecha == null || fecha.isBefore(ahora.toLocalDate())) {
+            return Set.of();
         }
+        return calcularHoras(fecha,
+                horarioRepository.findByIdPsicologoOrderByIdHorarioAsc(idPsicologo),
+                citaRepository.findByIdPsicologoAndFecha(idPsicologo, fecha), ahora);
+    }
 
-        List<horario> horarios = horarioRepository
-                .findByIdPsicologoOrderByIdHorarioAsc(
-                        idPsicologo);
-
-        List<cita> reservadas = citaRepository
-                .findByIdPsicologoAndFecha(
-                        idPsicologo, fecha);
-
+    private Set<LocalTime> calcularHoras(LocalDate fecha, List<horario> horarios,
+            List<cita> reservadas, LocalDateTime ahora) {
+        Set<LocalTime> disponibles = new TreeSet<>();
         String dia = fecha.getDayOfWeek()
                 .getDisplayName(
                         TextStyle.FULL,
@@ -319,7 +330,7 @@ public class reservaService {
         if (!MODALIDADES.contains(modalidad)) {
 
             throw new IllegalArgumentException(
-                    "La modalidad seleccionada no es valida");
+                    "La modalidad seleccionada no es válida");
         }
 
         if (!fecha.atTime(hora).isAfter(
@@ -342,7 +353,7 @@ public class reservaService {
                         profesional.getUsuario().getRol())) {
 
             throw new IllegalArgumentException(
-                    "El profesional no esta disponible");
+                    "El profesional no está disponible");
         }
 
         Set<LocalTime> disponibles =
@@ -351,7 +362,7 @@ public class reservaService {
         if (!disponibles.contains(hora)) {
 
             throw new IllegalArgumentException(
-                    "El horario seleccionado ya no esta disponible");
+                    "El horario seleccionado ya no está disponible");
         }
 
         validarSolapamientoPaciente(

@@ -110,5 +110,108 @@
         </dl>
         <p>Al reservar puedes consultar las horas disponibles para cada fecha y elegir entre una sesión virtual o presencial.</p>
     </section>
+
+    <section th:fragment="fechasReserva" class="bloque-reserva">
+        <p th:if="${profesional == null}">En este momento no hay profesionales disponibles.</p>
+        <th:block th:if="${profesional != null}">
+            <form class="consulta-reserva" th:action="@{/paciente/reservar}" method="get">
+                <label>Psicólogo o psicóloga
+                    <select name="idPsicologo" required>
+                        <option th:each="p : ${psicologos}" th:value="${p.idPsicologo}"
+                                th:selected="${p.idPsicologo == profesional.idPsicologo}"
+                                th:attr="data-nombre=|${p.usuario.nombre} ${p.usuario.apellidos}|"
+                                th:text="|${p.usuario.nombre} ${p.usuario.apellidos} · ${p.especialidad.nombre}|"></option>
+                    </select>
+                    <span class="especialidad-reserva" th:text="${profesional.especialidad.nombre}"></span>
+                </label>
+                <label>Consultar desde
+                    <input type="date" name="fecha" th:min="${hoy}" th:value="${fecha}" required>
+                </label>
+                <button class="accion-reserva" type="submit">Consultar</button>
+            </form>
+            <div class="periodo">
+                <h2>Elige una fecha</h2>
+                <div>
+                    <a th:if="${fecha.isAfter(hoy)}" th:href="@{/paciente/reservar(idPsicologo=${profesional.idPsicologo},fecha=${anterior})}">← Anterior</a>
+                    <a th:href="@{/paciente/reservar(idPsicologo=${profesional.idPsicologo},fecha=${siguiente})}">Siguiente →</a>
+                </div>
+            </div>
+            <form class="dias-reserva" th:action="@{/paciente/reservar/horarios}" method="get">
+                <input type="hidden" name="idPsicologo" th:value="${profesional.idPsicologo}">
+                <button th:each="dia : ${dias}" type="submit" name="fecha" th:value="${dia.fecha}"
+                        th:disabled="${dia.cupos == 0}">
+                    <span th:text="${#strings.capitalize(#temporals.format(dia.fecha, 'EEEE', idioma))}"></span>
+                    <strong th:text="${#temporals.format(dia.fecha, 'd MMM', idioma)}"></strong>
+                    <small th:text="${dia.cupos == 0 ? 'Sin cupo' : (dia.cupos == 1 ? '1 libre' : dia.cupos + ' libres')}"></small>
+                </button>
+            </form>
+            <p th:if="${#lists.isEmpty(dias.?[cupos > 0])}">No hay horarios disponibles en estas fechas. Prueba otro período o profesional.</p>
+        </th:block>
+    </section>
+
+    <section th:fragment="horasReserva" class="bloque-reserva">
+        <h2 th:text="|${profesional.usuario.nombre} ${profesional.usuario.apellidos}|"></h2>
+        <p th:text="${#strings.capitalize(#temporals.format(fecha, 'EEEE d MMMM yyyy', idioma))}"></p>
+        <form th:action="@{/paciente/reservar/resumen}" method="get" class="seleccion-reserva">
+            <input type="hidden" name="idPsicologo" th:value="${profesional.idPsicologo}">
+            <input type="hidden" name="fecha" th:value="${fecha}">
+            <p th:if="${horas.isEmpty()}">No quedan horas disponibles para esta fecha.</p>
+            <th:block th:unless="${horas.isEmpty()}">
+                <fieldset>
+                    <legend>Elige un horario disponible</legend>
+                    <div class="opciones-reserva">
+                        <label th:each="h : ${horas}">
+                            <input type="radio" name="hora" th:value="${h}" th:checked="${h == hora}" required>
+                            <span th:text="${#temporals.format(h,'HH:mm')}"></span>
+                        </label>
+                    </div>
+                </fieldset>
+                <fieldset>
+                    <legend>Modalidad de la sesión</legend>
+                    <div class="opciones-reserva modalidades-reserva">
+                        <label><input type="radio" name="modalidad" value="VIRTUAL" th:checked="${modalidad == 'VIRTUAL'}" required><span>Virtual</span></label>
+                        <label><input type="radio" name="modalidad" value="PRESENCIAL" th:checked="${modalidad == 'PRESENCIAL'}" required><span>Presencial</span></label>
+                    </div>
+                </fieldset>
+            </th:block>
+            <div class="botones-reserva">
+                <a th:href="@{/paciente/reservar(idPsicologo=${profesional.idPsicologo},fecha=${fecha})}">Cambiar fecha</a>
+                <button th:unless="${horas.isEmpty()}" class="accion-reserva" type="submit">Continuar</button>
+            </div>
+        </form>
+    </section>
+
+    <dl th:fragment="datosReserva" class="datos-reserva">
+        <div><dt>Profesional</dt><dd th:text="|${profesional.usuario.nombre} ${profesional.usuario.apellidos}|"></dd></div>
+        <div><dt>Especialidad</dt><dd th:text="${profesional.especialidad.nombre}"></dd></div>
+        <div><dt>Fecha</dt><dd th:text="${#temporals.format(fecha,'dd/MM/yyyy')}"></dd></div>
+        <div><dt>Hora</dt><dd th:text="${#temporals.format(hora,'HH:mm')}"></dd></div>
+        <div><dt>Modalidad</dt><dd th:text="${modalidad == 'VIRTUAL' ? 'Virtual' : 'Presencial'}"></dd></div>
+    </dl>
+
+    <section th:fragment="revisionReserva" class="bloque-reserva revision-reserva">
+        <h2>Revisa los datos de tu cita</h2>
+        <dl th:replace="~{paciente/fragmentos :: datosReserva}"></dl>
+        <form class="botones-reserva" method="post" th:action="@{/paciente/reservar/confirmar}">
+            <input type="hidden" name="idPsicologo" th:value="${profesional.idPsicologo}">
+            <input type="hidden" name="fecha" th:value="${fecha}">
+            <input type="hidden" name="hora" th:value="${hora}">
+            <input type="hidden" name="modalidad" th:value="${modalidad}">
+            <input type="hidden" name="tokenReserva" th:value="${tokenReserva}">
+            <a th:href="@{/paciente/reservar/horarios(idPsicologo=${profesional.idPsicologo},fecha=${fecha},hora=${hora},modalidad=${modalidad})}">Cambiar horario</a>
+            <button class="accion-reserva" type="submit">Confirmar reserva</button>
+        </form>
+    </section>
+
+    <dialog th:fragment="resultadoReserva" class="bloque-reserva resultado-reserva" open aria-labelledby="tituloResultado">
+        <span aria-hidden="true">✓</span>
+        <h2 id="tituloResultado">¡Reserva confirmada!</h2>
+        <p>Tu cita se agregó a tus próximas citas.</p>
+        <dl th:replace="~{paciente/fragmentos :: datosReserva}"></dl>
+        <div class="botones-reserva">
+            <a th:href="@{/paciente/inicio}">Ir al inicio</a>
+            <a class="accion-reserva" th:href="@{/paciente/citas}">Ver mis citas</a>
+        </div>
+    </dialog>
 </body>
 </html>
