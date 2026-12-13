@@ -8,7 +8,7 @@
             </a>
             <nav aria-label="Menú del paciente">
                 <a th:href="@{/paciente/inicio}" th:attr="aria-current=${pagina == 'inicio' ? 'page' : null}">Inicio</a>
-                <span aria-disabled="true">Psicólogos</span>
+                <a th:href="@{/paciente/psicologos}" th:attr="aria-current=${pagina == 'psicologos' ? 'page' : null}">Psicólogos</a>
                 <a th:href="@{/paciente/reservar}" th:attr="aria-current=${pagina == 'reservar' ? 'page' : null}">Reservar</a>
                 <a th:href="@{/paciente/citas}" th:attr="aria-current=${pagina == 'citas' ? 'page' : null}">Mis citas</a>
                 <a th:href="@{/paciente/citas} + '#historial'">Historial</a>
@@ -60,8 +60,55 @@
     <section th:fragment="accesos" class="accesos">
         <h2>Accesos rápidos</h2>
         <a th:href="@{/paciente/reservar}">Reservar una cita</a>
-        <button disabled>Ver profesionales</button>
+        <a th:href="@{/paciente/psicologos}">Ver profesionales</a>
         <a th:href="@{/paciente/citas} + '#historial'">Ver historial</a>
+    </section>
+
+    <div th:fragment="identidad(p)" class="identidad" th:with="cuenta=${p.usuario}">
+        <span class="iniciales" aria-hidden="true"
+              th:text="${#strings.toUpperCase(#strings.substring(cuenta.nombre,0,1) + #strings.substring(cuenta.apellidos,0,1))}"></span>
+        <div>
+            <h2 th:text="|${cuenta.nombre} ${cuenta.apellidos}|"></h2>
+            <p th:text="${p.especialidad.nombre}"></p>
+        </div>
+    </div>
+
+    <section th:fragment="directorio" aria-label="Directorio">
+        <p th:if="${error}" class="aviso-directorio" role="alert" th:text="${error}"></p>
+        <p th:if="${#lists.isEmpty(psicologos)}" class="sin-profesionales">
+            En este momento no hay profesionales disponibles.
+        </p>
+        <div class="directorio">
+            <article class="tarjeta-profesional" th:each="p : ${psicologos}">
+                <div th:replace="~{paciente/fragmentos :: identidad(${p})}"></div>
+                <p th:text="${#strings.isEmpty(p.descripcion) ? 'Descripción pendiente de publicación.' : p.descripcion}"></p>
+                <div class="acciones-profesional">
+                    <a th:href="@{/paciente/psicologos/perfil(idPsicologo=${p.idPsicologo})}">Ver perfil</a>
+                    <a class="principal" th:href="@{/paciente/reservar(idPsicologo=${p.idPsicologo})}">Ver horarios</a>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <section th:fragment="perfil" class="tarjeta-profesional">
+        <div th:replace="~{paciente/fragmentos :: identidad(${profesional})}"></div>
+        <p th:text="${#strings.isEmpty(profesional.descripcion) ? 'Descripción pendiente de publicación.' : profesional.descripcion}"></p>
+        <div class="acciones-profesional">
+            <a class="principal" th:href="@{/paciente/reservar(idPsicologo=${profesional.idPsicologo})}">Consultar horarios y reservar</a>
+            <a th:href="@{/paciente/psicologos}">Volver al directorio</a>
+        </div>
+    </section>
+
+    <section th:fragment="jornada" class="tarjeta-profesional jornada">
+        <h2>Horario de atención</h2>
+        <p th:if="${#lists.isEmpty(horarios)}">Este profesional aún no tiene horarios publicados.</p>
+        <dl th:unless="${#lists.isEmpty(horarios)}">
+            <div th:each="h : ${horarios}">
+                <dt th:text="${#strings.capitalize(#strings.toLowerCase(h.diaSemana))}"></dt>
+                <dd th:text="|${#temporals.format(h.horaInicio,'HH:mm')} – ${#temporals.format(h.horaFin,'HH:mm')}|"></dd>
+            </div>
+        </dl>
+        <p>Al reservar puedes consultar las horas disponibles para cada fecha y elegir entre una sesión virtual o presencial.</p>
     </section>
 </body>
 </html>

@@ -1,7 +1,10 @@
 package com.psicocitas.controller;
 
 import com.psicocitas.domain.paciente;
+import com.psicocitas.service.horarioService;
 import com.psicocitas.service.pacienteService;
+import com.psicocitas.service.psicologoService;
+import com.psicocitas.service.reservaService;
 import com.psicocitas.service.usuarioService;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
@@ -24,6 +27,31 @@ public class pacienteController {
 
     private final usuarioService usuarioService;
     private final pacienteService pacienteService;
+    private final psicologoService psicologoService;
+    private final horarioService horarioService;
+    private final reservaService reservaService;
+
+    @GetMapping("/psicologos")
+    public String psicologos(HttpSession sesion, Model model) {
+        reservaService.obtenerPaciente((Integer) sesion.getAttribute("idUsuario"));
+        model.addAttribute("psicologos", psicologoService.getPsicologosActivos());
+        return "paciente/psicologos";
+    }
+
+    @GetMapping("/psicologos/perfil")
+    public String perfilPsicologo(@RequestParam(required = false) Integer idPsicologo,
+            HttpSession sesion, Model model, RedirectAttributes redirectAttributes) {
+        reservaService.obtenerPaciente((Integer) sesion.getAttribute("idUsuario"));
+        var profesional = idPsicologo == null ? null
+                : psicologoService.getPsicologoActivo(idPsicologo).orElse(null);
+        if (profesional == null) {
+            redirectAttributes.addFlashAttribute("error", "El profesional solicitado no está disponible.");
+            return "redirect:/paciente/psicologos";
+        }
+        model.addAttribute("profesional", profesional);
+        model.addAttribute("horarios", horarioService.getHorariosActivos(idPsicologo));
+        return "paciente/perfilPsicologo";
+    }
 
     @GetMapping("/inicio")
     public String inicio(HttpSession sesion, Model model) {

@@ -2,7 +2,7 @@
 package com.psicocitas.controller;
 
 import com.psicocitas.domain.psicologo;
-import com.psicocitas.repository.psicologoRepository;
+import com.psicocitas.service.psicologoService;
 import com.psicocitas.service.reservaService;
 
 import jakarta.servlet.http.HttpSession;
@@ -31,7 +31,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class disponibilidadPacienteController {
 
     private final reservaService reservaService;
-    private final psicologoRepository psicologoRepository;
+    private final psicologoService psicologoService;
 
     private static final ZoneId ZONA =
             ZoneId.of("America/Costa_Rica");
@@ -53,7 +53,7 @@ public class disponibilidadPacienteController {
             LocalDate fecha,
 
             Model model,
-            HttpSession session) {
+            HttpSession session, RedirectAttributes redirectAttributes) {
 
         Integer idUsuario =
                 (Integer) session.getAttribute("idUsuario");
@@ -70,24 +70,15 @@ public class disponibilidadPacienteController {
             fecha = hoy;
         }
 
-        List<psicologo> profesionales =
-                psicologoRepository.findByActivoTrue()
-                        .stream()
-                        .filter(p -> p.getUsuario() != null)
-                        .filter(p -> p.getUsuario().isActivo())
-                        .filter(p -> "PSICOLOGO".equals(
-                                p.getUsuario().getRol()))
-                        .toList();
-
-        final Integer idSeleccionado = idPsicologo;
-
+        List<psicologo> profesionales = psicologoService.getPsicologosActivos();
         psicologo seleccionado = profesionales.stream()
-                .filter(p -> p.getIdPsicologo()
-                        .equals(idSeleccionado))
-                .findFirst()
-                .orElse(profesionales.isEmpty()
-                        ? null : profesionales.get(0));
+                .filter(p -> idPsicologo == null || p.getIdPsicologo().equals(idPsicologo))
+                .findFirst().orElse(null);
 
+        if (idPsicologo != null && seleccionado == null) {
+            redirectAttributes.addFlashAttribute("error", "El profesional solicitado no está disponible.");
+            return "redirect:/paciente/psicologos";
+        }
         List<String> horas = List.of();
 
         if (seleccionado != null

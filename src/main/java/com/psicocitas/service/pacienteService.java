@@ -3,11 +3,10 @@ package com.psicocitas.service;
 import com.psicocitas.domain.cita;
 import com.psicocitas.domain.paciente;
 import com.psicocitas.repository.citaRepository;
-import com.psicocitas.repository.psicologoRepository;
+import com.psicocitas.repository.pacienteRepository;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.Set;
-import com.psicocitas.repository.pacienteRepository;
 import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
@@ -20,7 +19,7 @@ public class pacienteService {
 
     private final pacienteRepository pacienteRepository;
     private final citaRepository citaRepository;
-    private final psicologoRepository psicologoRepository;
+    private final psicologoService psicologoService;
     private final reservaService reservaService;
 
     private static final Set<String> ESTADOS_ACTIVOS =
@@ -57,10 +56,7 @@ public class pacienteService {
             }
         }
 
-        long profesionales = psicologoRepository.findByActivoTrue().stream()
-                .filter(p -> p.getUsuario() != null && p.getUsuario().isActivo())
-                .filter(p -> "PSICOLOGO".equals(p.getUsuario().getRol()))
-                .count();
+        long profesionales = psicologoService.getPsicologosActivos().size();
         String profesional = null;
         if (proxima != null) {
             var cuenta = proxima.getPsicologo().getUsuario();
