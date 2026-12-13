@@ -7,6 +7,8 @@ import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 @Repository
@@ -23,6 +25,17 @@ public interface citaRepository
     List<cita> findByIdPacienteOrderByFechaDescHoraDesc(
             Integer idPaciente
     );
+
+    @EntityGraph(attributePaths = {"psicologo.usuario"})
+    @Query("""
+            SELECT c FROM cita c
+            WHERE c.idPaciente = :idPaciente
+              AND (:inicio IS NULL OR c.fecha >= :inicio)
+              AND (:fin IS NULL OR c.fecha <= :fin)
+            ORDER BY c.fecha DESC, c.hora DESC, c.idCita DESC
+            """)
+    List<cita> consultarHistorial(@Param("idPaciente") Integer idPaciente,
+            @Param("inicio") LocalDate inicio, @Param("fin") LocalDate fin);
 
     List<cita> findByIdPacienteAndFechaGreaterThanEqualOrderByFechaAscHoraAsc(
             Integer idPaciente,

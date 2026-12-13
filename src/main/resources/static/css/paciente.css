@@ -550,7 +550,7 @@
     vertical-align: middle;
 }
 #proximas .accion-reserva { display: inline-block; margin-top: 16px; }
-.cabecera-cita, .fila-historial, .enlaces-cita {
+.cabecera-cita, .enlaces-cita {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
@@ -574,17 +574,7 @@
 .tarjeta-cita .info-cita dd { text-align: left; }
 .gestion-citas .acciones-profesional .cancelar { color: #913629; border-color: #dfbcb5; }
 .gestion-citas .cancelar:hover { background: #fff5f2; }
-.gestion-citas #historial { margin-top: 26px; scroll-margin-top: 20px; }
-.fila-historial {
-    margin-top: 14px;
-    padding: 18px 24px;
-    background: white;
-    border: 1px solid #dae6de;
-    border-radius: 16px;
-}
-.fila-historial > div { margin-right: auto; }
-.fila-historial p { margin-top: 4px; }
-.fila-historial a, .enlaces-cita a { color: var(--verde); font-weight: 600; text-underline-offset: 4px; }
+.enlaces-cita a { color: var(--verde); font-weight: 600; text-underline-offset: 4px; }
 .detalle-cita { max-width: 720px; margin: 30px auto; }
 .formularios-cita { grid-template-columns: 1fr 1.3fr; }
 .cambio-cita { grid-template-columns: 1fr 1.7fr; }
@@ -628,5 +618,74 @@
     .tarjeta-cita .info-cita { grid-template-columns: 1fr; padding: 12px; }
     .tarjeta-cita .info-cita div { display: flex; flex-direction: row; }
     .nueva-fecha .consulta-reserva { grid-template-columns: 1fr; }
-    .fila-historial { padding: 16px; }
+}
+
+/* Historial de citas */
+.filtro-historial form {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto auto;
+    align-items: end;
+    gap: 18px;
+    margin-top: 18px;
+}
+.filtro-historial label { min-width: 0; color: var(--oscuro); font-weight: 600; }
+.filtro-historial input {
+    display: block;
+    margin-top: 8px;
+    border: 1px solid var(--borde);
+    border-radius: 12px;
+    background: white;
+    padding: 0 14px;
+    width: 100%;
+    height: 48px;
+    font-weight: 400;
+}
+.filtro-historial form a, .lista-historial a {
+    display: inline-block;
+    text-decoration: none;
+    text-align: center;
+    border: 1px solid var(--borde);
+    border-radius: 12px;
+    padding: 11px 20px;
+}
+.lista-historial a { padding: 8px 14px; white-space: nowrap; font-size: 15px; }
+.filtro-historial a:hover, .lista-historial a:hover { background: var(--suave); }
+.lista-historial table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    text-align: left;
+    font-variant-numeric: tabular-nums;
+}
+.lista-historial :is(th,td) { padding: 14px 16px; }
+.lista-historial th { background: var(--suave); color: var(--oscuro); font-weight: 600; }
+.lista-historial th:first-child { border-radius: 12px 0 0 12px; }
+.lista-historial th:last-child { border-radius: 0 12px 12px 0; }
+.lista-historial tr + tr { border-top: 1px solid #e2ebe5; }
+.lista-historial td:not(:nth-child(3)) { white-space: nowrap; }
+.lista-historial td:nth-child(3) { color: var(--oscuro); font-weight: 600; }
+.lista-historial :is(td,th):last-child { text-align: right; }
+
+@media (max-width: 860px) {
+    .filtro-historial form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .lista-historial :is(table,tbody,tr) { display: block; }
+    .lista-historial thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+    .lista-historial td {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        text-align: right;
+        gap: 10px;
+        padding: 6px 0;
+    }
+    .lista-historial td[data-etiqueta]::before {
+        content: attr(data-etiqueta);
+        color: var(--texto);
+        font-weight: 400;
+    }
+    .lista-historial a { width: 100%; }
+    .lista-historial tr + tr { margin-top: 12px; padding-top: 12px; }
+}
+@media (max-width: 560px) {
+    .filtro-historial form { grid-template-columns: minmax(0,1fr); gap: 12px; }
 }

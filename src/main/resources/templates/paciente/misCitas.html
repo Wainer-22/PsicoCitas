@@ -27,21 +27,9 @@
             <aside class="accesos bloque-reserva">
                 <h2>Gestionar mis citas</h2>
                 <a th:href="@{/paciente/reservar}">Reservar una cita</a>
-                <a href="#historial">Ver historial</a>
+                <a th:href="@{/paciente/citas/historial}">Ver historial</a>
             </aside>
         </div>
-        <section id="historial">
-            <h2>Historial <span class="contador-citas" th:text="${historial.size()}"></span></h2>
-            <p th:if="${historial.isEmpty()}">Todavía no tienes citas en tu historial.</p>
-            <div class="fila-historial" th:each="cita : ${historial}">
-                <div>
-                    <strong th:text="|${cita.psicologo.usuario.nombre} ${cita.psicologo.usuario.apellidos}|"></strong>
-                    <p th:text="|${#temporals.format(cita.fecha,'dd/MM/yyyy')} · ${#temporals.format(cita.hora,'HH:mm')} · ${#strings.capitalize(#strings.toLowerCase(cita.modalidad))}|"></p>
-                </div>
-                <span th:replace="~{paciente/fragmentos :: estadoCita(${cita})}"></span>
-                <a th:href="@{/paciente/citas/detalle(idCita=${cita.idCita})}">Ver detalle</a>
-            </div>
-        </section>
     </main>
 </body>
 </html>

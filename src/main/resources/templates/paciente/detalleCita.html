@@ -8,7 +8,7 @@
     <script defer th:src="@{/js/misCitas.js}"></script>
 </head>
 <body class="inicio-paciente">
-    <header th:replace="~{paciente/fragmentos :: encabezado('citas')}"></header>
+    <header th:replace="~{paciente/fragmentos :: encabezado(${desdeHistorial ? 'historial' : 'citas'})}"></header>
     <main class="panel gestion-citas">
         <h1>Detalle de la cita</h1>
         <p th:if="${error}" class="aviso-directorio" role="alert" th:text="${error}"></p>
@@ -16,7 +16,8 @@
             <article th:replace="~{paciente/fragmentos :: tarjetaCita(${cita}, false)}"></article>
             <div class="enlaces-cita">
                 <a th:href="@{/paciente/citas}">Volver a mis citas</a>
-                <a th:href="@{/paciente/citas} + '#historial'">Ver historial</a>
+                <a th:if="${desdeHistorial}" th:href="@{/paciente/citas/historial(inicio=${inicio},fin=${fin})}">Volver al historial</a>
+                <a th:unless="${desdeHistorial}" th:href="@{/paciente/citas/historial}">Ver historial</a>
             </div>
         </div>
     </main>

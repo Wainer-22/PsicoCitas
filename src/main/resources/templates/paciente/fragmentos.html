@@ -11,7 +11,7 @@
                 <a th:href="@{/paciente/psicologos}" th:attr="aria-current=${pagina == 'psicologos' ? 'page' : null}">Psicólogos</a>
                 <a th:href="@{/paciente/reservar}" th:attr="aria-current=${pagina == 'reservar' ? 'page' : null}">Reservar</a>
                 <a th:href="@{/paciente/citas}" th:attr="aria-current=${pagina == 'citas' ? 'page' : null}">Mis citas</a>
-                <a th:href="@{/paciente/citas} + '#historial'">Historial</a>
+                <a th:href="@{/paciente/citas/historial}" th:attr="aria-current=${pagina == 'historial' ? 'page' : null}">Historial</a>
                 <span aria-disabled="true">Recordatorios</span>
                 <span aria-disabled="true">Perfil</span>
             </nav>
@@ -61,7 +61,7 @@
         <h2>Accesos rápidos</h2>
         <a th:href="@{/paciente/reservar}">Reservar una cita</a>
         <a th:href="@{/paciente/psicologos}">Ver profesionales</a>
-        <a th:href="@{/paciente/citas} + '#historial'">Ver historial</a>
+        <a th:href="@{/paciente/citas/historial}">Ver historial</a>
     </section>
 
     <div th:fragment="identidad(p)" class="identidad" th:with="cuenta=${p.usuario}">
@@ -303,5 +303,49 @@
             <a class="accion-reserva" th:href="@{/paciente/citas}">Ver mis citas</a>
         </div>
     </dialog>
+
+    <section th:fragment="filtroHistorial" class="bloque-reserva filtro-historial">
+        <h2>Filtrar por fecha</h2>
+        <form th:action="@{/paciente/citas/historial}" method="get">
+            <label>Fecha inicial
+                <input type="date" name="inicio" th:value="${inicio}">
+            </label>
+            <label>Fecha final
+                <input type="date" name="fin" th:value="${fin}">
+            </label>
+            <button class="accion-reserva" type="submit">Aplicar filtro</button>
+            <a th:href="@{/paciente/citas/historial}">Limpiar</a>
+        </form>
+        <p th:if="${error}" class="aviso-directorio" role="alert" th:text="${error}"></p>
+    </section>
+
+    <section th:fragment="listadoHistorial" class="bloque-reserva lista-historial" aria-labelledby="tituloListado">
+        <h2 id="tituloListado">Citas del historial <span class="contador-citas" th:text="${historial.size()}"></span></h2>
+        <p th:if="${historial.isEmpty()}" role="status"
+           th:text="${inicio.isEmpty() && fin.isEmpty() ? 'Todavía no tienes citas en tu historial.' : 'No hay citas en el rango seleccionado.'}"></p>
+        <table th:unless="${historial.isEmpty()}" aria-labelledby="tituloListado">
+            <thead>
+                <tr>
+                    <th scope="col">Fecha</th>
+                    <th scope="col">Hora</th>
+                    <th scope="col">Profesional</th>
+                    <th scope="col">Estado</th>
+                    <th scope="col">Acción</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="c : ${historial}" th:with="cuenta=${c.psicologo.usuario}">
+                    <td data-etiqueta="Fecha" th:text="${#temporals.format(c.fecha,'dd/MM/yyyy')}"></td>
+                    <td data-etiqueta="Hora" th:text="${#temporals.format(c.hora,'HH:mm')}"></td>
+                    <td data-etiqueta="Profesional" th:text="|${cuenta.nombre} ${cuenta.apellidos}|"></td>
+                    <td data-etiqueta="Estado"><span th:replace="~{paciente/fragmentos :: estadoCita(${c})}"></span></td>
+                    <td>
+                        <a th:href="@{/paciente/citas/detalle(idCita=${c.idCita},desdeHistorial=true,inicio=${inicio},fin=${fin})}"
+                           th:attr="aria-label=|Ver detalle de la cita del ${#temporals.format(c.fecha,'dd/MM/yyyy')} a las ${#temporals.format(c.hora,'HH:mm')}|">Ver detalle</a>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
 </body>
 </html>

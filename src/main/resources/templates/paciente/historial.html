@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Historial de citas · PsicoCitas</title>
+    <link rel="stylesheet" th:href="@{/css/paciente.css}">
+</head>
+<body class="inicio-paciente">
+    <header th:replace="~{paciente/fragmentos :: encabezado('historial')}"></header>
+    <main class="panel gestion-citas">
+        <h1>Historial de citas</h1>
+        <p>Consulta todas tus citas o elige una o ambas fechas para filtrar los resultados.</p>
+        <section th:replace="~{paciente/fragmentos :: filtroHistorial}"></section>
+        <th:block th:unless="${error}">
+            <section th:replace="~{paciente/fragmentos :: listadoHistorial}"></section>
+        </th:block>
+    </main>
+</body>
+</html>

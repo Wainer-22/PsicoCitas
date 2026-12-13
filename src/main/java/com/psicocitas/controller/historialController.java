@@ -5,7 +5,9 @@ import com.psicocitas.repository.citaRepository;
 import com.psicocitas.service.pacienteService;
 import com.psicocitas.service.reservaService;
 import jakarta.servlet.http.HttpSession;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeParseException;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -26,6 +28,7 @@ public class historialController {
 
     private final citaRepository citaRepository;
     private final reservaService reservaService;
+    private final pacienteService pacienteService;
     private static final ZoneId ZONA = ZoneId.of("America/Costa_Rica");
 
     @GetMapping
@@ -33,23 +36,43 @@ public class historialController {
         var paciente = reservaService.obtenerPaciente(idUsuario);
         var todas = citaRepository.findByIdPacienteOrderByFechaDescHoraDesc(paciente.getIdPaciente());
         var proximas = new ArrayList<cita>();
-        var historial = new ArrayList<cita>();
         var ahora = LocalDateTime.now(ZONA);
         for (var cita : todas) {
             if (pacienteService.esProxima(cita, ahora)) {
                 proximas.add(cita);
-            } else {
-                historial.add(cita);
             }
         }
         Collections.reverse(proximas);
         model.addAttribute("proximas", proximas);
-        model.addAttribute("historial", historial);
         return "paciente/misCitas";
     }
 
+    @GetMapping("/historial")
+    public String historial(@SessionAttribute Integer idUsuario,
+            @RequestParam(defaultValue = "") String inicio,
+            @RequestParam(defaultValue = "") String fin, Model model) {
+        model.addAttribute("inicio", inicio);
+        model.addAttribute("fin", fin);
+        try {
+            var desde = inicio.isBlank() ? null : LocalDate.parse(inicio);
+            var hasta = fin.isBlank() ? null : LocalDate.parse(fin);
+            model.addAttribute("historial", pacienteService.getHistorial(idUsuario, desde, hasta));
+        } catch (DateTimeParseException e) {
+            model.addAttribute("error", "Introduce fechas válidas para consultar el historial.");
+        } catch (IllegalArgumentException e) {
+            model.addAttribute("error", e.getMessage());
+        }
+        return "paciente/historial";
+    }
+
     @GetMapping("/detalle")
-    public String detalle(@SessionAttribute Integer idUsuario, @RequestParam Integer idCita, Model model) {
+    public String detalle(@SessionAttribute Integer idUsuario, @RequestParam Integer idCita,
+            @RequestParam(defaultValue = "") String inicio,
+            @RequestParam(defaultValue = "") String fin,
+            @RequestParam(defaultValue = "false") boolean desdeHistorial, Model model) {
+        model.addAttribute("desdeHistorial", desdeHistorial);
+        model.addAttribute("inicio", inicio);
+        model.addAttribute("fin", fin);
         var paciente = reservaService.obtenerPaciente(idUsuario);
         var actual = reservaService.getCitaPaciente(idCita, paciente.getIdPaciente());
         model.addAttribute("cita", actual);

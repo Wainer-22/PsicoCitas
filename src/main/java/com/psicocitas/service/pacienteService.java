@@ -4,6 +4,7 @@ import com.psicocitas.domain.cita;
 import com.psicocitas.domain.paciente;
 import com.psicocitas.repository.citaRepository;
 import com.psicocitas.repository.pacienteRepository;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.Set;
@@ -27,6 +28,15 @@ public class pacienteService {
 
     public record Resumen(String nombre, int proximas, int realizadas, int canceladas,
             long profesionales, cita proxima, String profesional) {
+    }
+
+    @Transactional(readOnly = true)
+    public List<cita> getHistorial(Integer idUsuario, LocalDate inicio, LocalDate fin) {
+        var actual = reservaService.obtenerPaciente(idUsuario);
+        if (inicio != null && fin != null && inicio.isAfter(fin)) {
+            throw new IllegalArgumentException("La fecha final debe ser igual o posterior a la inicial.");
+        }
+        return citaRepository.consultarHistorial(actual.getIdPaciente(), inicio, fin);
     }
 
     public static boolean esProxima(cita cita, LocalDateTime ahora) {
