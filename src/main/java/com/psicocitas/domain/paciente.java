@@ -35,6 +35,7 @@ public class paciente implements Serializable {
 
     @NotBlank
     @Email
+    @Size(max = 120)
     @Column(unique = true, nullable = false)
     private String correo;
 

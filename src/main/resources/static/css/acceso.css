@@ -1,0 +1,291 @@
+/* Pantallas públicas de PsicoCitas */
+:root {
+    --verde: #3e725e;
+    --oscuro: #203e35;
+    --texto: #596f67;
+    --borde: #c8d9cf;
+    --error: #8b3023;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    min-height: 100svh;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    padding: 32px 20px;
+    color: var(--oscuro);
+    font: 15px/1.45 "Segoe UI", system-ui, sans-serif;
+    background:
+        radial-gradient(circle at 0% 88%, transparent 165px, #ffffff13 166px 215px,
+                        #ffffff0d 216px 270px, #ffffff07 271px 332px, transparent 333px),
+        radial-gradient(circle at 98% 16%, transparent 165px, #ffffff13 166px 215px,
+                        #ffffff0d 216px 270px, #ffffff07 271px 332px, transparent 333px),
+        radial-gradient(ellipse at 12% 0%, #56816d, transparent 62%),
+        linear-gradient(138deg, #35654f, #295442 85%);
+}
+
+.tarjeta {
+    width: min(100%, 458px);
+    padding: 35px 42px 36px;
+    background: white;
+    border-radius: 24px;
+    box-shadow: 0 20px 56px #102d252b, 0 3px 9px #17372a09;
+}
+
+.registro {
+    width: min(100%, 602px);
+    padding-block: 25px 28px;
+}
+
+header {
+    text-align: center;
+}
+
+.marca {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font: 26px Georgia, serif;
+    letter-spacing: -1px;
+    color: var(--verde);
+}
+
+.loto {
+    position: relative;
+    width: 42px;
+    height: 37px;
+}
+
+.loto::before, .loto::after, .loto span {
+    content: "";
+    position: absolute;
+    width: 21px;
+    height: 24px;
+    bottom: 1px;
+    left: 0;
+    border-radius: 0 100%;
+    background: #74a68c;
+}
+
+.loto::after {
+    left: 21px;
+    transform: scaleX(-1);
+    background: #417860;
+}
+
+.loto span {
+    width: 22px;
+    height: 22px;
+    bottom: 11px;
+    left: 10px;
+    transform: rotate(45deg);
+    background: #2f604e;
+    box-shadow: 0 0 0 2px white;
+    z-index: 1;
+}
+
+h1 {
+    font: bold 34px/1.15 Georgia, serif;
+    letter-spacing: -1.35px;
+    margin: 24px 0 8px;
+}
+
+.registro h1 {
+    margin-top: 14px;
+    font-size: 29px;
+}
+
+p {
+    margin: 0;
+    color: var(--texto);
+}
+
+header p {
+    text-wrap: balance;
+}
+
+nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin: 25px 0 21px;
+    padding: 4px;
+    background: #edf4f0;
+    border-radius: 12px;
+}
+
+.registro nav {
+    margin: 18px 0 16px;
+}
+
+nav a {
+    padding: 10px 0;
+    color: var(--texto);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    border-radius: 9px;
+}
+
+nav a[aria-current] {
+    background: white;
+    color: #285541;
+    box-shadow: 0 1px 5px #14392821;
+}
+
+nav a:hover, .mostrar:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+/* Formularios */
+.campos, .campo {
+    display: grid;
+    gap: 16px;
+    min-width: 0;
+}
+
+.registro .campos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 18px;
+    align-items: start;
+}
+
+.campo {
+    gap: 7px;
+}
+
+label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #3b574e;
+}
+
+input {
+    font: inherit;
+    width: 100%;
+    min-width: 0;
+    height: 48px;
+    padding: 0 13px;
+    color: #344f45;
+    background: white;
+    border: 1px solid var(--borde);
+    border-radius: 11px;
+}
+
+:focus-visible {
+    outline: 2px solid var(--verde);
+    outline-offset: 2px;
+}
+
+.clave {
+    position: relative;
+}
+
+.clave input {
+    padding-right: 70px;
+}
+
+button {
+    font: inherit;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+}
+
+.mostrar {
+    position: absolute;
+    right: 3px;
+    top: 2px;
+    min-width: 48px;
+    height: 44px;
+    padding: 0 10px;
+    font-size: 13px;
+    border-radius: 9px;
+    color: var(--verde);
+    background: transparent;
+}
+
+.principal {
+    margin-top: 24px;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    min-height: 50px;
+    border-radius: 12px;
+    background: var(--verde);
+    color: white;
+    box-shadow: 0 6px 13px #3d705a21;
+}
+
+.principal span:last-child {
+    font-size: 20px;
+}
+
+.principal:hover {
+    background: #315e4d;
+}
+
+.registro .principal {
+    margin-top: 18px;
+}
+
+#requisitos {
+    margin-top: 10px;
+    font-size: 13px;
+}
+
+.aviso {
+    border-radius: 10px;
+    padding: 12px 14px;
+    background: #eaf5ee;
+    color: #21543f;
+    margin-bottom: 16px;
+    font-size: 14px;
+}
+
+.error {
+    background: #fff2ee;
+    margin: 14px 0 0;
+    color: var(--error);
+}
+
+.error-campo {
+    color: var(--error);
+    font-size: 13px;
+}
+
+@media (max-width: 575px) {
+    body {
+        padding: 20px 12px;
+    }
+
+    .tarjeta {
+        padding: 26px clamp(18px, 6vw, 32px);
+    }
+
+    .registro .campos {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    h1 {
+        font-size: 29px;
+    }
+
+    nav a {
+        font-size: 13px;
+        padding: 12px 0;
+    }
+
+    input {
+        font-size: 16px;
+    }
+}

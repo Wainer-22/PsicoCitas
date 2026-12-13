@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 @RequiredArgsConstructor
@@ -30,30 +31,34 @@ public class pacienteController {
     public String guardar(
             @Valid paciente paciente,
             BindingResult bindingResult,
-            @RequestParam("contrasena") String contrasena,
-            Model model) {
+            @RequestParam(defaultValue = "") String contrasena,
+            @RequestParam(defaultValue = "") String confirmacion,
+            Model model,
+            RedirectAttributes redirectAttributes) {
 
-        if (bindingResult.hasErrors() || contrasena.length() < 8) {
-            if (contrasena.length() < 8) {
-                model.addAttribute("error", "La contraseña debe tener al menos 8 caracteres");
-            }
+        if (bindingResult.hasErrors()) {
+            return "paciente/registro";
+        }
+
+        if (!contrasena.matches("(?=.*[A-Za-z])(?=.*[0-9]).{8,}")) {
+            model.addAttribute("error", "Usa al menos 8 caracteres con letras y números.");
+            return "paciente/registro";
+        }
+
+        if (!contrasena.equals(confirmacion)) {
+            model.addAttribute("error", "Las contraseñas deben coincidir.");
             return "paciente/registro";
         }
 
         try {
-            usuarioService.registrarPaciente(paciente.getNombre(), paciente.getApellidos(), paciente.getCorreo(), paciente.getTelefono(), contrasena);
-
-            model.addAttribute("mensaje",
-                    "Paciente registrado correctamente");
-
-            model.addAttribute("paciente", new paciente());
-
+            usuarioService.registrarPaciente(paciente.getNombre(), paciente.getApellidos(),
+                    paciente.getCorreo(), paciente.getTelefono(), contrasena);
         } catch (IllegalArgumentException | DataIntegrityViolationException e) {
-
-            model.addAttribute("error",
-                    "El correo ya se encuentra registrado");
+            model.addAttribute("error", "El correo ya se encuentra registrado.");
+            return "paciente/registro";
         }
 
-        return "paciente/registro";
+        redirectAttributes.addFlashAttribute("mensaje", "Cuenta creada. Ya puedes iniciar sesión.");
+        return "redirect:/acceso/login";
     }
 }

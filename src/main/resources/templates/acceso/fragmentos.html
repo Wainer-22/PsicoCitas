@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(titulo)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="|${titulo} · PsicoCitas|">PsicoCitas</title>
+    <link rel="stylesheet" th:href="@{/css/acceso.css}">
+    <script defer th:src="@{/js/acceso.js}"></script>
+</head>
+<body>
+    <header th:fragment="encabezado(pagina)">
+        <div class="marca">
+            <span class="loto" aria-hidden="true"><span></span></span>
+            PsicoCitas
+        </div>
+        <h1>Un espacio para ti</h1>
+        <p>Reserva y consulta tus citas de psicología.</p>
+        <nav aria-label="Acceso">
+            <a th:href="@{/acceso/login}"
+               th:attr="aria-current=${pagina == 'login' ? 'page' : null}">Iniciar sesión</a>
+            <a th:href="@{/paciente/registro}"
+               th:attr="aria-current=${pagina == 'registro' ? 'page' : null}">Crear cuenta</a>
+        </nav>
+    </header>
+
+    <div th:fragment="clave(campo, etiqueta, registro)" class="campo">
+        <label th:for="${campo}" th:text="${etiqueta}"></label>
+        <div class="clave">
+            <input type="password" th:id="${campo}" th:name="${campo}" required
+                   th:autocomplete="${registro ? 'new-password' : 'current-password'}"
+                   th:minlength="${registro ? 8 : null}"
+                   th:pattern="${registro ? '(?=.*[A-Za-z])(?=.*[0-9]).{8,}' : null}"
+                   th:title="${registro ? 'Usa al menos 8 caracteres con letras y números.' : null}"
+                   th:attr="aria-describedby=${registro ? 'requisitos' : null}">
+            <button type="button" class="mostrar" hidden
+                    th:attr="aria-controls=${campo}, aria-label=${campo == 'confirmacion' ? 'Mostrar confirmación de contraseña' : 'Mostrar contraseña'}">Ver</button>
+        </div>
+    </div>
+
+</body>
+</html>
