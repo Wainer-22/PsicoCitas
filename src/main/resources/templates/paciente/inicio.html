@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Inicio · PsicoCitas</title>
+    <link rel="stylesheet" th:href="@{/css/paciente.css}">
+</head>
+<body class="inicio-paciente">
+    <header th:replace="~{paciente/fragmentos :: encabezado('inicio')}"></header>
+    <main class="panel">
+        <div class="bienvenida">
+            <h1 th:text="|¡Hola, ${resumen.nombre}!|"></h1>
+            <p>Este es el resumen de tus citas.</p>
+        </div>
+        <section th:replace="~{paciente/fragmentos :: indicadores}"></section>
+        <div class="panel-detalles">
+            <section th:replace="~{paciente/fragmentos :: proximaCita}"></section>
+            <section th:replace="~{paciente/fragmentos :: accesos}"></section>
+        </div>
+    </main>
+</body>
+</html>

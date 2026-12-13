@@ -1,0 +1,237 @@
+.cabecera-paciente, .inicio-paciente {
+    --verde: #3e725e;
+    --oscuro: #203e35;
+    --texto: #596f67;
+    --borde: #c8d9cf;
+    --suave: #edf4f0;
+    font: 16px/1.5 "Segoe UI", system-ui, sans-serif;
+    color: var(--texto);
+}
+
+.inicio-paciente {
+    margin: 0;
+    min-height: 100vh;
+    background: radial-gradient(circle at 85% 0, #e0eee6, transparent 42%), #f5f8f5;
+}
+
+.inicio-paciente *, .cabecera-paciente * { box-sizing: border-box; }
+
+.cabecera-paciente {
+    background: white;
+    border-bottom: 1px solid var(--borde);
+}
+
+.barra-paciente, .barra-paciente nav, .barra-paciente a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.barra-paciente {
+    max-width: 1260px;
+    margin: auto;
+    padding: 20px 4%;
+    justify-content: space-between;
+    flex-wrap: wrap;
+}
+
+.barra-paciente a, .accesos a {
+    color: var(--verde);
+    text-decoration: none;
+}
+
+.marca-paciente {
+    font: 26px Georgia, serif;
+    letter-spacing: -1px;
+}
+
+.hojas {
+    position: relative;
+    width: 42px;
+    height: 37px;
+}
+
+.hojas::before, .hojas::after, .hojas span {
+    content: "";
+    position: absolute;
+    width: 21px;
+    height: 24px;
+    bottom: 1px;
+    left: 0;
+    border-radius: 0 100%;
+    background: #74a68c;
+}
+
+.hojas::after {
+    left: 21px;
+    transform: scaleX(-1);
+    background: #417860;
+}
+
+.hojas span {
+    width: 22px;
+    height: 22px;
+    bottom: 11px;
+    left: 10px;
+    transform: rotate(45deg);
+    background: #2f604e;
+    box-shadow: 0 0 0 2px white;
+    z-index: 1;
+}
+
+.barra-paciente nav {
+    gap: 4px;
+    flex-wrap: wrap;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.barra-paciente nav > * {
+    padding: 9px 10px;
+    border-radius: 12px;
+}
+
+.barra-paciente nav a:hover, .barra-paciente [aria-current],
+.barra-paciente button:hover, .accesos a:hover { background: var(--suave); }
+
+.barra-paciente form { margin: 0; }
+
+.barra-paciente button, .accesos > :is(a,button) {
+    font: 600 15px/1.4 "Segoe UI", system-ui, sans-serif;
+    color: var(--verde);
+    background: white;
+    border: 1px solid var(--borde);
+    border-radius: 12px;
+    padding: 11px 16px;
+    text-align: center;
+    cursor: pointer;
+}
+
+.barra-paciente [aria-disabled], .accesos button:disabled {
+    color: #75817b;
+    font-weight: 400;
+    cursor: not-allowed;
+}
+
+.cabecera-paciente :focus-visible, .panel :focus-visible {
+    outline: 3px solid var(--verde);
+    outline-offset: 3px;
+}
+
+.panel {
+    width: min(1100px, 92%);
+    margin: 48px auto;
+    overflow-wrap: anywhere;
+}
+
+.panel :is(h1,h2,h3,p) { margin: 0; }
+.panel :is(h1,h2,h3,strong) { color: var(--oscuro); }
+.panel h1 { font: bold clamp(32px,4vw,44px)/1.2 Georgia, serif; letter-spacing: -1px; }
+.panel h2 { font: bold 25px/1.25 Georgia, serif; }
+.panel h3 { font-size: 20px; }
+.panel p { margin-top: 8px; }
+
+.indicadores, .panel-detalles {
+    display: grid;
+    gap: 20px;
+    margin-top: 28px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.panel-detalles { grid-template-columns: minmax(0, 1.8fr) minmax(260px, 1fr); }
+
+.indicadores article, .panel-detalles section {
+    background: white;
+    border: 1px solid #dae6de;
+    box-shadow: 0 8px 28px #203e3509;
+    border-radius: 22px;
+    padding: 28px;
+}
+
+.indicadores article { padding: 22px; font-weight: 500; }
+.indicadores strong { display: block; font: bold 36px/1.25 Georgia, serif; }
+
+.indicadores svg {
+    float: right;
+    width: 44px;
+    height: 44px;
+    padding: 10px;
+    background: var(--suave);
+    border-radius: 50%;
+    stroke: var(--verde);
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    fill: none;
+}
+
+.indicadores article:nth-child(3) svg { background: #faf0eb; stroke: #985a47; }
+
+.proxima, .accesos {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.panel-detalles h2 { margin-bottom: 8px; }
+
+.ficha, .proxima > p {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    background: #f4f8f5;
+    padding: 22px;
+    border-radius: 16px;
+    flex: 1;
+}
+
+.fecha {
+    background: white;
+    padding: 12px 18px;
+    text-align: center;
+    text-transform: uppercase;
+    font-size: 14px;
+    border: 1px solid var(--borde);
+    border-radius: 14px;
+}
+
+.fecha strong { display: block; font: bold 30px Georgia, serif; }
+
+.estado-cita {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 4px 12px;
+    background: #dfeee5;
+    border-radius: 20px;
+    color: #305e4c;
+    font-size: 14px;
+}
+
+.enlace-citas { color: var(--verde); font-weight: 600; text-underline-offset: 4px; }
+.accesos a:first-of-type { color: white; background: var(--verde); border-color: var(--verde); }
+.accesos a:first-of-type:hover { background: #305a49; }
+
+@media (max-width: 1180px) {
+    .barra-paciente nav { order: 1; width: 100%; }
+}
+
+@media (max-width: 850px) {
+    .panel { margin: 28px auto; }
+    .indicadores { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .panel-detalles { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 560px) {
+    .barra-paciente { padding-block: 14px; }
+    .barra-paciente nav > * { padding: 7px; }
+    .marca-paciente { font-size: 22px; gap: 4px; }
+    .barra-paciente button { padding: 9px; font-size: 14px; }
+    .panel-detalles, .indicadores { gap: 12px; margin-top: 18px; }
+    .indicadores article { padding: 14px; font-size: 14px; }
+    .indicadores svg { width: 34px; height: 34px; padding: 7px; }
+    .indicadores strong { font-size: 30px; }
+    .panel-detalles section { padding: 18px; }
+    .ficha { padding: 14px; gap: 12px; }
+    .fecha { padding: 8px; }
+}

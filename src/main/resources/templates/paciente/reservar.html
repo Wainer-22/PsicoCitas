@@ -8,7 +8,7 @@
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
-    <title>Reservar cita | Calma</title>
+    <title>Reservar cita · PsicoCitas</title>
 
     <link rel="stylesheet"
           href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css">
@@ -59,59 +59,15 @@
         }
     </style>
 
+    <link rel="stylesheet" th:href="@{/css/paciente.css}">
 </head>
 
 <body>
 
 <div class="app">
 
-    <aside class="sidebar">
-
-        <div class="marca">
-            <div class="logo">♡</div>
-            <div>
-                <h3>Calma</h3>
-                <small>PSICOLOGÍA</small>
-            </div>
-        </div>
-
-        <nav class="menu">
-
-            <a th:href="@{/paciente/inicio}">
-                ⌂ &nbsp; Inicio
-            </a>
-
-            <a th:href="@{/paciente/citas}">
-                ▦ &nbsp; Mis citas
-            </a>
-
-            <a th:href="@{/paciente/reservar}"
-               class="activo">
-                ＋ &nbsp; Reservar cita
-            </a>
-
-        </nav>
-
-        <div class="sidebar-inferior">
-            <div class="seguridad">
-                <strong>Tu espacio es seguro</strong>
-                <p>Tu información es confidencial.</p>
-            </div>
-        </div>
-
-    </aside>
-
     <div class="contenido">
-
-        <header class="topbar">
-            <div class="usuario">
-                <div class="avatar">SM</div>
-                <div>
-                    <strong>Sofía Martínez</strong>
-                    <small>Paciente</small>
-                </div>
-            </div>
-        </header>
+        <header th:replace="~{paciente/fragmentos :: encabezado('reservar')}"></header>
 
         <main class="dashboard">
 

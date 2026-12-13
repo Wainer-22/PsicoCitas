@@ -18,7 +18,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
+import static com.psicocitas.service.pacienteService.esProxima;
 import java.util.UUID;
 
 import lombok.RequiredArgsConstructor;
@@ -40,13 +40,6 @@ public class historialController {
     private final citaRepository citaRepository;
     private final psicologoRepository psicologoRepository;
     private final reservaService reservaService;
-
-    private static final Set<String> ESTADOS_ACTIVOS =
-            Set.of(
-                    "PROGRAMADA",
-                    "CONFIRMADA",
-                    "REPROGRAMADA"
-            );
 
     @GetMapping("/paciente/citas")
     public String misCitas(
@@ -76,16 +69,7 @@ public class historialController {
 
         for (cita c : todas) {
 
-            LocalDateTime fechaHora =
-                    c.getFecha().atTime(c.getHora());
-
-            boolean futura =
-                    fechaHora.isAfter(ahora);
-
-            boolean activa =
-                    ESTADOS_ACTIVOS.contains(c.getEstado());
-
-            if (futura && activa) {
+            if (esProxima(c, ahora)) {
 
                 proximas.add(c);
 

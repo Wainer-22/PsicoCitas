@@ -1,8 +1,11 @@
 package com.psicocitas.controller;
 
 import com.psicocitas.domain.paciente;
+import com.psicocitas.service.pacienteService;
 import com.psicocitas.service.usuarioService;
+import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
+import java.util.Locale;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Controller;
@@ -20,6 +23,15 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class pacienteController {
 
     private final usuarioService usuarioService;
+    private final pacienteService pacienteService;
+
+    @GetMapping("/inicio")
+    public String inicio(HttpSession sesion, Model model) {
+        var resumen = pacienteService.getResumen((Integer) sesion.getAttribute("idUsuario"));
+        model.addAttribute("resumen", resumen);
+        model.addAttribute("idioma", Locale.forLanguageTag("es-CR"));
+        return "paciente/inicio";
+    }
 
     @GetMapping("/registro")
     public String registro(Model model) {

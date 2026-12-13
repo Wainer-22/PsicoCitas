@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+    <header th:fragment="encabezado(pagina)" class="cabecera-paciente">
+        <div class="barra-paciente">
+            <a class="marca-paciente" th:href="@{/paciente/inicio}">
+                <span class="hojas" aria-hidden="true"><span></span></span>PsicoCitas
+            </a>
+            <nav aria-label="Menú del paciente">
+                <a th:href="@{/paciente/inicio}" th:attr="aria-current=${pagina == 'inicio' ? 'page' : null}">Inicio</a>
+                <span aria-disabled="true">Psicólogos</span>
+                <a th:href="@{/paciente/reservar}" th:attr="aria-current=${pagina == 'reservar' ? 'page' : null}">Reservar</a>
+                <a th:href="@{/paciente/citas}" th:attr="aria-current=${pagina == 'citas' ? 'page' : null}">Mis citas</a>
+                <a th:href="@{/paciente/citas} + '#historial'">Historial</a>
+                <span aria-disabled="true">Recordatorios</span>
+                <span aria-disabled="true">Perfil</span>
+            </nav>
+            <form th:action="@{/acceso/logout}" method="post">
+                <button type="submit">Cerrar sesión</button>
+            </form>
+        </div>
+    </header>
+
+    <section th:fragment="indicadores" class="indicadores" aria-label="Resumen">
+        <article>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5h2m4 0h2"/></svg>
+            <strong th:text="${resumen.proximas}"></strong> Citas próximas
+        </article>
+        <article>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>
+            <strong th:text="${resumen.realizadas}"></strong> Realizadas
+        </article>
+        <article>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></svg>
+            <strong th:text="${resumen.canceladas}"></strong> Canceladas
+        </article>
+        <article>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 20v-1a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1M16 4a4 4 0 0 1 0 8m2 2a5 5 0 0 1 4 5v1"/></svg>
+            <strong th:text="${resumen.profesionales}"></strong> Profesionales
+        </article>
+    </section>
+
+    <section th:fragment="proximaCita" class="proxima" th:with="cita=${resumen.proxima}">
+        <h2>Próxima cita</h2>
+        <p th:if="${cita == null}">No tienes citas programadas.</p>
+        <div th:if="${cita != null}" class="ficha">
+            <div class="fecha">
+                <strong th:text="${#temporals.format(cita.fecha, 'dd')}"></strong>
+                <span th:text="${#temporals.format(cita.fecha, 'MMM', idioma)}"></span>
+            </div>
+            <div>
+                <h3 th:text="${resumen.profesional}"></h3>
+                <p th:text="|${#temporals.format(cita.fecha, 'dd/MM/yyyy')} · ${#temporals.format(cita.hora, 'HH:mm')} · ${cita.modalidad}|"></p>
+                <span class="estado-cita" th:text="${#strings.capitalize(#strings.toLowerCase(cita.estado))}"></span>
+            </div>
+        </div>
+        <a class="enlace-citas" th:href="@{/paciente/citas}">Ver mis citas <span aria-hidden="true">→</span></a>
+    </section>
+
+    <section th:fragment="accesos" class="accesos">
+        <h2>Accesos rápidos</h2>
+        <a th:href="@{/paciente/reservar}">Reservar una cita</a>
+        <button disabled>Ver profesionales</button>
+        <a th:href="@{/paciente/citas} + '#historial'">Ver historial</a>
+    </section>
+</body>
+</html>
