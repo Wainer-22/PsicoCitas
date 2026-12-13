@@ -80,6 +80,8 @@ CREATE TABLE `horario` (
 
 CREATE TABLE `cita` (
   `id_cita` int NOT NULL AUTO_INCREMENT,
+  `motivo_cancelacion` varchar(50) DEFAULT NULL,
+  `comentario_cancelacion` varchar(300) DEFAULT NULL,
   `enlace_sesion` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `estado` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
   `fecha` date NOT NULL,

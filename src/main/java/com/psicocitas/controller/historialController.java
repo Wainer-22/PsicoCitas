@@ -1,190 +1,92 @@
-
 package com.psicocitas.controller;
 
 import com.psicocitas.domain.cita;
-import com.psicocitas.domain.paciente;
-
 import com.psicocitas.repository.citaRepository;
-import com.psicocitas.repository.psicologoRepository;
+import com.psicocitas.service.pacienteService;
 import com.psicocitas.service.reservaService;
-
 import jakarta.servlet.http.HttpSession;
-
 import java.time.LocalDateTime;
 import java.time.ZoneId;
-
 import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import static com.psicocitas.service.pacienteService.esProxima;
-import java.util.UUID;
-
+import java.util.Collections;
 import lombok.RequiredArgsConstructor;
-
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.bind.annotation.SessionAttribute;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 @RequiredArgsConstructor
+@RequestMapping("/paciente/citas")
 public class historialController {
 
     private final citaRepository citaRepository;
-    private final psicologoRepository psicologoRepository;
     private final reservaService reservaService;
+    private static final ZoneId ZONA = ZoneId.of("America/Costa_Rica");
 
-    @GetMapping("/paciente/citas")
-    public String misCitas(
-            Model model,
-            HttpSession session) {
-
-        Integer idUsuario =
-                (Integer) session.getAttribute("idUsuario");
-
-        if (idUsuario == null) {
-
-            return "redirect:/login";
-        }
-
-        paciente pacienteActual =
-                reservaService.obtenerPaciente(idUsuario);
-
-        List<cita> todas = citaRepository
-                .findByIdPacienteOrderByFechaDescHoraDesc(
-                        pacienteActual.getIdPaciente());
-
-        List<cita> proximas = new ArrayList<>();
-        List<cita> historial = new ArrayList<>();
-
-        LocalDateTime ahora = LocalDateTime.now(
-                ZoneId.of("America/Costa_Rica"));
-
-        for (cita c : todas) {
-
-            if (esProxima(c, ahora)) {
-
-                proximas.add(c);
-
+    @GetMapping
+    public String misCitas(@SessionAttribute Integer idUsuario, Model model) {
+        var paciente = reservaService.obtenerPaciente(idUsuario);
+        var todas = citaRepository.findByIdPacienteOrderByFechaDescHoraDesc(paciente.getIdPaciente());
+        var proximas = new ArrayList<cita>();
+        var historial = new ArrayList<cita>();
+        var ahora = LocalDateTime.now(ZONA);
+        for (var cita : todas) {
+            if (pacienteService.esProxima(cita, ahora)) {
+                proximas.add(cita);
             } else {
-
-                historial.add(c);
+                historial.add(cita);
             }
         }
-
-        proximas.sort(
-                Comparator.comparing(cita::getFecha)
-                        .thenComparing(cita::getHora)
-        );
-
-        Map<Integer, String> nombresPsicologos =
-                new HashMap<>();
-
-        for (cita c : todas) {
-
-            nombresPsicologos.computeIfAbsent(
-                    c.getIdPsicologo(),
-                    id -> psicologoRepository.findById(id)
-                            .map(p -> p.getUsuario().getNombre()
-                                    + " "
-                                    + p.getUsuario().getApellidos())
-                            .orElse("Profesional no disponible")
-            );
-        }
-
-        // Generar un token de seguridad para cancelar.
-        String tokenCancelar;
-
-        synchronized (session) {
-
-            tokenCancelar = (String)
-                    session.getAttribute("tokenCancelar");
-
-            if (tokenCancelar == null) {
-
-                tokenCancelar =
-                        UUID.randomUUID().toString();
-
-                session.setAttribute(
-                        "tokenCancelar",
-                        tokenCancelar);
-            }
-        }
-
-        model.addAttribute("tokenCancelar", tokenCancelar);
+        Collections.reverse(proximas);
         model.addAttribute("proximas", proximas);
         model.addAttribute("historial", historial);
-
-        model.addAttribute(
-                "cantidadProximas", proximas.size());
-
-        model.addAttribute(
-                "cantidadHistorial", historial.size());
-
-        model.addAttribute(
-                "nombresPsicologos", nombresPsicologos);
-
-        model.addAttribute(
-                "pacienteActual", pacienteActual);
-
         return "paciente/misCitas";
     }
 
-    @PostMapping("/paciente/citas/cancelar")
-    public String cancelarCita(
+    @GetMapping("/detalle")
+    public String detalle(@SessionAttribute Integer idUsuario, @RequestParam Integer idCita, Model model) {
+        var paciente = reservaService.obtenerPaciente(idUsuario);
+        var actual = reservaService.getCitaPaciente(idCita, paciente.getIdPaciente());
+        model.addAttribute("cita", actual);
+        model.addAttribute("editable", pacienteService.esProxima(actual, LocalDateTime.now(ZONA)));
+        return "paciente/detalleCita";
+    }
 
-            @RequestParam Integer idCita,
-
-            @RequestParam(required = false)
-            String tokenCancelar,
-
-            HttpSession session,
-
-            RedirectAttributes redirectAttributes) {
-
-        Integer idUsuario =
-                (Integer) session.getAttribute("idUsuario");
-
-        if (idUsuario == null) {
-
-            return "redirect:/login";
+    @GetMapping("/cancelar")
+    public String cancelar(@SessionAttribute Integer idUsuario, @RequestParam Integer idCita,
+            HttpSession sesion, Model model, RedirectAttributes atributos) {
+        var paciente = reservaService.obtenerPaciente(idUsuario);
+        var actual = reservaService.getCitaPaciente(idCita, paciente.getIdPaciente());
+        if (!pacienteService.esProxima(actual, LocalDateTime.now(ZONA))) {
+            atributos.addFlashAttribute("error", "Esta cita ya no se puede cancelar.");
+            return "redirect:/paciente/citas";
         }
+        model.addAttribute("cita", actual);
+        model.addAttribute("motivos", reservaService.MOTIVOS);
+        model.addAttribute("tokenCancelar", TokenCita.emitir(sesion, "cancelar", actual));
+        return "paciente/cancelar";
+    }
 
-        String tokenSesion = (String)
-                session.getAttribute("tokenCancelar");
-
-        if (tokenSesion == null
-                || !tokenSesion.equals(tokenCancelar)) {
-
-            throw new ResponseStatusException(
-                    HttpStatus.FORBIDDEN,
-                    "Solicitud no autorizada");
-        }
-
+    @PostMapping("/cancelar")
+    public String cancelarCita(@SessionAttribute Integer idUsuario, @RequestParam Integer idCita,
+            @RequestParam(required = false) String tokenCancelar,
+            @RequestParam(defaultValue = "") String motivo,
+            @RequestParam(required = false) String comentario,
+            HttpSession sesion, RedirectAttributes atributos) {
+        var original = TokenCita.consumir(sesion, "cancelar", idCita, tokenCancelar);
         try {
-
-            reservaService.cancelar(
-                    idUsuario,
-                    idCita);
-
-            redirectAttributes.addFlashAttribute(
-                    "mensaje",
-                    "Tu cita fue cancelada correctamente");
-
+            reservaService.cancelar(idUsuario, idCita, original, motivo, comentario);
+            atributos.addFlashAttribute("mensaje", "Tu cita se canceló correctamente.");
         } catch (IllegalArgumentException e) {
-
-            redirectAttributes.addFlashAttribute(
-                    "error",
-                    e.getMessage());
+            atributos.addFlashAttribute("error", e.getMessage());
+            atributos.addAttribute("idCita", idCita);
+            return "redirect:/paciente/citas/cancelar";
         }
-
         return "redirect:/paciente/citas";
     }
 }

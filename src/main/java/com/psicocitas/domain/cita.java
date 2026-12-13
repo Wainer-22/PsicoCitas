@@ -65,6 +65,12 @@ public class cita implements Serializable {
     )
     private estadoCita estadoDetalle;
 
+    @Column(name = "motivo_cancelacion", length = 50)
+    private String motivoCancelacion;
+
+    @Column(name = "comentario_cancelacion", length = 300)
+    private String comentarioCancelacion;
+
     @Column(name = "enlace_sesion", length = 500)
     private String enlaceSesion;
 }

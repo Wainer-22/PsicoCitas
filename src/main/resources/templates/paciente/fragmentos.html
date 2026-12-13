@@ -138,12 +138,7 @@
             </div>
             <form class="dias-reserva" th:action="@{/paciente/reservar/horarios}" method="get">
                 <input type="hidden" name="idPsicologo" th:value="${profesional.idPsicologo}">
-                <button th:each="dia : ${dias}" type="submit" name="fecha" th:value="${dia.fecha}"
-                        th:disabled="${dia.cupos == 0}">
-                    <span th:text="${#strings.capitalize(#temporals.format(dia.fecha, 'EEEE', idioma))}"></span>
-                    <strong th:text="${#temporals.format(dia.fecha, 'd MMM', idioma)}"></strong>
-                    <small th:text="${dia.cupos == 0 ? 'Sin cupo' : (dia.cupos == 1 ? '1 libre' : dia.cupos + ' libres')}"></small>
-                </button>
+                <th:block th:replace="~{paciente/fragmentos :: diasDisponibles(${null})}"></th:block>
             </form>
             <p th:if="${#lists.isEmpty(dias.?[cupos > 0])}">No hay horarios disponibles en estas fechas. Prueba otro período o profesional.</p>
         </th:block>
@@ -159,12 +154,7 @@
             <th:block th:unless="${horas.isEmpty()}">
                 <fieldset>
                     <legend>Elige un horario disponible</legend>
-                    <div class="opciones-reserva">
-                        <label th:each="h : ${horas}">
-                            <input type="radio" name="hora" th:value="${h}" th:checked="${h == hora}" required>
-                            <span th:text="${#temporals.format(h,'HH:mm')}"></span>
-                        </label>
-                    </div>
+                    <div th:replace="~{paciente/fragmentos :: horasDisponibles}"></div>
                 </fieldset>
                 <fieldset>
                     <legend>Modalidad de la sesión</legend>
@@ -208,6 +198,106 @@
         <h2 id="tituloResultado">¡Reserva confirmada!</h2>
         <p>Tu cita se agregó a tus próximas citas.</p>
         <dl th:replace="~{paciente/fragmentos :: datosReserva}"></dl>
+        <div class="botones-reserva">
+            <a th:href="@{/paciente/inicio}">Ir al inicio</a>
+            <a class="accion-reserva" th:href="@{/paciente/citas}">Ver mis citas</a>
+        </div>
+    </dialog>
+
+    <th:block th:fragment="diasDisponibles(elegida)">
+        <button th:each="dia : ${dias}" type="submit" name="fecha" th:value="${dia.fecha}"
+                th:attr="aria-pressed=${elegida == null ? null : dia.fecha.equals(elegida)}"
+                th:disabled="${dia.cupos == 0}">
+            <span th:text="${#strings.capitalize(#temporals.format(dia.fecha, 'EEEE', idioma))}"></span>
+            <strong th:text="${#temporals.format(dia.fecha, 'd MMM', idioma)}"></strong>
+            <small th:text="${dia.cupos == 0 ? 'Sin cupo' : (dia.cupos == 1 ? '1 libre' : dia.cupos + ' libres')}"></small>
+        </button>
+    </th:block>
+
+    <div th:fragment="horasDisponibles" class="opciones-reserva">
+        <label th:each="h : ${horas}">
+            <input type="radio" name="hora" th:value="${h}" th:checked="${h == hora}" required>
+            <span th:text="${#temporals.format(h,'HH:mm')}"></span>
+        </label>
+    </div>
+
+    <span th:fragment="estadoCita(c)" class="estado-cita" th:attr="data-estado=${c.estado}"
+          th:text="${#strings.capitalize(#strings.toLowerCase(c.estado))}"></span>
+
+    <dl th:fragment="infoCita(c)" class="datos-reserva info-cita">
+        <div><dt>Fecha</dt><dd th:text="${#temporals.format(c.fecha,'dd/MM/yyyy')}"></dd></div>
+        <div><dt>Hora</dt><dd th:text="${#temporals.format(c.hora,'HH:mm')}"></dd></div>
+        <div><dt>Modalidad</dt><dd th:text="${#strings.capitalize(#strings.toLowerCase(c.modalidad))}"></dd></div>
+    </dl>
+
+    <article th:fragment="tarjetaCita(c, listado)" class="bloque-reserva tarjeta-cita">
+        <div class="cabecera-cita">
+            <div th:replace="~{paciente/fragmentos :: identidad(${c.psicologo})}"></div>
+            <span th:replace="~{paciente/fragmentos :: estadoCita(${c})}"></span>
+        </div>
+        <dl th:replace="~{paciente/fragmentos :: infoCita(${c})}"></dl>
+        <p th:if="${c.estado == 'CANCELADA' && c.motivoCancelacion != null}">
+            <strong>Motivo de cancelación</strong><br>
+            <span th:text="${c.motivoCancelacion}"></span>
+        </p>
+        <div class="acciones-profesional" th:if="${listado || editable == true}">
+            <a th:if="${listado}" th:href="@{/paciente/citas/detalle(idCita=${c.idCita})}">Ver detalle</a>
+            <a class="principal" th:href="@{/paciente/citas/reprogramar(idCita=${c.idCita})}">Reprogramar</a>
+            <a class="cancelar" th:href="@{/paciente/citas/cancelar(idCita=${c.idCita})}">Cancelar cita</a>
+        </div>
+    </article>
+
+    <section th:fragment="citaActual" class="bloque-reserva actual-cita">
+        <h2>Cita actual</h2>
+        <div th:replace="~{paciente/fragmentos :: identidad(${cita.psicologo})}"></div>
+        <dl th:replace="~{paciente/fragmentos :: infoCita(${cita})}"></dl>
+    </section>
+
+    <section th:fragment="nuevaFecha" class="bloque-reserva nueva-fecha">
+        <h2>Nueva fecha</h2>
+        <form th:action="@{/paciente/citas/reprogramar}" method="get" class="consulta-reserva">
+            <input type="hidden" name="idCita" th:value="${cita.idCita}">
+            <label>Consultar desde
+                <input type="date" name="desde" th:min="${hoy}" th:value="${desde}" required>
+            </label>
+            <button class="accion-reserva" type="submit">Consultar</button>
+        </form>
+        <div class="periodo">
+            <a th:if="${desde.isAfter(hoy)}" th:href="@{/paciente/citas/reprogramar(idCita=${cita.idCita},desde=${anterior})}">← Anterior</a>
+            <a th:href="@{/paciente/citas/reprogramar(idCita=${cita.idCita},desde=${siguiente})}">Siguiente →</a>
+        </div>
+        <form class="dias-reserva" method="get" th:action="@{/paciente/citas/reprogramar}">
+            <input type="hidden" name="idCita" th:value="${cita.idCita}">
+            <input type="hidden" name="desde" th:value="${desde}">
+            <th:block th:replace="~{paciente/fragmentos :: diasDisponibles(${fecha})}"></th:block>
+        </form>
+    </section>
+
+    <form th:fragment="nuevaHora" class="bloque-reserva seleccion-reserva nueva-hora" method="post"
+          th:action="@{/paciente/citas/reprogramar/confirmar}">
+        <input type="hidden" name="tokenReprogramar" th:value="${tokenReprogramar}">
+        <input type="hidden" name="idCita" th:value="${cita.idCita}">
+        <input type="hidden" name="fecha" th:value="${fecha}">
+        <h2>Nueva hora</h2>
+        <p th:text="${#strings.capitalize(#temporals.format(fecha, 'EEEE d MMMM yyyy', idioma))}"></p>
+        <p th:if="${horas.isEmpty()}">No hay horas libres para esta fecha. Elige otro día.</p>
+        <fieldset th:unless="${horas.isEmpty()}">
+            <legend>Horarios disponibles</legend>
+            <div th:replace="~{paciente/fragmentos :: horasDisponibles}"></div>
+        </fieldset>
+        <div class="botones-reserva">
+            <a th:href="@{/paciente/citas}">Volver a mis citas</a>
+            <button type="submit" class="accion-reserva" th:disabled="${horas.isEmpty()}">Confirmar cambio</button>
+        </div>
+    </form>
+
+    <dialog th:fragment="cambioConfirmado" open class="bloque-reserva resultado-reserva" aria-labelledby="tituloCambio">
+        <span aria-hidden="true">✓</span>
+        <h2 id="tituloCambio">¡Cita reprogramada!</h2>
+        <p>Tu cita se ha actualizado correctamente.</p>
+        <th:block th:with="profesional=${cita.psicologo}, fecha=${cita.fecha}, hora=${cita.hora}, modalidad=${cita.modalidad}">
+            <dl th:replace="~{paciente/fragmentos :: datosReserva}"></dl>
+        </th:block>
         <div class="botones-reserva">
             <a th:href="@{/paciente/inicio}">Ir al inicio</a>
             <a class="accion-reserva" th:href="@{/paciente/citas}">Ver mis citas</a>

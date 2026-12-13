@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Cancelar cita · PsicoCitas</title>
+    <link rel="stylesheet" th:href="@{/css/paciente.css}">
+    <script defer th:src="@{/js/misCitas.js}"></script>
+</head>
+<body class="inicio-paciente">
+    <header th:replace="~{paciente/fragmentos :: encabezado('citas')}"></header>
+    <main class="panel gestion-citas">
+        <h1>Cancelar cita</h1>
+        <p th:if="${error}" class="aviso-directorio" role="alert" th:text="${error}"></p>
+        <div class="columnas-citas formularios-cita">
+            <section th:replace="~{paciente/fragmentos :: citaActual}"></section>
+            <form class="bloque-reserva cancelar-cita" method="post" th:action="@{/paciente/citas/cancelar}">
+                <input type="hidden" name="idCita" th:value="${cita.idCita}">
+                <input type="hidden" name="tokenCancelar" th:value="${tokenCancelar}">
+                <h2>Motivo de cancelación</h2>
+                <p>Al confirmar, el horario quedará libre y la cita pasará a tu historial.</p>
+                <label for="motivo">Motivo</label>
+                <select id="motivo" name="motivo" required>
+                    <option value="">Selecciona un motivo</option>
+                    <option th:each="m : ${motivos}" th:text="${m}" th:value="${m}"></option>
+                </select>
+                <label for="comentario">Comentario (opcional)</label>
+                <textarea id="comentario" name="comentario" rows="4" maxlength="300" aria-describedby="limite"></textarea>
+                <small id="limite">Máximo 300 caracteres.</small>
+                <div class="botones-reserva">
+                    <a th:href="@{/paciente/citas}">Volver sin cancelar</a>
+                    <button class="accion-reserva peligro" type="submit">Confirmar cancelación</button>
+                </div>
+            </form>
+        </div>
+    </main>
+</body>
+</html>

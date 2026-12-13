@@ -48,6 +48,9 @@ public class reservaService {
     private static final ZoneId ZONA =
             ZoneId.of("America/Costa_Rica");
 
+    public static final List<String> MOTIVOS = List.of(
+            "No podré asistir", "Motivos laborales", "Motivos de salud", "Otro");
+
     private static final Set<String> MODALIDADES =
             Set.of("VIRTUAL", "PRESENCIAL");
 
@@ -402,9 +405,14 @@ public class reservaService {
     }
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
-    public void cancelar(
-            Integer idUsuario,
-            Integer idCita) {
+    public void cancelar(Integer idUsuario, Integer idCita, LocalDateTime original,
+            String motivo, String comentario) {
+        if (motivo == null || !MOTIVOS.contains(motivo)) {
+            throw new IllegalArgumentException("Selecciona un motivo de cancelación válido.");
+        }
+        if (comentario != null && comentario.length() > 300) {
+            throw new IllegalArgumentException("El comentario no puede superar los 300 caracteres.");
+        }
 
         paciente pacienteActual =
                 bloquearPaciente(idUsuario);
@@ -471,6 +479,12 @@ public class reservaService {
         String estadoAnterior =
                 citaActual.getEstado();
 
+        if (!fechaHora.equals(original)) {
+            throw new IllegalArgumentException("El horario de la cita cambió. Revisa los datos antes de cancelar.");
+        }
+        citaActual.setMotivoCancelacion(motivo);
+        citaActual.setComentarioCancelacion(
+                comentario == null || comentario.isBlank() ? null : comentario.strip());
         citaActual.setEstado("CANCELADA");
 
         citaRepository.saveAndFlush(citaActual);

@@ -5,6 +5,7 @@ import com.psicocitas.domain.cita;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -18,6 +19,7 @@ public interface citaRepository
             LocalDate fechaFin
     );
 
+    @EntityGraph(attributePaths = {"psicologo.usuario", "psicologo.especialidad"})
     List<cita> findByIdPacienteOrderByFechaDescHoraDesc(
             Integer idPaciente
     );

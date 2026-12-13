@@ -70,6 +70,7 @@ public class reprogramacionService {
     public void reprogramar(
             Integer idUsuario,
             Integer idCita,
+            LocalDateTime original,
             LocalDate nuevaFecha,
             LocalTime nuevaHora) {
 
@@ -119,6 +120,10 @@ public class reprogramacionService {
 
         validarCita(citaActual);
 
+        if (!citaActual.getFecha().atTime(citaActual.getHora()).equals(original)) {
+            throw new IllegalArgumentException("La cita cambió. Revisa el horario actual antes de continuar.");
+        }
+
         if (!profesional.isActivo()
                 || profesional.getUsuario() == null
                 || !profesional.getUsuario().isActivo()
@@ -126,7 +131,7 @@ public class reprogramacionService {
                         profesional.getUsuario().getRol())) {
 
             throw new IllegalArgumentException(
-                    "El profesional no esta disponible");
+                    "El profesional no está disponible");
         }
 
         LocalDateTime nuevaFechaHora =
@@ -154,7 +159,7 @@ public class reprogramacionService {
         if (!disponibles.contains(nuevaHora)) {
 
             throw new IllegalArgumentException(
-                    "El nuevo horario ya no esta disponible");
+                    "El nuevo horario ya no está disponible");
         }
 
         reservaService.validarSolapamientoPaciente(
