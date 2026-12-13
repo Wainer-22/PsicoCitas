@@ -3,19 +3,7 @@
 <html lang="es"
       xmlns:th="http://www.thymeleaf.org">
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-
-    <title>Disponibilidad | Calma</title>
-
-    <link rel="stylesheet"
-          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css">
-
-    <link rel="stylesheet"
-          th:href="@{/css/disponibilidad.css}">
-</head>
+<head th:replace="~{general/fragmentos :: head('Disponibilidad', 'disponibilidad', null)}"></head>
 
 <body>
 
@@ -24,16 +12,16 @@
     <aside class="sidebar">
 
         <div class="marca">
-            <div class="logo">♡</div>
+            <span th:replace="~{general/fragmentos :: hojas}"></span>
             <div>
-                <h3>Calma</h3>
+                <h3>PsicoCitas</h3>
                 <small>PSICOLOGÍA</small>
             </div>
         </div>
 
         <nav class="menu">
 
-            <a href="#">⌂ &nbsp; Resumen</a>
+            <a th:href="@{/psicologo/estados}">✓ &nbsp; Estados de citas</a>
 
             <a th:href="@{/psicologo/agenda}">
                 ▦ &nbsp; Mi agenda

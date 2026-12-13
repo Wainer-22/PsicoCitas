@@ -203,8 +203,8 @@ public class reservaService {
                                     fecha.atTime(c.getHora());
 
                             LocalDateTime finCita =
-                                    inicioCita.plusMinutes(
-                                            duracion);
+                                    inicioCita.plusMinutes(c.getDuracionSesion() != null
+                                            ? c.getDuracionSesion() : duracion);
 
                             return inicioSesion.isBefore(
                                             finCita.plusMinutes(10))
@@ -226,7 +226,12 @@ public class reservaService {
         return disponibles;
     }
 
-    private int obtenerDuracion(
+    int duracionDe(cita actual) {
+        return actual.getDuracionSesion() != null ? actual.getDuracionSesion()
+                : obtenerDuracion(actual.getIdPsicologo(), actual.getFecha());
+    }
+
+    int obtenerDuracion(
             Integer idPsicologo,
             LocalDate fecha) {
 
@@ -283,9 +288,7 @@ public class reservaService {
             }
 
             int duracionExistente =
-                    obtenerDuracion(
-                            existente.getIdPsicologo(),
-                            existente.getFecha());
+                    duracionDe(existente);
 
             LocalDateTime inicioExistente =
                     existente.getFecha()
@@ -384,6 +387,7 @@ public class reservaService {
         nueva.setIdPsicologo(idPsicologo);
         nueva.setFecha(fecha);
         nueva.setHora(hora);
+        nueva.setDuracionSesion(obtenerDuracion(idPsicologo, fecha));
         nueva.setModalidad(modalidad);
         nueva.setEstado("PROGRAMADA");
 

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{acceso/fragmentos :: head('Crear cuenta de paciente')}"></head>
+<head th:replace="~{general/fragmentos :: head('Crear cuenta de paciente', 'acceso', 'acceso')}"></head>
 <body>
     <main class="tarjeta registro">
         <header th:replace="~{acceso/fragmentos :: encabezado('registro')}"></header>
@@ -32,8 +32,8 @@
                 <div th:replace="~{acceso/fragmentos :: clave('confirmacion', 'Confirmar contraseña', true)}"></div>
             </div>
             <p id="requisitos">Usa al menos 8 caracteres con letras y números.</p>
-            <p th:if="${error != null}" class="aviso error" role="alert" th:text="${error}"></p>
-            <button type="submit" class="principal">
+            <p th:if="${error != null}" class="alert aviso error" role="alert" th:text="${error}"></p>
+            <button type="submit" class="btn principal">
                 Crear cuenta de paciente <span aria-hidden="true">→</span>
             </button>
         </form>

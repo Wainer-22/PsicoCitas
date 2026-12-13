@@ -1,8 +1,8 @@
 :root {
-    --verde: #3d765f;
-    --verde-oscuro: #183f34;
-    --verde-claro: #e7f1ea;
-    --borde: #e0e9e2;
+    --verde: #3e725e;
+    --verde-oscuro: #203e35;
+    --verde-claro: #edf4f0;
+    --borde: #c8d9cf;
     --gris: #82948a;
 }
 
@@ -13,7 +13,7 @@
 body {
     margin: 0;
     background: #fbfcfa;
-    font-family: Arial, sans-serif;
+    font-family: var(--bs-body-font-family);
     color: var(--verde-oscuro);
 }
 
@@ -37,17 +37,6 @@ body {
     gap: 12px;
     align-items: center;
     margin-bottom: 50px;
-}
-
-.logo {
-    width: 43px;
-    height: 43px;
-    border-radius: 12px;
-    background: var(--verde);
-    color: white;
-    display: grid;
-    place-items: center;
-    font-size: 29px;
 }
 
 .marca h3 {
@@ -189,7 +178,7 @@ body {
     border: 1px solid var(--borde);
     border-radius: 20px;
     overflow: hidden;
-    box-shadow: 0 5px 20px #183f3406;
+    box-shadow: 0 5px 20px #203e3506;
 }
 
 .tarjeta-titulo {

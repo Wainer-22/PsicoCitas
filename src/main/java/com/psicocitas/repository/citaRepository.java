@@ -2,6 +2,8 @@
 package com.psicocitas.repository;
 
 import com.psicocitas.domain.cita;
+import jakarta.persistence.LockModeType;
+import org.springframework.data.jpa.repository.Lock;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -14,6 +16,12 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface citaRepository
         extends JpaRepository<cita, Integer> {
+
+    @EntityGraph(attributePaths = "paciente")
+    List<cita> findByIdPsicologoOrderByFechaDescHoraDesc(Integer idPsicologo);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<cita> findByIdCitaAndIdPsicologo(Integer idCita, Integer idPsicologo);
 
     List<cita> findByIdPsicologoAndFechaBetweenOrderByFechaAscHoraAsc(
             Integer idPsicologo,

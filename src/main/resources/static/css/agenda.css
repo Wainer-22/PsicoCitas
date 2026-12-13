@@ -1,9 +1,9 @@
 
 :root {
-    --verde: #3d765f;
-    --oscuro: #183f34;
-    --claro: #e7f1ea;
-    --borde: #e0e9e2;
+    --verde: #3e725e;
+    --oscuro: #203e35;
+    --claro: #edf4f0;
+    --borde: #c8d9cf;
     --gris: #82948a;
 
     --programada-fondo: #e1f0e6;
@@ -29,7 +29,7 @@
 body {
     margin: 0;
     background: #fbfcfa;
-    font-family: Arial, sans-serif;
+    font-family: var(--bs-body-font-family);
     color: var(--oscuro);
 }
 
@@ -53,17 +53,6 @@ body {
     align-items: center;
     gap: 12px;
     margin-bottom: 50px;
-}
-
-.logo {
-    width: 43px;
-    height: 43px;
-    background: var(--verde);
-    color: white;
-    border-radius: 12px;
-    display: grid;
-    place-items: center;
-    font-size: 29px;
 }
 
 .marca h3 {
@@ -263,7 +252,7 @@ body {
     border: 1px solid var(--borde);
     border-radius: 18px;
     overflow: hidden;
-    box-shadow: 0 5px 20px #183f3406;
+    box-shadow: 0 5px 20px #203e3506;
 }
 
 .calendario-barra {
@@ -502,6 +491,32 @@ body {
     background: var(--reprogramada-fondo);
     color: var(--reprogramada-color);
 }
+
+.punto.inasistencia { background: #a65a09; }
+.cita.cita-inasistencia, .estado-inasistencia, .cita-fila.cita-inasistencia .cita-fecha {
+    background: #fff1da;
+    color: #854908;
+}
+.cita.cita-inasistencia .estado-semanal { color: #854908; }
+
+.atencion { max-width: 1050px; padding: clamp(1rem, 4vw, 3rem); min-width: 0; }
+.atencion h1, .atencion h2 { font-family: Georgia, serif; }
+.atencion .sesion {
+    border: 1px solid var(--borde);
+    border-radius: 1rem;
+    background: white;
+    overflow-wrap: anywhere;
+    box-shadow: 0 4px 12px #203e3508;
+}
+.atencion .detalle { color: #596f67; }
+.atencion .btn-success { --bs-btn-bg: var(--verde); --bs-btn-border-color: var(--verde); }
+.atencion .btn-outline-warning {
+    --bs-btn-color: #854908;
+    --bs-btn-border-color: #ac6e29;
+    --bs-btn-hover-bg: #fff1da;
+    --bs-btn-hover-color: #693906;
+}
+.atencion :focus-visible { outline: 3px solid #203e35; outline-offset: 3px; }
 
 .estado-completada {
     background: var(--completada-fondo);

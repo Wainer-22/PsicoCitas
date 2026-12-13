@@ -1,12 +1,6 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Reservar una cita · PsicoCitas</title>
-    <link rel="stylesheet" th:href="@{/css/paciente.css}">
-    <script defer th:src="@{/js/reservar.js}"></script>
-</head>
+<head th:replace="~{general/fragmentos :: head('Reservar una cita', 'paciente', 'reservar')}"></head>
 <body class="inicio-paciente">
     <header th:replace="~{paciente/fragmentos :: encabezado('reservar')}"></header>
     <main class="panel reserva">
@@ -18,7 +12,7 @@
                 <span th:text="${nombre}"></span>
             </li>
         </ol>
-        <p class="aviso-directorio" role="alert" th:if="${error}" th:text="${error}"></p>
+        <p class="alert aviso-directorio" role="alert" th:if="${error}" th:text="${error}"></p>
         <th:block th:if="${paso == 1}">
             <section th:replace="~{paciente/fragmentos :: fechasReserva}"></section>
         </th:block>

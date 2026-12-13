@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{general/fragmentos :: head('Estados de citas', 'agenda', null)}"></head>
+<body>
+<div class="app">
+    <aside class="sidebar">
+        <div class="marca">
+            <span th:replace="~{general/fragmentos :: hojas}"></span>
+            <div><h3>PsicoCitas</h3><small>PSICOLOGÍA</small></div>
+        </div>
+        <nav class="menu" aria-label="Psicología">
+            <a class="activo" aria-current="page" th:href="@{/psicologo/estados}">✓ &nbsp; Estados de citas</a>
+            <a th:href="@{/psicologo/agenda}">▦ &nbsp; Mi agenda</a>
+            <a th:href="@{/psicologo/disponibilidad}">◷ &nbsp; Disponibilidad</a>
+        </nav>
+    </aside>
+    <main class="atencion w-100 mx-auto">
+        <h1>Estados de citas</h1>
+        <p class="detalle">Al terminar cada sesión, registra el resultado. El paciente lo verá en su historial.</p>
+        <p th:if="${mensaje}" class="alert alert-success" role="status" th:text="${mensaje}"></p>
+        <p th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}"></p>
+        <p th:if="${sesiones.isEmpty()}" class="sesion p-4">Todavía no tienes citas asignadas.</p>
+        <article th:each="fila : ${sesiones}" th:with="c=${fila.actual},
+                 paciente=${c.paciente.nombre + ' ' + c.paciente.apellidos},
+                 fecha=${#temporals.format(c.fecha,'dd/MM/yyyy')}, hora=${#temporals.format(c.hora,'HH:mm')}"
+                 class="sesion p-3 p-lg-4 mb-3 d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div>
+                <p class="detalle mb-1" th:text="|${fecha} · ${hora} – ${#temporals.format(fila.fin,'HH:mm')}|"></p>
+                <h2 class="h4" th:text="${paciente}"></h2>
+                <span class="estado" th:classappend="${'estado-' + #strings.toLowerCase(c.estado)}"
+                      th:text="${c.estado == 'COMPLETADA' ? 'Realizada' : #strings.capitalize(#strings.toLowerCase(c.estado))}"></span>
+            </div>
+            <small class="detalle" th:if="${fila.pendiente and !fila.permiteCierre}">Disponible al finalizar la sesión</small>
+            <div th:if="${fila.permiteCierre}" class="d-flex flex-wrap gap-2">
+                <th:block th:each="resultado : ${ {'COMPLETADA','INASISTENCIA'} }"
+                          th:with="realizada=${resultado == 'COMPLETADA'}, clave=${resultado + c.idCita},
+                                   texto=${realizada ? 'Realizada' : 'Inasistencia'}">
+                    <button type="button" class="btn" th:classappend="${realizada ? 'btn-success' : 'btn-outline-warning'}"
+                            data-bs-toggle="modal" th:attr="data-bs-target=|#${clave}|"
+                            th:text="${texto}"></button>
+                    <div class="modal fade" th:id="${clave}" tabindex="-1" aria-hidden="true"
+                         th:attr="aria-labelledby=|titulo${clave}|">
+                        <div class="modal-dialog modal-dialog-centered">
+                            <form method="post" th:action="@{/psicologo/estados}" class="modal-content">
+                                <input type="hidden" name="idCita" th:value="${c.idCita}">
+                                <input type="hidden" name="token" th:value="${tokens[c.idCita]}">
+                                <input type="hidden" name="resultado" th:value="${resultado}">
+                                <div class="modal-body p-4">
+                                    <h2 class="h4" th:id="|titulo${clave}|" th:text="|Confirmar resultado · ${texto}|"></h2>
+                                    <p th:text="|${paciente} · ${fecha} a las ${hora}|"></p>
+                                    <p class="mb-0">El resultado quedará en el historial del paciente y no podrás cambiarlo.</p>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                                    <button type="submit" class="btn btn-success">Guardar resultado</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </th:block>
+            </div>
+        </article>
+    </main>
+</div>
+</body>
+</html>

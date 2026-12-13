@@ -81,6 +81,7 @@ CREATE TABLE `horario` (
 
 CREATE TABLE `cita` (
   `id_cita` int NOT NULL AUTO_INCREMENT,
+  `duracion_sesion` int DEFAULT NULL,
   `motivo_cancelacion` varchar(50) DEFAULT NULL,
   `comentario_cancelacion` varchar(300) DEFAULT NULL,
   `enlace_sesion` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
@@ -161,7 +162,7 @@ CREATE TABLE `transaccion_cita` (
 START TRANSACTION;
 INSERT INTO `usuario` VALUES (1,b'1','Ruiz','pbkdf2$210000$XU1jFLfHmqMd7B6IKKtwpg==$Rg7l50awQGLPGWaI4rDRyHlP+n2TPf2vZN7UOBc+f3A=','valentina@example.com','Valentina','PSICOLOGO'),(2,b'1','Castillo','pbkdf2$210000$gn1LJkqkr6rdlFpNrm8e/w==$n/W2i2gBiR2iGcrSORbo+HlYpCM7+d4dhoMWvhtG4Qs=','mateo@example.com','Mateo','PSICOLOGO'),(3,b'1','Herrera','pbkdf2$210000$mRVaSc26AyXIm+04mxe1YA==$qKN07KXyato15jeTscghfSa/aqh+bcLBSeNqutrdTSA=','lucia@example.com','Lucia','PSICOLOGO');
 INSERT INTO `especialidad` VALUES (1,b'1',NULL,'Psicologia clinica'),(2,b'1',NULL,'Ansiedad y gestion emocional'),(3,b'1',NULL,'Terapia cognitivo-conductual'),(4,b'1',NULL,'Autoestima y relaciones');
-INSERT INTO `estado_cita` VALUES (1,NULL,'PROGRAMADA'),(2,NULL,'CONFIRMADA'),(3,NULL,'COMPLETADA'),(4,NULL,'CANCELADA'),(5,NULL,'REPROGRAMADA');
+INSERT INTO `estado_cita` VALUES (1,NULL,'PROGRAMADA'),(2,NULL,'CONFIRMADA'),(3,NULL,'COMPLETADA'),(4,NULL,'CANCELADA'),(5,NULL,'REPROGRAMADA'),(6,NULL,'INASISTENCIA');
 INSERT INTO `psicologo` VALUES (1,b'1',NULL,NULL,NULL,2,1),(2,b'1',NULL,NULL,NULL,3,2),(3,b'1',NULL,NULL,NULL,4,3);
 INSERT INTO `horario` VALUES (1,b'1','Lunes',50,'18:00:00','09:00:00',1),(2,b'1','Martes',50,'18:00:00','09:00:00',1),(3,b'1','Miércoles',50,'18:00:00','09:00:00',1),(4,b'1','Jueves',50,'18:00:00','09:00:00',1),(5,b'1','Viernes',50,'14:00:00','09:00:00',1),(6,b'0','Sábado',50,'18:00:00','09:00:00',1),(7,b'0','Domingo',50,'18:00:00','09:00:00',1),(8,b'1','Lunes',50,'18:00:00','09:00:00',2),(9,b'1','Martes',50,'18:00:00','09:00:00',2),(10,b'1','Miércoles',50,'18:00:00','09:00:00',2),(11,b'1','Jueves',50,'18:00:00','09:00:00',2),(12,b'1','Viernes',50,'14:00:00','09:00:00',2),(13,b'0','Sábado',50,'18:00:00','09:00:00',2),(14,b'0','Domingo',50,'18:00:00','09:00:00',2),(15,b'1','Lunes',50,'18:00:00','09:00:00',3),(16,b'1','Martes',50,'18:00:00','09:00:00',3),(17,b'1','Miércoles',50,'18:00:00','09:00:00',3),(18,b'1','Jueves',50,'18:00:00','09:00:00',3),(19,b'1','Viernes',50,'14:00:00','09:00:00',3),(20,b'0','Sábado',50,'18:00:00','09:00:00',3),(21,b'0','Domingo',50,'18:00:00','09:00:00',3);
 COMMIT;

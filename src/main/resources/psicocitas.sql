@@ -1,13 +1,6 @@
--- PsicoCitas: respaldo de demostracion. Importar SOLO en un esquema nuevo y vacio.
--- Las cuentas son exclusivamente de prueba. No usar en produccion.
+
 CREATE DATABASE `psicocitas` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE `psicocitas`;
-
--- MySQL dump 10.13  Distrib 8.0.46, for Win64 (x86_64)
---
--- Host: 127.0.0.1    Database: psicocitas
--- ------------------------------------------------------
--- Server version	8.0.46
 
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
 /*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
@@ -20,9 +13,6 @@ USE `psicocitas`;
 /*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
 /*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
 
---
--- Table structure for table `cita`
---
 
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -47,18 +37,10 @@ CREATE TABLE `cita` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
---
--- Dumping data for table `cita`
---
-
 LOCK TABLES `cita` WRITE;
 /*!40000 ALTER TABLE `cita` DISABLE KEYS */;
 /*!40000 ALTER TABLE `cita` ENABLE KEYS */;
 UNLOCK TABLES;
-
---
--- Table structure for table `especialidad`
---
 
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -72,19 +54,11 @@ CREATE TABLE `especialidad` (
 ) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
---
--- Dumping data for table `especialidad`
---
-
 LOCK TABLES `especialidad` WRITE;
 /*!40000 ALTER TABLE `especialidad` DISABLE KEYS */;
 INSERT INTO `especialidad` VALUES (1,b'1',NULL,'Psicologia clinica'),(2,b'1',NULL,'Ansiedad y gestion emocional'),(3,b'1',NULL,'Terapia cognitivo-conductual'),(4,b'1',NULL,'Autoestima y relaciones');
 /*!40000 ALTER TABLE `especialidad` ENABLE KEYS */;
 UNLOCK TABLES;
-
---
--- Table structure for table `estado_cita`
---
 
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -97,19 +71,11 @@ CREATE TABLE `estado_cita` (
 ) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
---
--- Dumping data for table `estado_cita`
---
-
 LOCK TABLES `estado_cita` WRITE;
 /*!40000 ALTER TABLE `estado_cita` DISABLE KEYS */;
 INSERT INTO `estado_cita` VALUES (1,NULL,'PROGRAMADA'),(2,NULL,'CONFIRMADA'),(3,NULL,'COMPLETADA'),(4,NULL,'CANCELADA'),(5,NULL,'REPROGRAMADA');
 /*!40000 ALTER TABLE `estado_cita` ENABLE KEYS */;
 UNLOCK TABLES;
-
---
--- Table structure for table `horario`
---
 
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -127,19 +93,11 @@ CREATE TABLE `horario` (
 ) ENGINE=InnoDB AUTO_INCREMENT=22 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
---
--- Dumping data for table `horario`
---
-
 LOCK TABLES `horario` WRITE;
 /*!40000 ALTER TABLE `horario` DISABLE KEYS */;
 INSERT INTO `horario` VALUES (1,b'1','Lunes',50,'18:00:00','09:00:00',1),(2,b'1','Martes',50,'18:00:00','09:00:00',1),(3,b'1','Miércoles',50,'18:00:00','09:00:00',1),(4,b'1','Jueves',50,'18:00:00','09:00:00',1),(5,b'1','Viernes',50,'14:00:00','09:00:00',1),(6,b'0','Sábado',50,'18:00:00','09:00:00',1),(7,b'0','Domingo',50,'18:00:00','09:00:00',1),(8,b'1','Lunes',50,'18:00:00','09:00:00',2),(9,b'1','Martes',50,'18:00:00','09:00:00',2),(10,b'1','Miércoles',50,'18:00:00','09:00:00',2),(11,b'1','Jueves',50,'18:00:00','09:00:00',2),(12,b'1','Viernes',50,'14:00:00','09:00:00',2),(13,b'0','Sábado',50,'18:00:00','09:00:00',2),(14,b'0','Domingo',50,'18:00:00','09:00:00',2),(15,b'1','Lunes',50,'18:00:00','09:00:00',3),(16,b'1','Martes',50,'18:00:00','09:00:00',3),(17,b'1','Miércoles',50,'18:00:00','09:00:00',3),(18,b'1','Jueves',50,'18:00:00','09:00:00',3),(19,b'1','Viernes',50,'14:00:00','09:00:00',3),(20,b'0','Sábado',50,'18:00:00','09:00:00',3),(21,b'0','Domingo',50,'18:00:00','09:00:00',3);
 /*!40000 ALTER TABLE `horario` ENABLE KEYS */;
 UNLOCK TABLES;
-
---
--- Table structure for table `notificacion`
---
 
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -170,18 +128,10 @@ CREATE TABLE `notificacion` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
---
--- Dumping data for table `notificacion`
---
-
 LOCK TABLES `notificacion` WRITE;
 /*!40000 ALTER TABLE `notificacion` DISABLE KEYS */;
 /*!40000 ALTER TABLE `notificacion` ENABLE KEYS */;
 UNLOCK TABLES;
-
---
--- Table structure for table `paciente`
---
 
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -201,18 +151,10 @@ CREATE TABLE `paciente` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
---
--- Dumping data for table `paciente`
---
-
 LOCK TABLES `paciente` WRITE;
 /*!40000 ALTER TABLE `paciente` DISABLE KEYS */;
 /*!40000 ALTER TABLE `paciente` ENABLE KEYS */;
 UNLOCK TABLES;
-
---
--- Table structure for table `psicologo`
---
 
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -233,19 +175,11 @@ CREATE TABLE `psicologo` (
 ) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
---
--- Dumping data for table `psicologo`
---
-
 LOCK TABLES `psicologo` WRITE;
 /*!40000 ALTER TABLE `psicologo` DISABLE KEYS */;
 INSERT INTO `psicologo` VALUES (1,b'1',NULL,NULL,NULL,2,1),(2,b'1',NULL,NULL,NULL,3,2),(3,b'1',NULL,NULL,NULL,4,3);
 /*!40000 ALTER TABLE `psicologo` ENABLE KEYS */;
 UNLOCK TABLES;
-
---
--- Table structure for table `usuario`
---
 
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -262,19 +196,11 @@ CREATE TABLE `usuario` (
 ) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
---
--- Dumping data for table `usuario`
---
-
 LOCK TABLES `usuario` WRITE;
 /*!40000 ALTER TABLE `usuario` DISABLE KEYS */;
 INSERT INTO `usuario` VALUES (1,b'1','Ruiz','pbkdf2$210000$XU1jFLfHmqMd7B6IKKtwpg==$Rg7l50awQGLPGWaI4rDRyHlP+n2TPf2vZN7UOBc+f3A=','valentina@example.com','Valentina','PSICOLOGO'),(2,b'1','Castillo','pbkdf2$210000$gn1LJkqkr6rdlFpNrm8e/w==$n/W2i2gBiR2iGcrSORbo+HlYpCM7+d4dhoMWvhtG4Qs=','mateo@example.com','Mateo','PSICOLOGO'),(3,b'1','Herrera','pbkdf2$210000$mRVaSc26AyXIm+04mxe1YA==$qKN07KXyato15jeTscghfSa/aqh+bcLBSeNqutrdTSA=','lucia@example.com','Lucia','PSICOLOGO');
 /*!40000 ALTER TABLE `usuario` ENABLE KEYS */;
 UNLOCK TABLES;
-
---
--- Table structure for table `valoracion`
---
 
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -291,10 +217,6 @@ CREATE TABLE `valoracion` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
---
--- Dumping data for table `valoracion`
---
-
 LOCK TABLES `valoracion` WRITE;
 /*!40000 ALTER TABLE `valoracion` DISABLE KEYS */;
 /*!40000 ALTER TABLE `valoracion` ENABLE KEYS */;
@@ -309,4 +231,15 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-08 17:15:42
+SET @sql_duracion = IF(EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = DATABASE() AND table_name = 'cita'
+      AND column_name = 'duracion_sesion'
+), 'SELECT 1', 'ALTER TABLE cita ADD COLUMN duracion_sesion INT NULL');
+PREPARE cambio FROM @sql_duracion;
+EXECUTE cambio;
+DEALLOCATE PREPARE cambio;
+
+INSERT INTO estado_cita (nombre)
+SELECT 'INASISTENCIA'
+WHERE NOT EXISTS (SELECT 1 FROM estado_cita WHERE nombre = 'INASISTENCIA');

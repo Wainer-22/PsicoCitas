@@ -242,7 +242,8 @@ public class horarioService {
                     c.getFecha().atTime(c.getHora());
 
             LocalDateTime finCita = inicioCita
-                    .plusMinutes(nuevo.getDuracionSesion());
+                    .plusMinutes(c.getDuracionSesion() != null
+                            ? c.getDuracionSesion() : nuevo.getDuracionSesion());
 
             LocalDateTime inicioHorario =
                     c.getFecha().atTime(

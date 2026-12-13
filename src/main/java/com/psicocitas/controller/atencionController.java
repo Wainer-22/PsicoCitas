@@ -1,0 +1,51 @@
+package com.psicocitas.controller;
+
+import com.psicocitas.service.atencionService;
+import jakarta.servlet.http.HttpSession;
+import java.util.HashMap;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.SessionAttribute;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+@Controller
+@RequiredArgsConstructor
+@RequestMapping("/psicologo/estados")
+public class atencionController {
+
+    private final atencionService atenciones;
+
+    @GetMapping
+    public String listado(@SessionAttribute Integer idUsuario, HttpSession sesion, Model model) {
+        var citas = atenciones.listar(idUsuario);
+        var tokens = new HashMap<Integer, String>();
+        for (var fila : citas) {
+            if (fila.permiteCierre()) {
+                tokens.put(fila.actual().getIdCita(), TokenCita.emitir(sesion, "cierre", fila.actual()));
+            }
+        }
+        model.addAttribute("tokens", tokens);
+        model.addAttribute("sesiones", citas);
+        return "psicologo/estados";
+    }
+
+    @PostMapping
+    public String cerrar(@SessionAttribute Integer idUsuario, HttpSession sesion,
+            @RequestParam Integer idCita, @RequestParam String resultado,
+            @RequestParam(required = false) String token, RedirectAttributes mensajes) {
+        var horario = TokenCita.consumir(sesion, "cierre", idCita, token);
+        try {
+            atenciones.cerrar(idUsuario, idCita, horario, resultado);
+            mensajes.addFlashAttribute("mensaje", "COMPLETADA".equals(resultado)
+                    ? "Cita marcada como realizada." : "Inasistencia registrada.");
+        } catch (IllegalArgumentException e) {
+            mensajes.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/psicologo/estados";
+    }
+}

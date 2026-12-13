@@ -3,19 +3,7 @@
 <html lang="es"
       xmlns:th="http://www.thymeleaf.org">
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-
-    <title>Mi agenda | Calma</title>
-
-    <link rel="stylesheet"
-          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css">
-
-    <link rel="stylesheet"
-          th:href="@{/css/agenda.css}">
-</head>
+<head th:replace="~{general/fragmentos :: head('Mi agenda', 'agenda', null)}"></head>
 
 <body>
 
@@ -24,16 +12,16 @@
     <aside class="sidebar">
 
         <div class="marca">
-            <div class="logo">♡</div>
+            <span th:replace="~{general/fragmentos :: hojas}"></span>
             <div>
-                <h3>Calma</h3>
+                <h3>PsicoCitas</h3>
                 <small>PSICOLOGÍA</small>
             </div>
         </div>
 
         <nav class="menu">
 
-            <a href="#">⌂ &nbsp; Resumen</a>
+            <a th:href="@{/psicologo/estados}">✓ &nbsp; Estados de citas</a>
 
             <a th:href="@{/psicologo/agenda}"
                class="activo">
@@ -147,7 +135,11 @@
 
                 <span class="leyenda-item">
                     <span class="punto completada"></span>
-                    Completada
+                    Realizada
+                </span>
+                <span class="leyenda-item">
+                    <span class="punto inasistencia"></span>
+                    Inasistencia
                 </span>
 
                 <span class="leyenda-item">
@@ -236,7 +228,7 @@
                                 </small>
 
                                 <small class="estado-semanal"
-                                       th:text="${c.estado}">
+                                       th:text="${c.estado == 'COMPLETADA' ? 'Realizada' : #strings.capitalize(#strings.toLowerCase(c.estado))}">
                                     PROGRAMADA
                                 </small>
 
@@ -298,7 +290,7 @@
 
                         <span class="estado"
                               th:classappend="${'estado-' + #strings.toLowerCase(c.estado)}"
-                              th:text="${c.estado}">
+                              th:text="${c.estado == 'COMPLETADA' ? 'Realizada' : #strings.capitalize(#strings.toLowerCase(c.estado))}">
 
                             PROGRAMADA
 

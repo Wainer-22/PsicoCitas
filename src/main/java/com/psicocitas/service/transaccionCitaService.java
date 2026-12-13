@@ -31,6 +31,7 @@ public class transaccionCitaService {
     private static final Set<String> OPERACIONES =
             Set.of(
                     "RESERVACION",
+                    "CIERRE",
                     "CANCELACION",
                     "REPROGRAMACION"
             );
