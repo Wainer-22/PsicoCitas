@@ -1,6 +1,8 @@
 package com.psicocitas.service;
 
 import com.psicocitas.domain.cita;
+import com.psicocitas.domain.psicologo;
+import java.time.LocalDate;
 import com.psicocitas.repository.citaRepository;
 import com.psicocitas.repository.psicologoRepository;
 import java.time.LocalDateTime;
@@ -28,12 +30,11 @@ public class atencionService {
 
     public record Sesion(cita actual, LocalDateTime fin, boolean pendiente, boolean permiteCierre) {}
 
-    private Integer profesional(Integer idUsuario) {
+    private psicologo profesional(Integer idUsuario) {
         return profesionales.findByUsuario_IdUsuario(idUsuario)
                 .filter(p -> p.isActivo() && p.getUsuario().isActivo())
                 .filter(p -> "PSICOLOGO".equals(p.getUsuario().getRol()))
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN))
-                .getIdPsicologo();
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN));
     }
 
     private Sesion evaluar(cita actual, LocalDateTime ahora) {
@@ -42,10 +43,37 @@ public class atencionService {
         return new Sesion(actual, fin, pendiente, pendiente && !ahora.isBefore(fin));
     }
 
+    public record Resumen(String nombre, String especialidad, LocalDate fecha, List<Sesion> hoy,
+            long proximas, long realizadas, long pendientes) {}
+
+    @Transactional(readOnly = true)
+    public Resumen getResumen(Integer idUsuario) {
+        var perfil = profesional(idUsuario);
+        Integer id = perfil.getIdPsicologo();
+        var ahora = LocalDateTime.now(ZONA);
+        var hoy = ahora.toLocalDate();
+        var sesiones = citas.findByIdPsicologoAndFechaAndEstadoNotOrderByHoraAsc(id, hoy, "CANCELADA")
+                .stream().map(c -> evaluar(c, ahora)).toList();
+
+        long proximas = citas.countByIdPsicologoAndEstadoInAndFechaAfter(id, ACTIVAS, hoy)
+                + sesiones.stream().filter(s -> s.pendiente()
+                        && s.actual().getHora().isAfter(ahora.toLocalTime())).count();
+
+        // Una cita antigua sin duración registrada podría terminar después de medianoche.
+        var ayer = hoy.minusDays(1);
+        long pendientes = citas.countByIdPsicologoAndEstadoInAndFechaBefore(id, ACTIVAS, ayer)
+                + citas.findByIdPsicologoAndFecha(id, ayer).stream()
+                        .filter(c -> ACTIVAS.contains(c.getEstado()) && evaluar(c, ahora).permiteCierre()).count()
+                + sesiones.stream().filter(Sesion::permiteCierre).count();
+
+        return new Resumen(perfil.getUsuario().getNombre(), perfil.getEspecialidad().getNombre(),
+                hoy, sesiones, proximas, citas.countByIdPsicologoAndEstado(id, "COMPLETADA"), pendientes);
+    }
+
     @Transactional(readOnly = true)
     public List<Sesion> listar(Integer idUsuario) {
         var ahora = LocalDateTime.now(ZONA);
-        return citas.findByIdPsicologoOrderByFechaDescHoraDesc(profesional(idUsuario))
+        return citas.findByIdPsicologoOrderByFechaDescHoraDesc(profesional(idUsuario).getIdPsicologo())
                 .stream().map(c -> evaluar(c, ahora)).toList();
     }
 
@@ -54,7 +82,7 @@ public class atencionService {
         if (!RESULTADOS.contains(resultado)) {
             throw new IllegalArgumentException("Selecciona Realizada o Inasistencia.");
         }
-        var actual = citas.findByIdCitaAndIdPsicologo(idCita, profesional(idUsuario))
+        var actual = citas.findByIdCitaAndIdPsicologo(idCita, profesional(idUsuario).getIdPsicologo())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         if (!actual.getFecha().atTime(actual.getHora()).equals(horario)) {
             throw new IllegalArgumentException("La cita cambió de horario. Revisa la lista actualizada.");

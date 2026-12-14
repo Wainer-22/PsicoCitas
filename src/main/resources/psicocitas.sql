@@ -243,3 +243,16 @@ DEALLOCATE PREPARE cambio;
 INSERT INTO estado_cita (nombre)
 SELECT 'INASISTENCIA'
 WHERE NOT EXISTS (SELECT 1 FROM estado_cita WHERE nombre = 'INASISTENCIA');
+
+SET @sql_duracion = IF(EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = DATABASE() AND table_name = 'cita'
+      AND column_name = 'duracion_sesion'
+), 'SELECT 1', 'ALTER TABLE cita ADD COLUMN duracion_sesion INT NULL');
+PREPARE cambio FROM @sql_duracion;
+EXECUTE cambio;
+DEALLOCATE PREPARE cambio;
+
+INSERT INTO estado_cita (nombre)
+SELECT 'INASISTENCIA'
+WHERE NOT EXISTS (SELECT 1 FROM estado_cita WHERE nombre = 'INASISTENCIA');

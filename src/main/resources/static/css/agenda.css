@@ -499,6 +499,42 @@ body {
 }
 .cita.cita-inasistencia .estado-semanal { color: #854908; }
 
+.panel-profesional {
+    max-width: 1240px;
+    min-width: 0;
+    padding: clamp(1rem, 4vw, 3.5rem);
+    overflow-wrap: anywhere;
+}
+.panel-profesional h1, .panel-profesional h2, .indicador dd { font-family: Georgia, serif; }
+.panel-profesional h2 { font-size: 1.45rem; margin: 0; }
+.especialidad, .hora-panel { font-weight: 600; color: var(--verde); }
+.panel-profesional .fecha, .panel-profesional .modalidad { color: #596f67; }
+.panel-profesional .fecha::first-letter { text-transform: uppercase; }
+.indicador, .tarjeta-panel {
+    background: white;
+    border: 1px solid var(--borde);
+    border-radius: 1.2rem;
+    padding: clamp(.9rem, 2vw, 1.5rem);
+    box-shadow: 0 5px 18px #203e3508;
+}
+.indicador { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+.indicador dt { font-weight: 500; font-size: .94rem; }
+.indicador dd { font-size: 2.4rem; line-height: 1.1; }
+.panel-profesional dl > div:first-child .indicador { background: var(--claro); }
+.fila-panel {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .8rem;
+    border-top: 1px solid var(--borde);
+    margin-top: 1rem;
+    padding-top: 1rem;
+}
+.fila-panel > div { flex: 1 1 9rem; }
+.fila-panel .estado { font-size: .8rem; }
+.fila-panel a { color: #315e4d; font-weight: 600; }
+.sesion:target { outline: 2px solid var(--verde); scroll-margin-top: 1rem; }
+
 .atencion { max-width: 1050px; padding: clamp(1rem, 4vw, 3rem); min-width: 0; }
 .atencion h1, .atencion h2 { font-family: Georgia, serif; }
 .atencion .sesion {

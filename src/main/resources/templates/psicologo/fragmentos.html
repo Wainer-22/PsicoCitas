@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+<aside class="sidebar menu-profesional" th:fragment="menu(pagina)">
+    <div class="marca">
+        <span th:replace="~{general/fragmentos :: hojas}"></span>
+        <div><h3>PsicoCitas</h3><small>PSICOLOGÍA</small></div>
+    </div>
+    <nav class="menu" aria-label="Psicología">
+        <a th:href="@{/psicologo/inicio}" th:classappend="${pagina == 'inicio' ? 'activo' : ''}"
+           th:attr="aria-current=${pagina == 'inicio' ? 'page' : null}">Inicio</a>
+        <a th:href="@{/psicologo/agenda}" th:classappend="${pagina == 'agenda' ? 'activo' : ''}"
+           th:attr="aria-current=${pagina == 'agenda' ? 'page' : null}">Mi agenda</a>
+        <a th:href="@{/psicologo/estados}" th:classappend="${pagina == 'estados' ? 'activo' : ''}"
+           th:attr="aria-current=${pagina == 'estados' ? 'page' : null}">Estados de citas</a>
+        <a th:href="@{/psicologo/disponibilidad}" th:classappend="${pagina == 'disponibilidad' ? 'activo' : ''}"
+           th:attr="aria-current=${pagina == 'disponibilidad' ? 'page' : null}">Disponibilidad</a>
+    </nav>
+    <form class="mt-3" method="post" th:action="@{/acceso/logout}">
+        <button type="submit" class="btn btn-sm btn-outline-success">Cerrar sesión</button>
+    </form>
+</aside>
+</body>
+</html>

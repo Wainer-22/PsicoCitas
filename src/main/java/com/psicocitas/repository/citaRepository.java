@@ -6,6 +6,7 @@ import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.Lock;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Set;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -16,6 +17,16 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface citaRepository
         extends JpaRepository<cita, Integer> {
+
+    long countByIdPsicologoAndEstado(Integer idPsicologo, String estado);
+
+    long countByIdPsicologoAndEstadoInAndFechaAfter(Integer idPsicologo, Set<String> estados, LocalDate fecha);
+
+    long countByIdPsicologoAndEstadoInAndFechaBefore(Integer idPsicologo, Set<String> estados, LocalDate fecha);
+
+    @EntityGraph(attributePaths = "paciente")
+    List<cita> findByIdPsicologoAndFechaAndEstadoNotOrderByHoraAsc(
+            Integer idPsicologo, LocalDate fecha, String estado);
 
     @EntityGraph(attributePaths = "paciente")
     List<cita> findByIdPsicologoOrderByFechaDescHoraDesc(Integer idPsicologo);

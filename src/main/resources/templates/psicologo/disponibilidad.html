@@ -9,47 +9,7 @@
 
 <div class="app">
 
-    <aside class="sidebar">
-
-        <div class="marca">
-            <span th:replace="~{general/fragmentos :: hojas}"></span>
-            <div>
-                <h3>PsicoCitas</h3>
-                <small>PSICOLOGÍA</small>
-            </div>
-        </div>
-
-        <nav class="menu">
-
-            <a th:href="@{/psicologo/estados}">✓ &nbsp; Estados de citas</a>
-
-            <a th:href="@{/psicologo/agenda}">
-                ▦ &nbsp; Mi agenda
-            </a>
-
-            <a th:href="@{/psicologo/disponibilidad}"
-               class="activo">
-                ◷ &nbsp; Disponibilidad
-            </a>
-
-        </nav>
-
-        <div class="sidebar-inferior">
-
-            <div class="seguridad">
-
-                <strong>Tu espacio es seguro</strong>
-
-                <p>
-                    Tus datos están protegidos
-                    y son confidenciales.
-                </p>
-
-            </div>
-
-        </div>
-
-    </aside>
+    <aside th:replace="~{psicologo/fragmentos :: menu('disponibilidad')}"></aside>
 
     <div class="contenido">
 
