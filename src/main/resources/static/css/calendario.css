@@ -12,17 +12,6 @@ button.turno:hover { box-shadow: inset 0 0 0 1px currentColor; }
 .turno span:last-child { display: block; font-size: .78rem; }
 .jornada .turno { display: grid; grid-template-columns: repeat(4,1fr); align-items: center; gap: .4rem; font-size: 1rem; padding: .85rem; }
 .jornada .turno span:last-child { grid-column: 4; font-size: .95rem; }
-.DISPONIBLE { background: #edf6ef; color: #35634c; }
-.PROGRAMADA { background: #e6f0ff; color: #224f89; }
-.CONFIRMADA { background: #c3ecdf; color: #105340; }
-.REPROGRAMADA { background: #eee8ff; color: #604291; }
-.CURSO { background: #fff6af; color: #655400; }
-.PENDIENTE { background: #ffe3aa; color: #784500; }
-.COMPLETADA { background: #285743; color: white; }
-.INASISTENCIA { background: #ffdfcd; color: #903907; }
-.CANCELADA { background: #fce4e6; color: #952436; }
-.BLOQUEADO { background: #dfe4e9; color: #374350; }
-.INACTIVO { background: #f4f5f6; color: #555e62; }
 .semanal { width: 100%; table-layout: fixed; }
 .semanal th:first-child { width: 4rem; }
 .semanal td, .semanal th { padding: .25rem; vertical-align: top; border: 1px solid #dfeae4; }

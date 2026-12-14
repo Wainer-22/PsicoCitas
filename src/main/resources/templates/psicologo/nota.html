@@ -4,11 +4,10 @@
 <body>
 <div class="app">
     <aside th:replace="~{psicologo/fragmentos :: menu('notas')}"></aside>
-    <main class="panel-profesional notas mx-auto w-100">
+    <main id="contenido" tabindex="-1" class="panel-profesional notas mx-auto w-100">
         <a th:href="@{/psicologo/notas}">Volver a notas clínicas</a>
         <h1 class="my-3" th:text="${nota == null ? 'Registrar nota' : (editar ? 'Editar nota' : 'Nota de sesión')}"></h1>
-        <p th:if="${mensaje}" role="status" class="alert alert-success" th:text="${mensaje}"></p>
-        <p th:if="${error}" role="alert" class="alert alert-danger" th:text="${error}"></p>
+        <div th:replace="~{psicologo/fragmentos :: avisos}"></div>
         <section class="tarjeta-panel" th:with="profesional=${c.psicologo.usuario}">
             <h2 th:text="|${c.paciente.nombre} ${c.paciente.apellidos}|"></h2>
             <p class="hora-panel mt-2 mb-1" th:text="|Sesión del ${#temporals.format(c.fecha,'dd/MM/yyyy')} a las ${#temporals.format(c.hora,'HH:mm')}|"></p>

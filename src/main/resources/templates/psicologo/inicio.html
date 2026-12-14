@@ -4,8 +4,8 @@
 <body>
 <div class="app">
     <aside th:replace="~{psicologo/fragmentos :: menu('inicio')}"></aside>
-    <main class="panel-profesional mx-auto w-100">
-        <header class="mb-4">
+    <main id="contenido" tabindex="-1" class="panel-profesional mx-auto w-100">
+        <header class="cabecera">
             <p class="especialidad mb-2" th:text="${resumen.especialidad}"></p>
             <h1 th:text="|¡Hola, ${resumen.nombre}!|"></h1>
             <p class="fecha" th:text="${#temporals.format(resumen.fecha, 'EEEE d MMMM yyyy', idioma)}"></p>
@@ -49,8 +49,7 @@
                             <h3 class="h6 mb-1" th:text="|${c.paciente.nombre} ${c.paciente.apellidos}|"></h3>
                             <span class="modalidad" th:text="${#strings.capitalize(#strings.toLowerCase(c.modalidad))}"></span>
                         </div>
-                        <span class="estado" th:classappend="${'estado-' + #strings.toLowerCase(c.estado)}"
-                              th:text="${c.estado == 'COMPLETADA' ? 'Realizada' : #strings.capitalize(#strings.toLowerCase(c.estado))}"></span>
+                        <span th:replace="~{psicologo/fragmentos :: estado(${c})}"></span>
                         <a th:if="${fila.permiteCierre}" th:href="@{/psicologo/estados} + '#cita-' + ${c.idCita}">Registrar resultado</a>
                         <a th:if="${c.estado == 'COMPLETADA'}" th:href="@{/psicologo/notas/{id}(id=${c.idCita})}">Nota clínica</a>
                         <a th:if="${!fila.permiteCierre and c.estado != 'COMPLETADA'}" th:href="@{/psicologo/agenda(vista='dia',fecha=${resumen.fecha})}">Ver agenda</a>

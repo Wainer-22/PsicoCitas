@@ -12,7 +12,6 @@ import java.time.LocalTime;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -60,8 +59,6 @@ public class horarioController {
         var perfil = obtenerPsicologo(usuario);
         var cuenta = perfil.getUsuario();
         model.addAttribute("nombrePsicologo", cuenta.getNombre() + " " + cuenta.getApellidos());
-        model.addAttribute("inicialesPsicologo", (cuenta.getNombre().substring(0, 1)
-                + cuenta.getApellidos().substring(0, 1)).toUpperCase(Locale.ROOT));
         model.addAttribute("especialidadPsicologo", perfil.getEspecialidad().getNombre());
         model.addAttribute("dias", horarioService.DIAS);
         model.addAttribute("semana", semana);

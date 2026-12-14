@@ -4,11 +4,9 @@
 <body>
 <div class="app">
     <aside th:replace="~{psicologo/fragmentos :: menu('estados')}"></aside>
-    <main class="atencion w-100 mx-auto">
-        <h1>Estados de citas</h1>
-        <p class="detalle">Al terminar cada sesión, registra el resultado. El paciente lo verá en su historial.</p>
-        <p th:if="${mensaje}" class="alert alert-success" role="status" th:text="${mensaje}"></p>
-        <p th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}"></p>
+    <main id="contenido" tabindex="-1" class="panel-profesional atencion w-100 mx-auto">
+        <header th:replace="~{psicologo/fragmentos :: encabezado('Estados de citas', 'Al terminar cada sesión, registra el resultado. El paciente lo verá en su historial.')}"></header>
+        <div th:replace="~{psicologo/fragmentos :: avisos}"></div>
         <p th:if="${sesiones.isEmpty()}" class="sesion p-4">Todavía no tienes citas asignadas.</p>
         <article th:each="fila : ${sesiones}" th:id="|cita-${fila.actual.idCita}|" th:with="c=${fila.actual},
                  paciente=${c.paciente.nombre + ' ' + c.paciente.apellidos},
@@ -17,8 +15,7 @@
             <div>
                 <p class="detalle mb-1" th:text="|${fecha} · ${hora} – ${#temporals.format(fila.fin,'HH:mm')}|"></p>
                 <h2 class="h4" th:text="${paciente}"></h2>
-                <span class="estado" th:classappend="${'estado-' + #strings.toLowerCase(c.estado)}"
-                      th:text="${c.estado == 'COMPLETADA' ? 'Realizada' : #strings.capitalize(#strings.toLowerCase(c.estado))}"></span>
+                <span th:replace="~{psicologo/fragmentos :: estado(${c})}"></span>
             </div>
             <a th:if="${c.estado == 'COMPLETADA'}" class="btn btn-outline-success"
                th:href="@{/psicologo/notas/{id}(id=${c.idCita})}">Nota clínica</a>

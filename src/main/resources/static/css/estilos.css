@@ -17,23 +17,6 @@
     --bs-alert-margin-bottom: 0;
 }
 
-.menu-profesional.sidebar .menu a { color: #36584c; font-size: .95rem; }
-.menu-profesional .btn-outline-success, .panel-profesional .btn-outline-success {
-    --bs-btn-color: #315e4d;
-    --bs-btn-border-color: #83a493;
-    --bs-btn-hover-bg: #3e725e;
-    --bs-btn-hover-border-color: #3e725e;
-}
-.menu-profesional :focus-visible, .panel-profesional :focus-visible {
-    outline: 3px solid #203e35;
-    outline-offset: 3px;
-}
-@media (max-width: 700px) {
-    .menu-profesional.sidebar .marca { margin-bottom: 1rem; }
-    .menu-profesional.sidebar .menu { display: grid; grid-template-columns: 1fr 1fr; gap: .25rem; }
-    .menu-profesional.sidebar .menu a { padding: .65rem .4rem; }
-}
-
 .hojas {
     position: relative;
     width: 42px;

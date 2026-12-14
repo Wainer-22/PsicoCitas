@@ -4,13 +4,11 @@
 <body>
 <div class="app">
     <aside th:replace="~{psicologo/fragmentos :: menu('bloqueos')}"></aside>
-    <main class="panel-profesional mx-auto w-100 bloqueos"
+    <main id="contenido" tabindex="-1" class="panel-profesional mx-auto w-100 bloqueos"
           th:with="f=${formulario}, editando=${f.idBloqueo != null},
                    activo=${editando and f.inicio != null and !f.inicio.isAfter(hoy)}">
-        <h1>Bloquear fechas</h1>
-        <p class="fecha">Reserva días completos para tus ausencias sin cambiar tu horario semanal.</p>
-        <p th:if="${mensaje}" class="alert alert-success" role="status" th:text="${mensaje}"></p>
-        <p th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}"></p>
+        <header th:replace="~{psicologo/fragmentos :: encabezado('Bloquear fechas', 'Reserva días completos para tus ausencias sin cambiar tu horario semanal.')}"></header>
+        <div th:replace="~{psicologo/fragmentos :: avisos}"></div>
 
         <section class="tarjeta-panel mb-4" aria-labelledby="tituloFormulario">
             <h2 id="tituloFormulario" th:text="${editando ? 'Modificar bloqueo' : 'Nuevo bloqueo'}"></h2>
@@ -58,7 +56,7 @@
                     <h3 class="h6 mb-1" th:text="${b.motivo}"></h3>
                     <small th:if="${b.detalle != null}" th:text="${b.detalle}"></small>
                 </div>
-                <span class="estado" th:classappend="${pasado ? 'estado-completada' : (futuro ? 'estado-reprogramada' : 'estado-confirmada')}"
+                <span class="estado" th:classappend="${pasado ? 'INACTIVO' : (futuro ? 'PROGRAMADA' : 'CONFIRMADA')}"
                       th:text="${pasado ? 'Finalizado' : (futuro ? 'Próximo' : 'Activo')}"></span>
                 <small th:if="${pasado}">Solo consulta</small>
                 <div th:unless="${pasado}" class="acciones-bloqueo d-flex flex-wrap gap-2 align-items-center">
