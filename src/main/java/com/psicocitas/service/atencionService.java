@@ -37,7 +37,7 @@ public class atencionService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN));
     }
 
-    private Sesion evaluar(cita actual, LocalDateTime ahora) {
+    Sesion evaluar(cita actual, LocalDateTime ahora) {
         boolean pendiente = ACTIVAS.contains(actual.getEstado());
         var fin = actual.getFecha().atTime(actual.getHora()).plusMinutes(reservas.duracionDe(actual));
         return new Sesion(actual, fin, pendiente, pendiente && !ahora.isBefore(fin));

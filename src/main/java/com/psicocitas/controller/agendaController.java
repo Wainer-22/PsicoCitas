@@ -3,6 +3,7 @@ package com.psicocitas.controller;
 import com.psicocitas.domain.cita;
 import com.psicocitas.domain.psicologo;
 import com.psicocitas.repository.citaRepository;
+import com.psicocitas.repository.bloqueoFechaRepository;
 import com.psicocitas.repository.pacienteRepository;
 import com.psicocitas.repository.psicologoRepository;
 import jakarta.servlet.http.HttpSession;
@@ -29,6 +30,7 @@ import org.springframework.web.server.ResponseStatusException;
 @RequiredArgsConstructor
 public class agendaController {
 
+    private final bloqueoFechaRepository bloqueos;
     private final citaRepository citaRepository;
     private final pacienteRepository pacienteRepository;
     private final psicologoRepository psicologoRepository;
@@ -185,6 +187,13 @@ public class agendaController {
         model.addAttribute("anterior", anterior);
         model.addAttribute("siguiente", siguiente);
         model.addAttribute("dias", dias);
+        var periodos = bloqueos.enPeriodo(idPsicologo, inicio, fin);
+        Map<LocalDate, String> ausencias = new HashMap<>();
+        for (LocalDate fechaAgenda : dias) {
+            periodos.stream().filter(b -> b.incluye(fechaAgenda)).findFirst()
+                    .ifPresent(b -> ausencias.put(fechaAgenda, b.getMotivo()));
+        }
+        model.addAttribute("ausencias", ausencias);
         model.addAttribute("citas", citas);
         model.addAttribute("citasPorDia", citasPorDia);
         model.addAttribute("nombresPacientes", nombresPacientes);

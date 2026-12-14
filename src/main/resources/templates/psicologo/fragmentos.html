@@ -17,6 +17,8 @@
            th:attr="aria-current=${pagina == 'notas' ? 'page' : null}">Notas clínicas</a>
         <a th:href="@{/psicologo/disponibilidad}" th:classappend="${pagina == 'disponibilidad' ? 'activo' : ''}"
            th:attr="aria-current=${pagina == 'disponibilidad' ? 'page' : null}">Disponibilidad</a>
+        <a th:href="@{/psicologo/bloqueos}" th:classappend="${pagina == 'bloqueos' ? 'activo' : ''}"
+           th:attr="aria-current=${pagina == 'bloqueos' ? 'page' : null}">Bloquear fechas</a>
     </nav>
     <form class="mt-3" method="post" th:action="@{/acceso/logout}">
         <button type="submit" class="btn btn-sm btn-outline-success">Cerrar sesión</button>

@@ -79,6 +79,21 @@ CREATE TABLE `horario` (
   CONSTRAINT `FK3rwknx4gfnqwij6nh55r978jy` FOREIGN KEY (`id_psicologo`) REFERENCES `psicologo` (`id_psicologo`)
 ) ENGINE=InnoDB AUTO_INCREMENT=22 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS bloqueo_fecha (
+    id_bloqueo INT NOT NULL AUTO_INCREMENT,
+    id_psicologo INT NOT NULL,
+    fecha_inicio DATE NOT NULL,
+    fecha_fin DATE NOT NULL,
+    motivo VARCHAR(30) NOT NULL,
+    detalle VARCHAR(300),
+    fecha_creacion DATETIME(6) NOT NULL,
+    version BIGINT NOT NULL DEFAULT 0,
+    PRIMARY KEY (id_bloqueo),
+    INDEX idx_bloqueo_periodo (id_psicologo, fecha_inicio, fecha_fin),
+    CONSTRAINT fk_bloqueo_psicologo FOREIGN KEY (id_psicologo) REFERENCES psicologo (id_psicologo),
+    CONSTRAINT chk_bloqueo_periodo CHECK (fecha_inicio <= fecha_fin)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE `cita` (
   `id_cita` int NOT NULL AUTO_INCREMENT,
   `duracion_sesion` int DEFAULT NULL,

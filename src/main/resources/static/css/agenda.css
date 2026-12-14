@@ -533,6 +533,22 @@ body {
 .fila-panel > div { flex: 1 1 9rem; }
 .fila-panel .estado { font-size: .8rem; }
 .fila-panel a { color: #315e4d; font-weight: 600; }
+.panel-profesional.bloqueos { max-width: 1100px; }
+.bloqueos .form-label { font-weight: 600; }
+.bloqueos .form-control, .bloqueos .form-select {
+    border-color: var(--borde);
+    border-radius: .75rem;
+    min-width: 0;
+    padding-block: .65rem;
+}
+.bloqueos .fila-panel .acciones-bloqueo { flex: 0 1 auto; }
+.bloqueos .modal-content { border-radius: 1.2rem; }
+.bloqueos .modal-body { overflow-wrap: anywhere; }
+.bloqueos .form-control:focus, .bloqueos .form-select:focus {
+    border-color: var(--verde);
+    box-shadow: 0 0 0 .2rem #3e725e30;
+}
+
 .panel-profesional.notas { max-width: 1040px; }
 .notas .aviso-notas, .notas .texto-nota {
     background: var(--claro);

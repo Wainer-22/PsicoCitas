@@ -156,6 +156,12 @@
 
                 </div>
 
+                <div th:if="${vista != 'semana' and !ausencias.isEmpty()}" class="p-3">
+                    <strong>Fechas bloqueadas</strong>
+                    <div th:each="dia : ${dias}" th:if="${ausencias.containsKey(dia)}"
+                         th:text="|${#temporals.format(dia,'dd/MM/yyyy')} · ${ausencias.get(dia)}|"></div>
+                </div>
+
                 <!-- VISTA SEMANAL -->
 
                 <div th:if="${vista == 'semana'}"
@@ -165,6 +171,8 @@
                          th:each="dia : ${dias}">
 
                         <div class="dia-encabezado">
+                            <span class="badge text-bg-secondary text-wrap" th:if="${ausencias.containsKey(dia)}"
+                                  th:text="|Bloqueado · ${ausencias.get(dia)}|"></span>
 
                             <small th:text="${#temporals.format(dia,'EEE')}">
                                 LUN

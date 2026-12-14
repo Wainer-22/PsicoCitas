@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{general/fragmentos :: head('Bloquear fechas', 'agenda', 'bloqueos')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{psicologo/fragmentos :: menu('bloqueos')}"></aside>
+    <main class="panel-profesional mx-auto w-100 bloqueos"
+          th:with="f=${formulario}, editando=${f.idBloqueo != null},
+                   activo=${editando and f.inicio != null and !f.inicio.isAfter(hoy)}">
+        <h1>Bloquear fechas</h1>
+        <p class="fecha">Reserva días completos para tus ausencias sin cambiar tu horario semanal.</p>
+        <p th:if="${mensaje}" class="alert alert-success" role="status" th:text="${mensaje}"></p>
+        <p th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}"></p>
+
+        <section class="tarjeta-panel mb-4" aria-labelledby="tituloFormulario">
+            <h2 id="tituloFormulario" th:text="${editando ? 'Modificar bloqueo' : 'Nuevo bloqueo'}"></h2>
+            <form method="post" th:action="@{/psicologo/bloqueos/guardar}" class="row g-3 mt-1">
+                <input type="hidden" name="token" th:value="${tokenBloqueo}">
+                <input th:if="${editando}" type="hidden" name="idBloqueo" th:value="${f.idBloqueo}">
+                <input th:if="${editando}" type="hidden" name="version" th:value="${f.version}">
+                <div class="col-md-6">
+                    <label class="form-label" for="inicio">Fecha de inicio</label>
+                    <input class="form-control" type="date" id="inicio" name="inicio" required
+                           th:value="${f.inicio}" th:min="${activo ? f.inicio : hoy}" th:readonly="${activo}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="fin">Fecha de finalización</label>
+                    <input class="form-control" type="date" id="fin" name="fin" required th:min="${hoy}" th:value="${f.fin}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="motivo">Motivo</label>
+                    <select class="form-select" name="motivo" id="motivo" required>
+                        <option value="">Selecciona un motivo</option>
+                        <option th:each="m : ${motivos}" th:value="${m}" th:text="${m}" th:selected="${m == f.motivo}"></option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="detalle">Detalle privado (opcional)</label>
+                    <input class="form-control" name="detalle" id="detalle" maxlength="300" th:value="${f.detalle}">
+                </div>
+                <p class="fecha mb-0">Se incluyen ambas fechas. Para bloquear un solo día, elige la misma fecha en ambos campos.</p>
+                <div class="d-flex flex-wrap gap-2">
+                    <button class="btn btn-success" type="submit">Guardar bloqueo</button>
+                    <a class="btn btn-outline-success" th:href="@{/psicologo/bloqueos}" th:text="${editando ? 'Cancelar' : 'Limpiar'}"></a>
+                    <button th:if="${conflictos != null}" type="button" data-bs-toggle="modal"
+                            data-bs-target="#conflictos" class="btn btn-outline-danger">Ver citas en conflicto</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="tarjeta-panel" aria-labelledby="registrados">
+            <h2 id="registrados">Bloqueos registrados</h2>
+            <p th:if="${bloqueos.isEmpty()}" class="mt-3 mb-0">Todavía no tienes fechas bloqueadas.</p>
+            <article class="fila-panel" th:each="b : ${bloqueos}"
+                     th:with="pasado=${b.fechaFin.isBefore(hoy)}, futuro=${b.fechaInicio.isAfter(hoy)}">
+                <div>
+                    <p class="hora-panel mb-1" th:text="|${#temporals.format(b.fechaInicio,'dd/MM/yyyy')} – ${#temporals.format(b.fechaFin,'dd/MM/yyyy')}|"></p>
+                    <h3 class="h6 mb-1" th:text="${b.motivo}"></h3>
+                    <small th:if="${b.detalle != null}" th:text="${b.detalle}"></small>
+                </div>
+                <span class="estado" th:classappend="${pasado ? 'estado-completada' : (futuro ? 'estado-reprogramada' : 'estado-confirmada')}"
+                      th:text="${pasado ? 'Finalizado' : (futuro ? 'Próximo' : 'Activo')}"></span>
+                <small th:if="${pasado}">Solo consulta</small>
+                <div th:unless="${pasado}" class="acciones-bloqueo d-flex flex-wrap gap-2 align-items-center">
+                    <a th:href="@{/psicologo/bloqueos/{id}/editar(id=${b.idBloqueo})}">Modificar</a>
+                    <button type="button" class="btn btn-outline-danger btn-sm" data-bs-toggle="modal"
+                            th:attr="data-bs-target=|#eliminar-${b.idBloqueo}|">Eliminar</button>
+                    <div class="modal fade" th:id="|eliminar-${b.idBloqueo}|" tabindex="-1"
+                         th:attr="aria-labelledby=|titulo-${b.idBloqueo}|">
+                        <div class="modal-dialog modal-dialog-centered">
+                            <form class="modal-content" method="post" th:action="@{/psicologo/bloqueos/eliminar}">
+                                <input type="hidden" name="token" th:value="${tokenBloqueo}">
+                                <input type="hidden" name="idBloqueo" th:value="${b.idBloqueo}">
+                                <input type="hidden" name="version" th:value="${b.version}">
+                                <div class="modal-body p-4">
+                                    <h2 th:id="|titulo-${b.idBloqueo}|">¿Eliminar el bloqueo?</h2>
+                                    <p class="my-3" th:text="|${b.motivo} · ${#temporals.format(b.fechaInicio,'dd/MM/yyyy')} – ${#temporals.format(b.fechaFin,'dd/MM/yyyy')}|"></p>
+                                    <p>Se liberarán las fechas desde hoy según tu horario. Los días anteriores se conservarán.</p>
+                                    <div class="d-flex flex-wrap gap-2">
+                                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Volver</button>
+                                        <button class="btn btn-danger" type="submit">Eliminar bloqueo</button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </article>
+        </section>
+
+        <div th:if="${conflictos != null}" class="modal fade" tabindex="-1" id="conflictos" aria-labelledby="tituloConflictos">
+            <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+                <div class="modal-content">
+                    <div class="modal-body p-4">
+                        <h2 id="tituloConflictos">No se puede aplicar el bloqueo</h2>
+                        <p class="mt-2" th:text="|${#temporals.format(f.inicio,'dd/MM/yyyy')} – ${#temporals.format(f.fin,'dd/MM/yyyy')}|"></p>
+                        <p th:if="${mensaje}" role="status" class="text-success" th:text="${mensaje}"></p>
+                        <p th:text="|Citas en conflicto: ${conflictos.size()}|"></p>
+                        <p>Cada cancelación es definitiva, aunque después descartes el bloqueo.</p>
+                        <div class="border-top py-3" th:each="c : ${conflictos}">
+                            <strong th:text="${c.paciente}"></strong>
+                            <p class="mb-2" th:text="${#temporals.format(c.horario,'dd/MM/yyyy · HH:mm')}"></p>
+                            <p th:unless="${c.cancelable}">Sesión en curso. Espera a que finalice para guardar el bloqueo.</p>
+                            <details th:if="${c.cancelable}">
+                                <summary class="text-danger">Cancelar cita</summary>
+                                <form method="post" th:action="@{/psicologo/bloqueos/cancelar-cita}">
+                                    <input type="hidden" name="token" th:value="${tokenBloqueo}">
+                                    <input type="hidden" name="revision" th:value="${revision}">
+                                    <input type="hidden" name="idCita" th:value="${c.id}">
+                                    <p class="mt-2">¿Confirmas la cancelación de esta cita por indisponibilidad profesional?</p>
+                                    <button class="btn btn-danger" type="submit" name="confirmar" value="true">Sí, cancelar cita</button>
+                                </form>
+                            </details>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-success" data-bs-dismiss="modal">Volver al formulario</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+</body>
+</html>
