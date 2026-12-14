@@ -18,6 +18,8 @@ import org.springframework.stereotype.Repository;
 public interface citaRepository
         extends JpaRepository<cita, Integer> {
 
+    List<cita> findByIdPsicologoAndFechaGreaterThanEqual(Integer idPsicologo, LocalDate fecha);
+
     long countByIdPsicologoAndEstado(Integer idPsicologo, String estado);
 
     long countByIdPsicologoAndEstadoInAndFechaAfter(Integer idPsicologo, Set<String> estados, LocalDate fecha);

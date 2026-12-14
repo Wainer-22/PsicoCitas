@@ -32,4 +32,7 @@ public interface pacienteRepository
     @Query("SELECT p FROM paciente p WHERE p.idPaciente = :id")
     Optional<paciente> buscarConBloqueo(
             @Param("id") Integer idPaciente);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<paciente> findConBloqueoByUsuario_IdUsuario(Integer idUsuario);
 }

@@ -1,24 +1,114 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{general/fragmentos :: head(${edicion ? 'Editar usuario' : 'Crear usuario'}, 'registro', null)}"></head>
+<head th:replace="~{general/fragmentos :: head(${edicion ? 'Editar usuario' : 'Crear usuario'}, 'administrador', 'usuario')}"></head>
 <body>
-<main class="formulario-contenedor"><section class="formulario">
-    <h2 th:text="${edicion ? 'Editar usuario' : 'Crear usuario'}">Usuario</h2>
-    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
-    <form th:action="@{/administrador/usuarios/guardar}" th:object="${usuario}" method="post" novalidate>
+<main class="container edicion py-4 py-md-5">
+    <header class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+        <div class="marca"><span th:replace="~{general/fragmentos :: hojas}"></span>PsicoCitas</div>
+        <a th:href="@{/administrador/usuarios}">Volver a usuarios</a>
+    </header>
+    <form class="tarjeta p-3 p-sm-5" th:action="@{/administrador/usuarios/guardar}" th:object="${usuario}" method="post">
         <input type="hidden" th:field="*{idUsuario}">
-        <div class="campo"><label for="nombre">Nombre</label><div><input id="nombre" th:field="*{nombre}" maxlength="50" required th:classappend="${#fields.hasErrors('nombre')} ? 'is-invalid'">
-            <div class="invalid-feedback" th:errors="*{nombre}"></div></div></div>
-        <div class="campo"><label for="apellidos">Apellidos</label><div><input id="apellidos" th:field="*{apellidos}" maxlength="80" required th:classappend="${#fields.hasErrors('apellidos')} ? 'is-invalid'">
-            <div class="invalid-feedback" th:errors="*{apellidos}"></div></div></div>
-        <div class="campo"><label for="correo">Correo</label><div><input id="correo" type="email" th:field="*{correo}" required th:classappend="${#fields.hasErrors('correo')} ? 'is-invalid'">
-            <div class="invalid-feedback" th:errors="*{correo}"></div></div></div>
-        <div class="campo"><label for="rol">Rol</label><select class="form-select" id="rol" th:field="*{rol}" required><option value="">Seleccione un rol</option><option value="PACIENTE">Paciente</option><option value="PSICOLOGO">Psicólogo</option><option value="ADMINISTRADOR">Administrador</option></select></div>
-        <div class="campo"><label for="contrasena">Contraseña</label><div><input id="contrasena" name="contrasena" type="password" minlength="8" th:required="${!edicion}" autocomplete="new-password">
-            <small th:if="${edicion}">Déjela vacía para conservar la contraseña actual.</small><small th:unless="${edicion}">Debe tener al menos 8 caracteres.</small></div></div>
-        <div class="campo" th:if="${edicion}"><label for="activo">Estado</label><select class="form-select" id="activo" th:field="*{activo}"><option th:value="true">Activo</option><option th:value="false">Inactivo</option></select></div>
-        <div class="botones gap-3"><a class="btn btn-outline-secondary" th:href="@{/administrador/usuarios}">Volver</a><button class="btn btn-success" type="submit">Guardar</button></div>
+        <input type="hidden" name="tokenUsuario" th:value="${tokenUsuario}">
+        <h1 th:text="${edicion ? 'Editar usuario' : 'Crear usuario'}">Usuario</h1>
+        <p class="ayuda">El rol determina los datos del perfil. Los campos con * son obligatorios.</p>
+        <div th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}"></div>
+        <div th:if="${#fields.hasErrors('*')}" class="alert alert-danger" role="alert">Revisa los campos marcados antes de guardar.</div>
+        <div class="row g-3">
+            <div class="col-sm-6">
+                <label class="form-label" for="nombre">Nombre *</label>
+                <input class="form-control" th:field="*{nombre}" th:errorclass="is-invalid"
+                       maxlength="50" required>
+                <div class="invalid-feedback" th:errors="*{nombre}"></div>
+            </div>
+            <div class="col-sm-6">
+                <label class="form-label" for="apellidos">Apellidos *</label>
+                <input class="form-control" th:field="*{apellidos}" th:errorclass="is-invalid"
+                       maxlength="80" required>
+                <div class="invalid-feedback" th:errors="*{apellidos}"></div>
+            </div>
+            <div class="col-sm-6">
+                <label class="form-label" for="correo">Correo *</label>
+                <input class="form-control" th:field="*{correo}" th:errorclass="is-invalid"
+                       type="email" maxlength="120" required>
+                <div class="invalid-feedback" th:errors="*{correo}"></div>
+            </div>
+            <div class="col-sm-6">
+                <label class="form-label" for="rol">Rol *</label>
+                <select class="form-select" th:field="*{rol}" th:errorclass="is-invalid"
+                       required>
+                    <option value="">Selecciona un rol</option>
+                    <option value="PACIENTE">Paciente</option>
+                    <option value="PSICOLOGO">Psicólogo</option>
+                    <option value="ADMINISTRADOR">Administrador</option>
+                </select>
+                <div class="invalid-feedback" th:errors="*{rol}"></div>
+            </div>
+            <div class="col-sm-6">
+                <label class="form-label" for="contrasena">Contraseña <span th:unless="${edicion}">*</span></label>
+                <input class="form-control" name="contrasena" id="contrasena" th:classappend="${#fields.hasErrors('contrasena')} ? 'is-invalid'"
+                       type="password" minlength="8" th:required="${!edicion}" autocomplete="new-password" aria-describedby="ayudaClave">
+                <div class="invalid-feedback" th:errors="*{contrasena}"></div>
+                <div class="form-text" id="ayudaClave">Mínimo 8 caracteres con letras y números.
+                    <span th:if="${edicion}">Déjala vacía para conservar la actual.</span>
+                </div>
+            </div>
+            <div class="col-sm-6">
+                <label class="form-label" for="activo">Estado *</label>
+                <select class="form-select" th:field="*{activo}" th:errorclass="is-invalid"
+                       required>
+                    <option value="true">Activo</option>
+                    <option value="false">Inactivo</option>
+                </select>
+                <div class="invalid-feedback" th:errors="*{activo}"></div>
+            </div>
+        </div>
+        <fieldset class="mt-4" data-rol="PACIENTE" th:hidden="*{rol != 'PACIENTE'}" th:disabled="*{rol != 'PACIENTE'}">
+            <legend>Perfil del paciente</legend>
+            <div class="col-sm-6">
+                <label class="form-label" for="telefono">Teléfono *</label>
+                <input class="form-control" th:field="*{telefono}" th:errorclass="is-invalid"
+                       type="tel" maxlength="20" data-obligatorio>
+                <div class="invalid-feedback" th:errors="*{telefono}"></div>
+            </div>
+        </fieldset>
+        <fieldset class="mt-4" data-rol="PSICOLOGO" th:hidden="*{rol != 'PSICOLOGO'}" th:disabled="*{rol != 'PSICOLOGO'}">
+            <legend>Perfil profesional</legend>
+            <div class="row g-3">
+            <div class="col-12">
+                <label class="form-label" for="idEspecialidad">Especialidad principal *</label>
+                <select class="form-select" th:field="*{idEspecialidad}" th:errorclass="is-invalid"
+                       data-obligatorio>
+                    <option value="">Selecciona una especialidad</option>
+                    <option th:each="e : ${especialidades}" th:value="${e.idEspecialidad}" th:text="${e.nombre}"></option>
+                </select>
+                <div class="invalid-feedback" th:errors="*{idEspecialidad}"></div>
+            </div>
+            <div class="col-sm-6">
+                <label class="form-label" for="numeroColegiado">Número de colegiado</label>
+                <input class="form-control" th:field="*{numeroColegiado}" th:errorclass="is-invalid"
+                       maxlength="30">
+                <div class="invalid-feedback" th:errors="*{numeroColegiado}"></div>
+            </div>
+            <div class="col-sm-6">
+                <label class="form-label" for="telefonoProfesional">Teléfono profesional</label>
+                <input class="form-control" th:field="*{telefonoProfesional}" th:errorclass="is-invalid"
+                       type="tel" maxlength="20">
+                <div class="invalid-feedback" th:errors="*{telefonoProfesional}"></div>
+            </div>
+            <div class="col-12">
+                <label class="form-label" for="descripcion">Descripción profesional</label>
+                <textarea class="form-control" th:field="*{descripcion}" th:errorclass="is-invalid"
+                       rows="3" maxlength="500"></textarea>
+                <div class="invalid-feedback" th:errors="*{descripcion}"></div>
+            </div>
+            </div>
+        </fieldset>
+        <div class="acciones d-flex flex-wrap justify-content-end gap-2 mt-4">
+            <a class="btn btn-outline-secondary" th:href="@{/administrador/usuarios}">Cancelar</a>
+            <button class="btn btn-success" type="submit">Guardar usuario</button>
+        </div>
     </form>
-</section></main>
+</main>
 </body>
 </html>

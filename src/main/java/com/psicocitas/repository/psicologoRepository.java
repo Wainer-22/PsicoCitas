@@ -26,4 +26,9 @@ public interface psicologoRepository
             + "WHERE p.idPsicologo = :id")
     Optional<psicologo> buscarConBloqueo(
             @Param("id") Integer id);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<psicologo> findConBloqueoByUsuario_IdUsuario(Integer idUsuario);
+
+    Optional<psicologo> findByNumeroColegiadoIgnoreCase(String numeroColegiado);
 }
