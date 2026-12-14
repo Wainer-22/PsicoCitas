@@ -28,8 +28,7 @@ public class bloqueoFechaController {
     private record Revision(String clave, Formulario formulario, List<Conflicto> conflictos) {}
 
     @ModelAttribute("tokenBloqueo")
-    public String token(HttpSession sesion, jakarta.servlet.http.HttpServletResponse respuesta) {
-        respuesta.setHeader("Cache-Control", "no-store");
+    public String token(HttpSession sesion) {
         synchronized (sesion) {
             if (sesion.getAttribute("tokenBloqueo") == null) {
                 sesion.setAttribute("tokenBloqueo", UUID.randomUUID().toString());

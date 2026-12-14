@@ -2,7 +2,6 @@ package com.psicocitas.controller;
 
 import com.psicocitas.service.agendaService;
 import com.psicocitas.service.agendaService.Estado;
-import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import java.time.LocalDate;
 import java.util.HashMap;
@@ -25,8 +24,7 @@ public class agendaController {
     public String agenda(@SessionAttribute Integer idUsuario,
             @RequestParam(defaultValue = "dia") String vista,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha,
-            HttpSession sesion, HttpServletResponse respuesta, Model model) {
-        respuesta.setHeader("Cache-Control", "no-store");
+            HttpSession sesion, Model model) {
         var agenda = agendas.consultar(idUsuario, vista, fecha);
         var tokens = new HashMap<Integer, String>();
         for (var dia : agenda.dias()) {

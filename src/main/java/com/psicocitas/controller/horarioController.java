@@ -6,7 +6,6 @@ import com.psicocitas.service.horarioService;
 import com.psicocitas.service.horarioService.Franja;
 import com.psicocitas.service.horarioService.Revision;
 import com.psicocitas.service.horarioService.Semana;
-import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import java.time.LocalTime;
 import java.time.format.DateTimeParseException;
@@ -39,8 +38,7 @@ public class horarioController {
     }
 
     @ModelAttribute("tokenHorario")
-    public String token(HttpSession sesion, HttpServletResponse respuesta) {
-        respuesta.setHeader("Cache-Control", "no-store");
+    public String token(HttpSession sesion) {
         synchronized (sesion) {
             if (sesion.getAttribute("tokenHorario") == null) {
                 sesion.setAttribute("tokenHorario", UUID.randomUUID().toString());

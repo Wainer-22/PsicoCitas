@@ -87,6 +87,9 @@ public class accesoConfig implements WebMvcConfigurer {
             }
 
             String ruta = request.getRequestURI().substring(request.getContextPath().length());
+            if (ruta.startsWith("/psicologo/")) {
+                response.setHeader("Cache-Control", "no-store");
+            }
             String rolRequerido = ruta.startsWith("/administrador/") ? "ADMINISTRADOR"
                     : ruta.startsWith("/psicologo/") ? "PSICOLOGO"
                     : ruta.startsWith("/paciente/") ? "PACIENTE" : null;

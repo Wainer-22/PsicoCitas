@@ -25,8 +25,8 @@
                 <input type="hidden" name="idCita" th:value="${c.idCita}">
                 <input type="hidden" name="version" th:value="${version}">
                 <input type="hidden" name="token" th:value="${token}">
-                <label for="contenido" class="form-label fw-semibold">Nota clínica (obligatoria)</label>
-                <textarea class="form-control" id="contenido" name="contenido" required maxlength="5000"
+                <label for="textoNota" class="form-label fw-semibold">Nota clínica (obligatoria)</label>
+                <textarea class="form-control" id="textoNota" name="contenido" required maxlength="5000"
                           rows="8" spellcheck="false" aria-describedby="ayuda" th:text="${contenido}"></textarea>
                 <p class="form-text" id="ayuda">Máximo 5000 caracteres. Solo tú puedes consultar esta nota.</p>
                 <div class="d-flex flex-wrap gap-2 mt-4">

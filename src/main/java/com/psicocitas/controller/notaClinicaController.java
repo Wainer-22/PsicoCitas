@@ -6,7 +6,6 @@ import jakarta.servlet.http.HttpSession;
 import java.time.LocalDateTime;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.OptimisticLockingFailureException;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -20,11 +19,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class notaClinicaController {
 
     private final notaClinicaService notas;
-
-    @ModelAttribute
-    public void privacidad(HttpServletResponse respuesta) {
-        respuesta.setHeader(HttpHeaders.CACHE_CONTROL, "no-store");
-    }
 
     @GetMapping
     public String listado(@SessionAttribute Integer idUsuario, Model model) {
