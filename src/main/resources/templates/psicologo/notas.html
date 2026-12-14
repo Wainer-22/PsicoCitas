@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{general/fragmentos :: head('Notas clínicas', 'agenda', null)}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{psicologo/fragmentos :: menu('notas')}"></aside>
+    <main class="panel-profesional notas mx-auto w-100">
+        <h1>Notas clínicas</h1>
+        <div th:if="${error}" role="alert" class="alert alert-warning">
+            <p th:text="${error}"></p>
+            <a class="alert-link" th:href="@{/psicologo/notas}">Volver al listado</a>
+        </div>
+        <p class="aviso-notas">Información confidencial. Solo tú puedes consultar y editar las notas de tus sesiones realizadas.</p>
+        <section th:unless="${error}" class="tarjeta-panel" aria-labelledby="realizadas">
+            <h2 id="realizadas">Sesiones realizadas <span class="fs-6 text-success" th:text="${sesiones.size()}"></span></h2>
+            <p class="mt-3 mb-0" th:if="${sesiones.isEmpty()}">Cuando marques una cita como realizada, podrás registrar su nota aquí.</p>
+            <article class="fila-panel" th:each="s : ${sesiones}">
+                <div>
+                    <p class="hora-panel mb-1" th:text="|${#temporals.format(s.fecha,'dd/MM/yyyy')} · ${#temporals.format(s.hora,'HH:mm')}|"></p>
+                    <h3 class="h6 mb-0" th:text="${s.paciente}"></h3>
+                </div>
+                <span class="estado" th:classappend="${s.conNota ? 'estado-confirmada' : 'estado-inasistencia'}"
+                      th:text="${s.conNota ? 'Con nota' : 'Sin nota'}"></span>
+                <a th:href="@{/psicologo/notas/{id}(id=${s.idCita})}"
+                   th:text="${s.conNota ? 'Ver nota' : 'Registrar nota'}"></a>
+            </article>
+        </section>
+    </main>
+</div>
+</body>
+</html>

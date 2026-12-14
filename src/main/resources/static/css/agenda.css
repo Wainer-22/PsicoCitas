@@ -533,6 +533,19 @@ body {
 .fila-panel > div { flex: 1 1 9rem; }
 .fila-panel .estado { font-size: .8rem; }
 .fila-panel a { color: #315e4d; font-weight: 600; }
+.panel-profesional.notas { max-width: 1040px; }
+.notas .aviso-notas, .notas .texto-nota {
+    background: var(--claro);
+    border-radius: .85rem;
+    padding: 1rem;
+    margin-block: 1.4rem;
+}
+.notas .texto-nota { white-space: pre-wrap; line-height: 1.7; }
+.notas .fechas-nota { color: #596f67; border-top: 1px solid var(--borde); padding-top: 1rem; }
+.notas textarea { border-color: var(--borde); border-radius: .75rem; }
+.notas textarea:focus { border-color: var(--verde); box-shadow: 0 0 0 .2rem #3e725e30; }
+.notas .fila-panel a { min-width: 8rem; }
+
 .sesion:target { outline: 2px solid var(--verde); scroll-margin-top: 1rem; }
 
 .atencion { max-width: 1050px; padding: clamp(1rem, 4vw, 3rem); min-width: 0; }

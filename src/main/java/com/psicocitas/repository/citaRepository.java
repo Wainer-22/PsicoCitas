@@ -31,6 +31,9 @@ public interface citaRepository
     @EntityGraph(attributePaths = "paciente")
     List<cita> findByIdPsicologoOrderByFechaDescHoraDesc(Integer idPsicologo);
 
+    @EntityGraph(attributePaths = {"paciente", "psicologo.usuario"})
+    Optional<cita> findByIdCitaAndIdPsicologoAndEstado(Integer idCita, Integer idPsicologo, String estado);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<cita> findByIdCitaAndIdPsicologo(Integer idCita, Integer idPsicologo);
 

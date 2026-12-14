@@ -13,6 +13,8 @@
            th:attr="aria-current=${pagina == 'agenda' ? 'page' : null}">Mi agenda</a>
         <a th:href="@{/psicologo/estados}" th:classappend="${pagina == 'estados' ? 'activo' : ''}"
            th:attr="aria-current=${pagina == 'estados' ? 'page' : null}">Estados de citas</a>
+        <a th:href="@{/psicologo/notas}" th:classappend="${pagina == 'notas' ? 'activo' : ''}"
+           th:attr="aria-current=${pagina == 'notas' ? 'page' : null}">Notas clínicas</a>
         <a th:href="@{/psicologo/disponibilidad}" th:classappend="${pagina == 'disponibilidad' ? 'activo' : ''}"
            th:attr="aria-current=${pagina == 'disponibilidad' ? 'page' : null}">Disponibilidad</a>
     </nav>

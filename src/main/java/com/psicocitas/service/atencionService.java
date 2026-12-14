@@ -30,7 +30,7 @@ public class atencionService {
 
     public record Sesion(cita actual, LocalDateTime fin, boolean pendiente, boolean permiteCierre) {}
 
-    private psicologo profesional(Integer idUsuario) {
+    psicologo profesional(Integer idUsuario) {
         return profesionales.findByUsuario_IdUsuario(idUsuario)
                 .filter(p -> p.isActivo() && p.getUsuario().isActivo())
                 .filter(p -> "PSICOLOGO".equals(p.getUsuario().getRol()))

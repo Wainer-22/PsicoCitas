@@ -52,7 +52,8 @@
                         <span class="estado" th:classappend="${'estado-' + #strings.toLowerCase(c.estado)}"
                               th:text="${c.estado == 'COMPLETADA' ? 'Realizada' : #strings.capitalize(#strings.toLowerCase(c.estado))}"></span>
                         <a th:if="${fila.permiteCierre}" th:href="@{/psicologo/estados} + '#cita-' + ${c.idCita}">Registrar resultado</a>
-                        <a th:unless="${fila.permiteCierre}" th:href="@{/psicologo/agenda(vista='dia',fecha=${resumen.fecha})}">Ver agenda</a>
+                        <a th:if="${c.estado == 'COMPLETADA'}" th:href="@{/psicologo/notas/{id}(id=${c.idCita})}">Nota clínica</a>
+                        <a th:if="${!fila.permiteCierre and c.estado != 'COMPLETADA'}" th:href="@{/psicologo/agenda(vista='dia',fecha=${resumen.fecha})}">Ver agenda</a>
                     </article>
                 </section>
             </div>
@@ -61,6 +62,7 @@
                     <h2 id="acciones">Accesos rápidos</h2>
                     <a class="btn btn-success" th:href="@{/psicologo/agenda(vista='dia',fecha=${resumen.fecha})}">Ver agenda</a>
                     <a class="btn btn-outline-success" th:href="@{/psicologo/estados}">Gestionar estados</a>
+                    <a class="btn btn-outline-success" th:href="@{/psicologo/notas}">Notas clínicas</a>
                     <a class="btn btn-outline-success" th:href="@{/psicologo/disponibilidad}">Configurar disponibilidad</a>
                 </section>
             </div>

@@ -20,6 +20,8 @@
                 <span class="estado" th:classappend="${'estado-' + #strings.toLowerCase(c.estado)}"
                       th:text="${c.estado == 'COMPLETADA' ? 'Realizada' : #strings.capitalize(#strings.toLowerCase(c.estado))}"></span>
             </div>
+            <a th:if="${c.estado == 'COMPLETADA'}" class="btn btn-outline-success"
+               th:href="@{/psicologo/notas/{id}(id=${c.idCita})}">Nota clínica</a>
             <small class="detalle" th:if="${fila.pendiente and !fila.permiteCierre}">Disponible al finalizar la sesión</small>
             <div th:if="${fila.permiteCierre}" class="d-flex flex-wrap gap-2">
                 <th:block th:each="resultado : ${ {'COMPLETADA','INASISTENCIA'} }"

@@ -101,6 +101,18 @@ UNLOCK TABLES;
 
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE IF NOT EXISTS nota_clinica (
+    id_nota INT NOT NULL AUTO_INCREMENT,
+    id_cita INT NOT NULL,
+    contenido TEXT NOT NULL,
+    fecha_creacion DATETIME(6) NOT NULL,
+    fecha_actualizacion DATETIME(6) NOT NULL,
+    version BIGINT NOT NULL DEFAULT 0,
+    PRIMARY KEY (id_nota),
+    UNIQUE KEY uk_nota_cita (id_cita),
+    CONSTRAINT fk_nota_cita FOREIGN KEY (id_cita) REFERENCES cita (id_cita)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS recordatorio (
   id_recordatorio INT NOT NULL AUTO_INCREMENT,
   id_cita INT NOT NULL,
@@ -256,3 +268,15 @@ DEALLOCATE PREPARE cambio;
 INSERT INTO estado_cita (nombre)
 SELECT 'INASISTENCIA'
 WHERE NOT EXISTS (SELECT 1 FROM estado_cita WHERE nombre = 'INASISTENCIA');
+
+CREATE TABLE IF NOT EXISTS nota_clinica (
+    id_nota INT NOT NULL AUTO_INCREMENT,
+    id_cita INT NOT NULL,
+    contenido TEXT NOT NULL,
+    fecha_creacion DATETIME(6) NOT NULL,
+    fecha_actualizacion DATETIME(6) NOT NULL,
+    version BIGINT NOT NULL DEFAULT 0,
+    PRIMARY KEY (id_nota),
+    UNIQUE KEY uk_nota_cita (id_cita),
+    CONSTRAINT fk_nota_cita FOREIGN KEY (id_cita) REFERENCES cita (id_cita)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
