@@ -186,7 +186,7 @@ body {
     border-bottom: 1px solid var(--borde);
 }
 
-.tarjeta h3 {
+.tarjeta h2, .configuracion label, #avisoHorario h2 {
     font-family: Georgia, serif;
     font-size: 20px;
     margin-bottom: 7px;
@@ -202,7 +202,7 @@ body {
 .fila-horario {
     min-height: 75px;
     display: grid;
-    grid-template-columns: 170px 1fr;
+    grid-template-columns: 130px minmax(0, 1fr);
     gap: 15px;
     align-items: center;
     padding: 15px 23px;
@@ -263,8 +263,29 @@ body {
     background: white;
 }
 
-.horas span {
-    color: var(--gris);
+.horas label {
+    display: grid;
+    gap: 3px;
+    font-size: .8rem;
+    color: #36584c;
+}
+.horas { align-items: end; flex-wrap: wrap; gap: .6rem; margin-bottom: .4rem; }
+.horas input { width: 116px; color: var(--verde-oscuro); }
+.horas[hidden] { display: none; }
+.agregar.btn { padding: .2rem 0; color: #315e4d; }
+.sin-atencion, .tarjeta-titulo p, .nota, .consejo p, .titulo > p:last-child { color: #48665b; }
+.pie-tarjeta { gap: .75rem; flex-wrap: wrap; align-items: center; }
+#horario :focus-visible, #avisoHorario :focus-visible { outline: 3px solid #203e35; outline-offset: 3px; }
+#avisoHorario .modal-content { border-radius: 18px; overflow-wrap: anywhere; }
+#avisoHorario h2 { font-size: 1.5rem; }
+.contenido, .horarios, .columna-derecha { min-width: 0; }
+@media (max-width: 1100px) {
+    .fila-horario { grid-template-columns: 1fr; }
+}
+@media (max-width: 420px) {
+    .fila-horario { padding: 1rem; }
+    .horas input { width: 110px; }
+    .pie-tarjeta { justify-content: center; }
 }
 
 .pie-tarjeta {

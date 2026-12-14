@@ -1,211 +1,145 @@
-
 package com.psicocitas.controller;
 
-import com.psicocitas.domain.horario;
 import com.psicocitas.domain.psicologo;
 import com.psicocitas.repository.psicologoRepository;
 import com.psicocitas.service.horarioService;
+import com.psicocitas.service.horarioService.Franja;
+import com.psicocitas.service.horarioService.Revision;
+import com.psicocitas.service.horarioService.Semana;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import java.time.LocalTime;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 @RequiredArgsConstructor
-@RequestMapping("/psicologo")
+@RequestMapping("/psicologo/disponibilidad")
 public class horarioController {
 
-    private final horarioService horarioService;
-    private final psicologoRepository psicologoRepository;
+    private final horarioService horarios;
+    private final psicologoRepository profesionales;
+    private static final String PENDIENTE = "revisionHorario";
+    private static final String VOLVER = "redirect:/psicologo/disponibilidad";
+    private record Pendiente(String clave, Revision revision) {}
 
-    private static final List<String> DIAS = List.of(
-            "Lunes", "Martes", "Miércoles",
-            "Jueves", "Viernes", "Sábado", "Domingo"
-    );
-
-    private psicologo obtenerPsicologo(HttpSession sesion) {
-
-        Object idSesion = sesion.getAttribute("idUsuario");
-
-        if (!(idSesion instanceof Integer idUsuario)) {
-            throw new ResponseStatusException(
-                    HttpStatus.UNAUTHORIZED);
-        }
-
-        return psicologoRepository
-                .findByUsuario_IdUsuario(idUsuario)
-                .filter(p -> p.isActivo())
-                .filter(p -> p.getUsuario().isActivo())
-                .filter(p -> "PSICOLOGO".equals(
-                        p.getUsuario().getRol()))
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.FORBIDDEN,
-                        "Acceso exclusivo para psicologos"));
+    private psicologo obtenerPsicologo(Integer idUsuario) {
+        return profesionales.findByUsuario_IdUsuario(idUsuario)
+                .filter(p -> p.isActivo() && p.getUsuario().isActivo() && "PSICOLOGO".equals(p.getUsuario().getRol()))
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN));
     }
 
-    @GetMapping("/disponibilidad")
-    public String disponibilidad(
-            HttpSession sesion,
-            Model model) {
-
-        if (sesion.getAttribute("idUsuario") == null) {
-            return "redirect:/acceso/login";
-        }
-
-        psicologo profesional = obtenerPsicologo(sesion);
-
-        Integer idPsicologo = profesional.getIdPsicologo();
-
-        List<horario> existentes =
-                horarioService.getHorarios(idPsicologo);
-
-        List<horario> horarios = new ArrayList<>();
-
-        for (int i = 0; i < DIAS.size(); i++) {
-
-            String dia = DIAS.get(i);
-
-            horario h = existentes.stream()
-                    .filter(x -> dia.equalsIgnoreCase(
-                            x.getDiaSemana()))
-                    .findFirst()
-                    .orElse(null);
-
-            if (h == null) {
-
-                h = new horario();
-                h.setDiaSemana(dia);
-                h.setIdPsicologo(idPsicologo);
-                h.setActivo(i < 5);
-                h.setHoraInicio(LocalTime.of(9, 0));
-                h.setHoraFin(
-                        LocalTime.of(i == 4 ? 14 : 18, 0));
-                h.setDuracionSesion(50);
+    @ModelAttribute("tokenHorario")
+    public String token(HttpSession sesion, HttpServletResponse respuesta) {
+        respuesta.setHeader("Cache-Control", "no-store");
+        synchronized (sesion) {
+            if (sesion.getAttribute("tokenHorario") == null) {
+                sesion.setAttribute("tokenHorario", UUID.randomUUID().toString());
             }
-
-            horarios.add(h);
+            return (String) sesion.getAttribute("tokenHorario");
         }
+    }
 
-        String nombre =
-                profesional.getUsuario().getNombre();
+    private void verificar(HttpSession sesion, String token) {
+        if (token == null || !token.equals(sesion.getAttribute("tokenHorario"))) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        }
+    }
 
-        String apellidos =
-                profesional.getUsuario().getApellidos();
-
-        String iniciales =
-                nombre.substring(0, 1)
-                + apellidos.substring(0, 1);
-
-        Integer duracion = existentes.isEmpty()
-                ? 50
-                : existentes.get(0).getDuracionSesion();
-
-        model.addAttribute("horarios", horarios);
-
-        model.addAttribute("duracionSesion", duracion);
-
-        model.addAttribute("nombrePsicologo",
-                nombre + " " + apellidos);
-
-        model.addAttribute("inicialesPsicologo",
-                iniciales.toUpperCase(Locale.ROOT));
-
-        model.addAttribute("especialidadPsicologo",
-                profesional.getEspecialidad().getNombre());
-
+    private String mostrar(Integer usuario, Semana semana, Model model) {
+        var perfil = obtenerPsicologo(usuario);
+        var cuenta = perfil.getUsuario();
+        model.addAttribute("nombrePsicologo", cuenta.getNombre() + " " + cuenta.getApellidos());
+        model.addAttribute("inicialesPsicologo", (cuenta.getNombre().substring(0, 1)
+                + cuenta.getApellidos().substring(0, 1)).toUpperCase(Locale.ROOT));
+        model.addAttribute("especialidadPsicologo", perfil.getEspecialidad().getNombre());
+        model.addAttribute("dias", horarioService.DIAS);
+        model.addAttribute("semana", semana);
+        model.addAttribute("duracionSesion", semana.duracion());
         return "psicologo/disponibilidad";
     }
 
-    @PostMapping("/disponibilidad/guardar")
-    public String guardar(
+    @GetMapping
+    public String disponibilidad(@SessionAttribute Integer idUsuario, Model model) {
+        return mostrar(idUsuario, horarios.consultar(idUsuario), model);
+    }
+
+    @PostMapping("/guardar")
+    public String guardar(@SessionAttribute Integer idUsuario,
+            @RequestParam(required = false) String token,
             @RequestParam("diaSemana") List<String> dias,
             @RequestParam("horaInicio") List<String> inicios,
             @RequestParam("horaFin") List<String> finales,
-            @RequestParam("duracionSesion") Integer duracion,
-            @RequestParam(value = "activo",
-                    required = false) List<Integer> activos,
-            HttpSession sesion,
-            RedirectAttributes redirectAttributes) {
-
-        if (sesion.getAttribute("idUsuario") == null) {
-            return "redirect:/acceso/login";
-        }
-
-        psicologo profesional = obtenerPsicologo(sesion);
-
-        Integer idPsicologo = profesional.getIdPsicologo();
-
+            @RequestParam("duracionSesion") int duracion,
+            @RequestParam(value = "activo", required = false) List<Integer> activos,
+            HttpSession sesion, Model model, RedirectAttributes mensajes) {
+        verificar(sesion, token);
+        sesion.removeAttribute(PENDIENTE);
+        Semana semana = null;
         try {
-
-            if (!dias.equals(DIAS)
-                    || inicios.size() != DIAS.size()
-                    || finales.size() != DIAS.size()) {
-
-                throw new IllegalArgumentException(
-                        "La estructura del horario no es valida");
+            if (dias.size() != inicios.size() || dias.size() != finales.size()
+                    || !dias.containsAll(horarioService.DIAS) || !horarioService.DIAS.containsAll(dias)
+                    || (activos != null && activos.stream().anyMatch(i -> i == null || i < 0 || i >= 7))) {
+                throw new IllegalArgumentException("Revisa los siete días de la semana.");
             }
-
-            if (activos != null
-                    && activos.stream().anyMatch(
-                            i -> i < 0 || i >= DIAS.size())) {
-
-                throw new IllegalArgumentException(
-                        "Los dias seleccionados no son validos");
-            }
-
-            List<horario> horarios = new ArrayList<>();
-
+            var franjas = new ArrayList<Franja>();
             for (int i = 0; i < dias.size(); i++) {
-
-                horario h = new horario();
-
-                h.setIdPsicologo(idPsicologo);
-                h.setDiaSemana(dias.get(i));
-
-                h.setActivo(activos != null
-                        && activos.contains(i));
-
-                h.setHoraInicio(
-                        LocalTime.parse(inicios.get(i)));
-
-                h.setHoraFin(
-                        LocalTime.parse(finales.get(i)));
-
-                h.setDuracionSesion(duracion);
-
-                horarios.add(h);
+                var dia = dias.get(i);
+                boolean activo = activos != null && activos.contains(horarioService.DIAS.indexOf(dia));
+                franjas.add(new Franja(dia, activo, LocalTime.parse(inicios.get(i)), LocalTime.parse(finales.get(i))));
             }
-
-            horarioService.guardarHorarios(
-                    horarios, idPsicologo);
-
-            redirectAttributes.addFlashAttribute(
-                    "mensaje",
-                    "Horarios guardados correctamente");
-
-        } catch (java.time.DateTimeException e) {
-
-            redirectAttributes.addFlashAttribute(
-                    "error",
-                    "El formato de las horas no es valido");
-
+            semana = new Semana(duracion, franjas);
+            var revision = horarios.guardarHorarios(idUsuario, semana, null);
+            if (revision.conflictos().isEmpty()) {
+                mensajes.addFlashAttribute("mensaje", "Horario semanal guardado correctamente.");
+                return VOLVER;
+            }
+            String clave = UUID.randomUUID().toString();
+            sesion.setAttribute(PENDIENTE, new Pendiente(clave, revision));
+            model.addAttribute("revision", clave);
+            model.addAttribute("conflictos", revision.conflictos());
+        } catch (DateTimeParseException e) {
+            model.addAttribute("error", "Indica las horas de inicio y fin en formato de 24 horas.");
         } catch (IllegalArgumentException e) {
-
-            redirectAttributes.addFlashAttribute(
-                    "error", e.getMessage());
+            model.addAttribute("error", e.getMessage());
         }
+        return mostrar(idUsuario, semana == null ? horarios.consultar(idUsuario) : semana, model);
+    }
 
-        return "redirect:/psicologo/disponibilidad";
+    @PostMapping("/confirmar")
+    public String confirmar(@SessionAttribute Integer idUsuario, HttpSession sesion,
+            @RequestParam(required = false) String token, @RequestParam String revision,
+            @RequestParam String decision, RedirectAttributes mensajes) {
+        verificar(sesion, token);
+        Revision aprobada;
+        synchronized (sesion) {
+            if (!(sesion.getAttribute(PENDIENTE) instanceof Pendiente p) || !p.clave().equals(revision)) {
+                mensajes.addFlashAttribute("error", "La revisión ya no está disponible. Vuelve a revisar tu horario.");
+                return VOLVER;
+            }
+            aprobada = p.revision();
+            sesion.removeAttribute(PENDIENTE);
+        }
+        if (!"confirmar".equals(decision)) {
+            mensajes.addFlashAttribute("mensaje", "Se conservaron el horario y las citas originales.");
+            return VOLVER;
+        }
+        try {
+            horarios.guardarHorarios(idUsuario, aprobada.propuesta(), aprobada);
+            mensajes.addFlashAttribute("mensaje", "Horario guardado. Citas canceladas: " + aprobada.conflictos().size());
+        } catch (IllegalArgumentException e) {
+            mensajes.addFlashAttribute("error", e.getMessage());
+        }
+        return VOLVER;
     }
 }

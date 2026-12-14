@@ -3,7 +3,7 @@
 <html lang="es"
       xmlns:th="http://www.thymeleaf.org">
 
-<head th:replace="~{general/fragmentos :: head('Disponibilidad', 'disponibilidad', null)}"></head>
+<head th:replace="~{general/fragmentos :: head('Disponibilidad', 'disponibilidad', 'disponibilidad')}"></head>
 
 <body>
 
@@ -45,7 +45,7 @@
                 <p class="etiqueta">TU TIEMPO</p>
 
                 <h1>Disponibilidad</h1>
-                <a class="btn btn-outline-success mb-2" th:href="@{/psicologo/bloqueos}">Bloquear fechas</a>
+
 
                 <p>
                     Define los horarios en los que
@@ -66,152 +66,89 @@
                  th:text="${error}">
             </div>
 
-            <form th:action="@{/psicologo/disponibilidad/guardar}"
-                  method="post">
-
+            <form th:action="@{/psicologo/disponibilidad/guardar}" method="post" id="horario">
+                <input type="hidden" name="token" th:value="${tokenHorario}">
                 <div class="columnas">
-
                     <section class="tarjeta horarios">
-
                         <div class="tarjeta-titulo">
-
-                            <h3>Horario semanal</h3>
-
-                            <p>
-                                Activa los días y ajusta
-                                tus bloques disponibles.
-                            </p>
-
+                            <h2>Horario semanal</h2>
+                            <p>Activa los días de atención y añade intervalos para separar turnos.</p>
                         </div>
-
-                        <div class="fila-horario"
-                             th:each="h, estado : ${horarios}">
-
+                        <div class="fila-horario" th:each="dia, estado : ${dias}"
+                             th:with="franjas=${semana.delDia(dia)}">
                             <div class="dia">
-
-                                <input type="checkbox"
-                                       name="activo"
-                                       th:id="|activo-${estado.index}|"
-                                       th:value="${estado.index}"
-                                       th:checked="${h.activo}">
-
-                                <label th:for="|activo-${estado.index}|"
-                                       th:text="${h.diaSemana}">
-                                    Lunes
-                                </label>
-
+                                <input type="checkbox" name="activo" th:id="|activo-${estado.index}|"
+                                       th:value="${estado.index}" th:checked="${franjas[0].activo}">
+                                <label th:for="|activo-${estado.index}|" th:text="${dia}"></label>
                             </div>
-
-                            <input type="hidden"
-                                   name="diaSemana"
-                                   th:value="${h.diaSemana}">
-
-                            <div class="horas">
-
-                                <input type="time"
-                                       name="horaInicio"
-                                       th:value="${#temporals.format(h.horaInicio,'HH:mm')}"
-                                       th:attr="aria-label=|Hora de inicio ${h.diaSemana}|"
-                                       required>
-
-                                <span>a</span>
-
-                                <input type="time"
-                                       name="horaFin"
-                                       th:value="${#temporals.format(h.horaFin,'HH:mm')}"
-                                       th:attr="aria-label=|Hora de finalización ${h.diaSemana}|"
-                                       required>
-
+                            <div class="intervalos">
+                                <div class="horas" th:each="f : ${franjas}">
+                                    <input type="hidden" name="diaSemana" th:value="${dia}">
+                                    <label>Inicio
+                                        <input type="time" name="horaInicio" required
+                                               th:attr="aria-label=|Inicio del turno de ${dia}|"
+                                               th:value="${#temporals.format(f.inicio,'HH:mm')}">
+                                    </label>
+                                    <label>Fin
+                                        <input type="time" name="horaFin" required
+                                               th:attr="aria-label=|Fin del turno de ${dia}|"
+                                               th:value="${#temporals.format(f.fin,'HH:mm')}">
+                                    </label>
+                                    <button type="button" class="quitar btn btn-sm btn-outline-danger"
+                                            th:hidden="${franjas.size() == 1}">Quitar</button>
+                                </div>
+                                <button type="button" class="agregar btn btn-sm btn-link">+ Agregar intervalo</button>
+                                <span class="sin-atencion">Sin atención este día</span>
                             </div>
-
                         </div>
-
                         <div class="pie-tarjeta">
-
-                            <button type="submit"
-                                    class="btn-guardar">
-                                Guardar cambios
-                            </button>
-
+                            <a th:href="@{/psicologo/disponibilidad}" class="btn btn-outline-success">Descartar</a>
+                            <button type="submit" class="btn-guardar">Guardar cambios</button>
                         </div>
-
                     </section>
-
                     <div class="columna-derecha">
-
                         <section class="tarjeta configuracion">
-
-                            <p class="etiqueta">
-                                CONFIGURACIÓN
-                            </p>
-
-                            <h3>Duración de sesión</h3>
-
-                            <select name="duracionSesion"
-                                    class="form-select"
-                                    aria-label="Duración de sesión"
-                                    required>
-
-                                <option value="30"
-                                        th:selected="${duracionSesion == 30}">
-                                    30 minutos
-                                </option>
-
-                                <option value="45"
-                                        th:selected="${duracionSesion == 45}">
-                                    45 minutos
-                                </option>
-
-                                <option value="50"
-                                        th:selected="${duracionSesion == 50}">
-                                    50 minutos
-                                </option>
-
-                                <option value="60"
-                                        th:selected="${duracionSesion == 60}">
-                                    60 minutos
-                                </option>
-
+                            <label for="duracion" class="fs-5">Duración de sesión</label>
+                            <select name="duracionSesion" id="duracion" class="form-select" required>
+                                <option th:each="min : ${ {30,45,50,60} }" th:value="${min}"
+                                        th:selected="${duracionSesion == min}" th:text="|${min} minutos|"></option>
                             </select>
-
-                            <p class="nota">
-
-                                Se reservarán 10 minutos
-                                entre sesiones para que
-                                puedas prepararte.
-
-                            </p>
-
+                            <p class="nota">Se reservan 10 minutos de descanso entre sesiones.</p>
                         </section>
-
                         <section class="consejo">
-
-                            <p>◷</p>
-
-                            <strong>Consejo</strong>
-
-                            <p>
-
-                                Mantén tus horarios actualizados
-                                para evitar reprogramaciones y
-                                brindar una mejor experiencia.
-
-                            </p>
-
-                            <p>
-
-                                Los cambios no pueden afectar
-                                citas futuras ya programadas.
-
-                            </p>
-
+                            <strong>Antes de guardar</strong>
+                            <p>Si cambias la duración, se revisarán todas las citas futuras. Podrás ver las citas afectadas antes de confirmar una cancelación.</p>
+                            <a th:href="@{/psicologo/bloqueos}">Bloquear fechas</a>
                         </section>
-
                     </div>
-
                 </div>
-
             </form>
+
+            <div th:if="${conflictos != null}" id="avisoHorario" class="modal fade" tabindex="-1"
+                 aria-labelledby="tituloAviso" data-bs-backdrop="static" data-bs-keyboard="false">
+                <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+                    <form class="modal-content" th:action="@{/psicologo/disponibilidad/confirmar}" method="post">
+                        <input type="hidden" name="token" th:value="${tokenHorario}">
+                        <input type="hidden" name="revision" th:value="${revision}">
+                        <div class="modal-body p-4">
+                            <h2 id="tituloAviso">El cambio afecta citas reservadas</h2>
+                            <p th:text="|Citas que se cancelarán al confirmar: ${conflictos.size()}|"></p>
+                            <ul class="list-unstyled">
+                                <li class="border-top py-2" th:each="c : ${conflictos}">
+                                    <strong th:text="${c.paciente}"></strong>
+                                    <div th:text="${#temporals.format(c.inicio,'dd/MM/yyyy · HH:mm')}"></div>
+                                    <small th:text="${c.motivo}"></small>
+                                </li>
+                            </ul>
+                            <p class="mb-0">¿Confirmas la cancelación de estas citas y el nuevo horario? Las demás citas se conservarán.</p>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-outline-secondary" type="submit" name="decision" value="descartar">No guardar</button>
+                            <button class="btn btn-danger" type="submit" name="decision" value="confirmar">Cancelar citas y guardar</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
 
         </main>
 

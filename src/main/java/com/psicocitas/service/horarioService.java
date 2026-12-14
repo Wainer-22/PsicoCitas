@@ -1,277 +1,220 @@
-
 package com.psicocitas.service;
 
-import com.psicocitas.domain.horario;
 import com.psicocitas.domain.cita;
-
-import com.psicocitas.repository.horarioRepository;
+import com.psicocitas.domain.horario;
 import com.psicocitas.repository.citaRepository;
+import com.psicocitas.repository.horarioRepository;
+import com.psicocitas.repository.pacienteRepository;
 import com.psicocitas.repository.psicologoRepository;
-
-import java.time.LocalDate;
-import java.time.LocalTime;
-import java.time.LocalDateTime;
-import java.time.ZoneId;
 import java.time.Duration;
-import java.time.format.TextStyle;
-
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
-import java.util.HashSet;
-import java.util.Locale;
-import java.util.Objects;
-
 import lombok.RequiredArgsConstructor;
-
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class horarioService {
 
-    private final horarioRepository horarioRepository;
-    private final citaRepository citaRepository;
-    private final psicologoRepository psicologoRepository;
+    public static final List<String> DIAS = List.of("Lunes", "Martes", "Miércoles",
+            "Jueves", "Viernes", "Sábado", "Domingo");
+    private static final ZoneId ZONA = ZoneId.of("America/Costa_Rica");
+    private final horarioRepository horarios;
+    private final citaRepository citas;
+    private final psicologoRepository profesionales;
+    private final pacienteRepository pacientes;
+    private final atencionService atenciones;
+    private final reservaService reservas;
 
-    private static final List<String> DIAS = List.of(
-            "Lunes",
-            "Martes",
-            "Mi\u00e9rcoles",
-            "Jueves",
-            "Viernes",
-            "S\u00e1bado",
-            "Domingo"
-    );
+    public record Franja(String dia, boolean activo, LocalTime inicio, LocalTime fin) {}
+    public record Semana(int duracion, List<Franja> franjas) {
+        public Semana {
+            franjas = List.copyOf(franjas);
+        }
 
-    private static final Set<Integer> DURACIONES =
-            Set.of(30, 45, 50, 60);
+        public List<Franja> delDia(String dia) {
+            return franjas.stream().filter(f -> dia.equals(f.dia()))
+                    .sorted(Comparator.comparing(Franja::inicio)).toList();
+        }
+    }
 
-    @Transactional(readOnly = true)
+    public record Conflicto(Integer id, Integer idPaciente, String paciente, LocalDateTime inicio,
+            String estado, String motivo) {}
+    public record Revision(Integer profesional, Semana original, Semana propuesta, List<Conflicto> conflictos) {}
+
     public List<horario> getHorarios(Integer idPsicologo) {
-
-        return horarioRepository
-                .findByIdPsicologoOrderByIdHorarioAsc(
-                        idPsicologo);
+        return horarios.findByIdPsicologoOrderByIdHorarioAsc(idPsicologo);
     }
 
-    @Transactional(readOnly = true)
     public List<horario> getHorariosActivos(Integer idPsicologo) {
-        var horarios = getHorarios(idPsicologo);
-        return DIAS.stream()
-                .flatMap(dia -> horarios.stream().filter(h -> dia.equalsIgnoreCase(h.getDiaSemana())))
-                .filter(h -> h.isActivo() && h.getHoraInicio() != null && h.getHoraFin() != null)
-                .filter(h -> h.getHoraInicio().isBefore(h.getHoraFin()))
-                .toList();
+        var existentes = getHorarios(idPsicologo);
+        return DIAS.stream().flatMap(dia -> existentes.stream()
+                .filter(h -> dia.equalsIgnoreCase(h.getDiaSemana()) && h.isActivo())
+                .filter(h -> h.getHoraInicio() != null && h.getHoraFin() != null
+                        && h.getHoraInicio().isBefore(h.getHoraFin()))
+                .sorted(Comparator.comparing(horario::getHoraInicio))).toList();
     }
 
+    public Semana consultar(Integer idUsuario) {
+        return semana(getHorarios(atenciones.profesional(idUsuario).getIdPsicologo()));
+    }
+
+    private Semana semana(List<horario> existentes) {
+        var franjas = new ArrayList<Franja>();
+        for (String dia : DIAS) {
+            var filas = existentes.stream().filter(h -> dia.equalsIgnoreCase(h.getDiaSemana())).toList();
+            var inicio = LocalTime.of(9, 0);
+            var fin = LocalTime.of(dia.equals("Viernes") ? 14 : 18, 0);
+            if (filas.isEmpty()) {
+                franjas.add(new Franja(dia, DIAS.indexOf(dia) < 5, inicio, fin));
+            }
+            for (var h : filas) {
+                franjas.add(new Franja(dia, h.isActivo(), h.getHoraInicio() == null ? inicio : h.getHoraInicio(),
+                        h.getHoraFin() == null ? fin : h.getHoraFin()));
+            }
+        }
+        return new Semana(existentes.isEmpty() ? 50 : existentes.getFirst().getDuracionSesion(), franjas);
+    }
+
+    private void validar(Semana semana) {
+        if (!Set.of(30, 45, 50, 60).contains(semana.duracion())
+                || semana.franjas().stream().anyMatch(f -> !DIAS.contains(f.dia()))) {
+            throw new IllegalArgumentException("Revisa los días y la duración de la sesión.");
+        }
+        for (String dia : DIAS) {
+            var franjas = semana.delDia(dia);
+            if (franjas.isEmpty()) {
+                throw new IllegalArgumentException("Falta el horario del día " + dia + ".");
+            }
+            int finAnterior = -1;
+            int siguienteInicio = 0;
+            for (var f : franjas) {
+                if (f.activo() != franjas.getFirst().activo() || f.inicio().getSecond() != 0
+                        || f.fin().getSecond() != 0 || f.inicio().getNano() != 0 || f.fin().getNano() != 0) {
+                    throw new IllegalArgumentException(dia + " · Revisa los intervalos del día.");
+                }
+                int inicio = f.inicio().toSecondOfDay() / 60;
+                int fin = f.fin().toSecondOfDay() / 60;
+                if (inicio >= fin) {
+                    throw new IllegalArgumentException(dia + " · La hora de fin debe ser posterior al inicio.");
+                }
+                if (inicio < finAnterior) {
+                    throw new IllegalArgumentException(dia + " · Los intervalos se superponen.");
+                }
+                if (f.activo()) {
+                    if (fin - inicio < semana.duracion()) {
+                        throw new IllegalArgumentException(dia + " · El intervalo debe admitir una sesión completa.");
+                    }
+                    if (inicio < siguienteInicio) {
+                        throw new IllegalArgumentException(dia + " · Deja 10 minutos entre sesiones.");
+                    }
+                    int paso = semana.duracion() + 10;
+                    int sesiones = (fin - inicio + 10) / paso;
+                    siguienteInicio = inicio + sesiones * paso;
+                }
+                finAnterior = fin;
+            }
+        }
+    }
+
+    private String incompatibilidad(cita c, Semana propuesta) {
+        var dia = DIAS.get(c.getFecha().getDayOfWeek().getValue() - 1);
+        var franjas = propuesta.delDia(dia);
+        if (!franjas.getFirst().activo()) {
+            return "Día desactivado";
+        }
+        int duracion = reservas.duracionDe(c);
+        if (duracion != propuesta.duracion()) {
+            return "Cambio de duración de la sesión";
+        }
+        for (var f : franjas) {
+            long minutos = Duration.between(f.inicio(), c.getHora()).toMinutes();
+            if (!c.getHora().isBefore(f.inicio()) && Duration.between(c.getHora(), f.fin()).toMinutes() >= duracion
+                    && minutos % (duracion + 10) == 0) {
+                return null;
+            }
+        }
+        return "Fuera de los nuevos turnos";
+    }
+
+    // Sin confirmación, cualquier conflicto deja intactos el horario y las citas.
     @Transactional(isolation = Isolation.READ_COMMITTED)
-    public void guardarHorarios(
-            List<horario> horarios,
-            Integer idPsicologo) {
-
-        // Bloquear al psicologo mientras se modifican
-        // sus horarios de disponibilidad.
-        psicologoRepository.buscarConBloqueo(idPsicologo)
-                .orElseThrow(() ->
-                        new IllegalArgumentException(
-                                "El profesional no existe"));
-
-        if (horarios == null || horarios.size() != 7) {
-
-            throw new IllegalArgumentException(
-                    "Debes configurar los siete dias de la semana");
-        }
-
-        Set<String> diasProcesados = new HashSet<>();
-
-        for (horario h : horarios) {
-
-            validarHorario(h);
-
-            if (!diasProcesados.add(h.getDiaSemana())) {
-
-                throw new IllegalArgumentException(
-                        "Existen dias duplicados en el horario");
+    public Revision guardarHorarios(Integer idUsuario, Semana propuesta, Revision aprobada) {
+        validar(propuesta);
+        var id = atenciones.profesional(idUsuario).getIdPsicologo();
+        if (aprobada != null) {
+            if (!id.equals(aprobada.profesional()) || !propuesta.equals(aprobada.propuesta())) {
+                throw new IllegalArgumentException("La propuesta cambió. Vuelve a revisar el horario.");
             }
+            // Mismo orden que en reservas y bloqueos. Orden estable para varios pacientes.
+            aprobada.conflictos().stream().map(Conflicto::idPaciente).distinct().sorted()
+                    .forEach(p -> pacientes.buscarConBloqueo(p).orElseThrow());
         }
-
-        List<horario> existentes =
-                getHorarios(idPsicologo);
-
-        LocalDateTime ahora = LocalDateTime.now(
-                ZoneId.of("America/Costa_Rica"));
-
-        List<cita> citasFuturas = citaRepository
-                .findByIdPsicologoAndFechaBetweenOrderByFechaAscHoraAsc(
-                        idPsicologo,
-                        ahora.toLocalDate(),
-                        LocalDate.of(9999, 12, 31))
-                .stream()
-                .filter(c -> !"CANCELADA".equalsIgnoreCase(
-                        c.getEstado()))
-                .filter(c -> !"COMPLETADA".equalsIgnoreCase(
-                        c.getEstado()))
-                .filter(c -> !c.getFecha()
-                        .atTime(c.getHora())
-                        .isBefore(ahora))
-                .toList();
-
-        // Validar que los nuevos horarios no afecten
-        // las citas previamente registradas.
-        for (horario nuevo : horarios) {
-
-            horario anterior = existentes.stream()
-                    .filter(h -> nuevo.getDiaSemana()
-                            .equalsIgnoreCase(h.getDiaSemana()))
-                    .findFirst()
-                    .orElse(null);
-
-            validarCitasExistentes(
-                    nuevo, anterior, citasFuturas);
-        }
-
-        // Guardar los siete dias de disponibilidad.
-        for (horario nuevo : horarios) {
-
-            horario guardado = existentes.stream()
-                    .filter(h -> nuevo.getDiaSemana()
-                            .equalsIgnoreCase(h.getDiaSemana()))
-                    .findFirst()
-                    .orElseGet(horario::new);
-
-            guardado.setIdPsicologo(idPsicologo);
-            guardado.setDiaSemana(nuevo.getDiaSemana());
-            guardado.setActivo(nuevo.isActivo());
-            guardado.setHoraInicio(nuevo.getHoraInicio());
-            guardado.setHoraFin(nuevo.getHoraFin());
-
-            guardado.setDuracionSesion(
-                    nuevo.getDuracionSesion());
-
-            horarioRepository.save(guardado);
-        }
-    }
-
-    private void validarHorario(horario h) {
-
-        if (!DIAS.contains(h.getDiaSemana())) {
-
-            throw new IllegalArgumentException(
-                    "Dia de la semana no valido");
-        }
-
-        if (h.getDuracionSesion() == null
-                || !DURACIONES.contains(
-                        h.getDuracionSesion())) {
-
-            throw new IllegalArgumentException(
-                    "La duracion de sesion no es valida");
-        }
-
-        LocalTime inicio = h.getHoraInicio();
-        LocalTime fin = h.getHoraFin();
-
-        if (inicio == null || fin == null
-                || !inicio.isBefore(fin)) {
-
-            throw new IllegalArgumentException(
-                    "Las horas de " + h.getDiaSemana()
-                    + " no son validas");
-        }
-
-        if (h.isActivo()) {
-
-            long minutos =
-                    Duration.between(inicio, fin)
-                            .toMinutes();
-
-            if (minutos < h.getDuracionSesion()) {
-
-                throw new IllegalArgumentException(
-                        "El horario de " + h.getDiaSemana()
-                        + " es menor que la duracion de sesion");
-            }
-        }
-    }
-
-    private void validarCitasExistentes(
-            horario nuevo,
-            horario anterior,
-            List<cita> citasFuturas) {
-
-        for (cita c : citasFuturas) {
-
-            String diaCita = c.getFecha()
-                    .getDayOfWeek()
-                    .getDisplayName(
-                            TextStyle.FULL,
-                            Locale.forLanguageTag("es-CR"));
-
-            if (!diaCita.equalsIgnoreCase(
-                    nuevo.getDiaSemana())) {
-
+        profesionales.buscarConBloqueo(id).orElseThrow();
+        var existentes = getHorarios(id);
+        var ahora = LocalDateTime.now(ZONA);
+        var futuras = citas.findByIdPsicologoAndFechaBetweenOrderByFechaAscHoraAsc(
+                id, ahora.toLocalDate(), LocalDate.of(9999, 12, 31));
+        var conflictos = new ArrayList<Conflicto>();
+        var afectadas = new ArrayList<cita>();
+        for (var c : futuras) {
+            if (!pacienteService.esProxima(c, ahora)) {
                 continue;
             }
-
-            String detalle = c.getFecha()
-                    + " a las " + c.getHora();
-
-            if (!nuevo.isActivo()) {
-
-                throw new IllegalArgumentException(
-                        "No puedes desactivar "
-                        + nuevo.getDiaSemana()
-                        + ". Existe una cita programada el "
-                        + detalle);
+            var motivo = incompatibilidad(c, propuesta);
+            if (motivo != null) {
+                var paciente = c.getPaciente();
+                conflictos.add(new Conflicto(c.getIdCita(), c.getIdPaciente(),
+                        paciente.getNombre() + " " + paciente.getApellidos(), c.getFecha().atTime(c.getHora()),
+                        c.getEstado(), motivo));
+                afectadas.add(c);
             }
-
-            if (anterior != null
-                    && !Objects.equals(
-                            anterior.getDuracionSesion(),
-                            nuevo.getDuracionSesion())) {
-
-                throw new IllegalArgumentException(
-                        "No puedes cambiar la duracion "
-                        + "mientras existan citas futuras el "
-                        + nuevo.getDiaSemana());
+        }
+        var revision = new Revision(id, semana(existentes), propuesta, List.copyOf(conflictos));
+        if (aprobada == null && !conflictos.isEmpty()) {
+            return revision;
+        }
+        if (aprobada != null && !aprobada.equals(revision)) {
+            throw new IllegalArgumentException("El horario o las citas cambiaron. No se canceló ninguna cita. "
+                    + "Revisa los datos y vuelve a guardar.");
+        }
+        for (var c : afectadas) {
+            if (!pacienteService.esProxima(c, LocalDateTime.now(ZONA))) {
+                throw new IllegalArgumentException("Una sesión ya comenzó. No se aplicaron los cambios.");
             }
+            reservas.registrarCancelacion(idUsuario, c.getPaciente(), c,
+                    "Cancelación por cambio de horario del profesional", null);
+        }
+        guardarFranjas(id, existentes, propuesta);
+        return revision;
+    }
 
-            LocalDateTime inicioCita =
-                    c.getFecha().atTime(c.getHora());
-
-            LocalDateTime finCita = inicioCita
-                    .plusMinutes(c.getDuracionSesion() != null
-                            ? c.getDuracionSesion() : nuevo.getDuracionSesion());
-
-            LocalDateTime inicioHorario =
-                    c.getFecha().atTime(
-                            nuevo.getHoraInicio());
-
-            LocalDateTime finHorario =
-                    c.getFecha().atTime(
-                            nuevo.getHoraFin());
-
-            if (inicioCita.isBefore(inicioHorario)
-                    || finCita.isAfter(finHorario)) {
-
-                throw new IllegalArgumentException(
-                        "El nuevo horario afecta una cita "
-                        + "programada el " + detalle);
+    private void guardarFranjas(Integer id, List<horario> existentes, Semana propuesta) {
+        for (String dia : DIAS) {
+            var anteriores = existentes.stream().filter(h -> dia.equalsIgnoreCase(h.getDiaSemana())).toList();
+            var nuevas = propuesta.delDia(dia);
+            for (int i = 0; i < nuevas.size(); i++) {
+                var f = nuevas.get(i);
+                var h = i < anteriores.size() ? anteriores.get(i) : new horario();
+                h.setIdPsicologo(id);
+                h.setDiaSemana(dia);
+                h.setActivo(f.activo());
+                h.setHoraInicio(f.inicio());
+                h.setHoraFin(f.fin());
+                h.setDuracionSesion(propuesta.duracion());
+                horarios.save(h);
             }
-
-            long diferencia = Duration.between(
-                    inicioHorario, inicioCita).toMinutes();
-
-            long bloque =
-                    nuevo.getDuracionSesion() + 10L;
-
-            if (diferencia % bloque != 0) {
-
-                throw new IllegalArgumentException(
-                        "El nuevo horario no es compatible "
-                        + "con la cita del " + detalle);
+            if (anteriores.size() > nuevas.size()) {
+                horarios.deleteAll(anteriores.subList(nuevas.size(), anteriores.size()));
             }
         }
     }
