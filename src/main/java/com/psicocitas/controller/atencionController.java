@@ -2,8 +2,11 @@ package com.psicocitas.controller;
 
 import com.psicocitas.service.atencionService;
 import jakarta.servlet.http.HttpSession;
+import java.time.LocalDate;
 import java.util.HashMap;
+import java.util.Set;
 import lombok.RequiredArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -37,7 +40,10 @@ public class atencionController {
     @PostMapping
     public String cerrar(@SessionAttribute Integer idUsuario, HttpSession sesion,
             @RequestParam Integer idCita, @RequestParam String resultado,
-            @RequestParam(required = false) String token, RedirectAttributes mensajes) {
+            @RequestParam(required = false) String token,
+            @RequestParam(required = false) String vista,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha,
+            RedirectAttributes mensajes) {
         var horario = TokenCita.consumir(sesion, "cierre", idCita, token);
         try {
             atenciones.cerrar(idUsuario, idCita, horario, resultado);
@@ -45,6 +51,10 @@ public class atencionController {
                     ? "Cita marcada como realizada." : "Inasistencia registrada.");
         } catch (IllegalArgumentException e) {
             mensajes.addFlashAttribute("error", e.getMessage());
+        }
+        if (fecha != null && vista != null && Set.of("dia", "semana", "mes").contains(vista)) {
+            mensajes.addAttribute("vista", vista).addAttribute("fecha", fecha.toString());
+            return "redirect:/psicologo/agenda";
         }
         return "redirect:/psicologo/estados";
     }

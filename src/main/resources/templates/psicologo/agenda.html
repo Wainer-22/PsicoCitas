@@ -1,295 +1,59 @@
-
 <!DOCTYPE html>
-<html lang="es"
-      xmlns:th="http://www.thymeleaf.org">
-
-<head th:replace="~{general/fragmentos :: head('Mi agenda', 'agenda', null)}"></head>
-
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{general/fragmentos :: head('Mi agenda', 'calendario', null)}"></head>
 <body>
-
 <div class="app">
-
     <aside th:replace="~{psicologo/fragmentos :: menu('agenda')}"></aside>
-
-    <div class="contenido">
-
-        <header class="topbar">
-
-            <div class="usuario">
-
-                <div class="avatar"
-                     th:text="${inicialesPsicologo}">
-                    PS
-                </div>
-
-                <div>
-
-                    <strong th:text="${nombrePsicologo}">
-                        Profesional
-                    </strong>
-
-                    <small th:text="${especialidadPsicologo}">
-                        Psicólogo
-                    </small>
-
-                </div>
-
+    <main class="panel-profesional mi-agenda mx-auto w-100">
+        <header>
+            <p class="especialidad mb-1" th:text="${agenda.nombre}"></p>
+            <h1>Mi agenda</h1>
+            <div class="d-flex flex-wrap gap-3 align-items-center justify-content-between my-3">
+                <nav class="btn-group" aria-label="Vista de agenda">
+                    <a th:each="v : ${ {'dia','semana','mes'} }" class="btn btn-outline-success"
+                       th:classappend="${agenda.vista == v ? 'active' : ''}"
+                       th:attr="aria-current=${agenda.vista == v ? 'page' : null}"
+                       th:href="@{/psicologo/agenda(vista=${v},fecha=${agenda.fecha})}"
+                       th:text="${v == 'dia' ? 'Día' : #strings.capitalize(v)}"></a>
+                </nav>
+                <form class="d-flex flex-wrap align-items-center gap-2" th:action="@{/psicologo/agenda}" method="get">
+                    <input type="hidden" name="vista" th:value="${agenda.vista}">
+                    <label for="fecha">Fecha</label>
+                    <input class="form-control w-auto" type="date" id="fecha" name="fecha" th:value="${agenda.fecha}" required>
+                    <button class="btn btn-success" type="submit">Ir</button>
+                </form>
             </div>
-
         </header>
-
-        <main class="dashboard">
-
-            <div class="titulo">
-
-                <div>
-
-                    <p class="etiqueta">ORGANIZACIÓN</p>
-
-                    <h1>Mi agenda</h1>
-
-                    <p>Visualiza y organiza tus sesiones.</p>
-
-                </div>
-
-                <div class="selector-vista">
-
-                    <a th:href="@{/psicologo/agenda(
-                       vista='dia',fecha=${fecha})}"
-                       th:classappend="${vista == 'dia'} ? 'activo' : ''">
-
-                        Día
-
-                    </a>
-
-                    <a th:href="@{/psicologo/agenda(
-                       vista='semana',fecha=${fecha})}"
-                       th:classappend="${vista == 'semana'} ? 'activo' : ''">
-
-                        Semana
-
-                    </a>
-
-                    <a th:href="@{/psicologo/agenda(
-                       vista='mes',fecha=${fecha})}"
-                       th:classappend="${vista == 'mes'} ? 'activo' : ''">
-
-                        Mes
-
-                    </a>
-
-                </div>
-
+        <p class="alert alert-success" role="status" th:if="${mensaje}" th:text="${mensaje}"></p>
+        <p class="alert alert-danger" role="alert" th:if="${error}" th:text="${error}"></p>
+        <section class="papel" aria-labelledby="periodo">
+            <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+                <h2 id="periodo" th:text="${agenda.titulo}"></h2>
+                <nav class="btn-group" aria-label="Cambiar período">
+                    <a class="btn btn-outline-success" th:href="@{/psicologo/agenda(vista=${agenda.vista},fecha=${agenda.anterior})}">Anterior</a>
+                    <a class="btn btn-outline-success" th:href="@{/psicologo/agenda(vista=${agenda.vista})}">Hoy</a>
+                    <a class="btn btn-outline-success" th:href="@{/psicologo/agenda(vista=${agenda.vista},fecha=${agenda.siguiente})}">Siguiente</a>
+                </nav>
             </div>
-
-            <!-- LEYENDA DE ESTADOS -->
-
-            <div class="leyenda-estados">
-
-                <span class="leyenda-item">
-                    <span class="punto programada"></span>
-                    Programada
-                </span>
-
-                <span class="leyenda-item">
-                    <span class="punto confirmada"></span>
-                    Confirmada
-                </span>
-
-                <span class="leyenda-item">
-                    <span class="punto reprogramada"></span>
-                    Reprogramada
-                </span>
-
-                <span class="leyenda-item">
-                    <span class="punto completada"></span>
-                    Realizada
-                </span>
-                <span class="leyenda-item">
-                    <span class="punto inasistencia"></span>
-                    Inasistencia
-                </span>
-
-                <span class="leyenda-item">
-                    <span class="punto cancelada"></span>
-                    Cancelada
-                </span>
-
-            </div>
-
-            <section class="calendario">
-
-                <div class="calendario-barra">
-
-                    <div class="navegacion-fecha">
-
-                        <a th:href="@{/psicologo/agenda(
-                           vista=${vista},fecha=${anterior})}"
-                           class="flecha"
-                           aria-label="Período anterior">
-
-                            ‹
-
-                        </a>
-
-                        <strong th:text="${tituloPeriodo}">
-                            Período
-                        </strong>
-
-                        <a th:href="@{/psicologo/agenda(
-                           vista=${vista},fecha=${siguiente})}"
-                           class="flecha"
-                           aria-label="Período siguiente">
-
-                            ›
-
-                        </a>
-
-                    </div>
-
-                    <a th:href="@{/psicologo/agenda(vista=${vista})}"
-                       class="btn-hoy">
-
-                        Hoy
-
-                    </a>
-
-                </div>
-
-                <div th:if="${vista != 'semana' and !ausencias.isEmpty()}" class="p-3">
-                    <strong>Fechas bloqueadas</strong>
-                    <div th:each="dia : ${dias}" th:if="${ausencias.containsKey(dia)}"
-                         th:text="|${#temporals.format(dia,'dd/MM/yyyy')} · ${ausencias.get(dia)}|"></div>
-                </div>
-
-                <!-- VISTA SEMANAL -->
-
-                <div th:if="${vista == 'semana'}"
-                     class="semana">
-
-                    <div class="dia-columna"
-                         th:each="dia : ${dias}">
-
-                        <div class="dia-encabezado">
-                            <span class="badge text-bg-secondary text-wrap" th:if="${ausencias.containsKey(dia)}"
-                                  th:text="|Bloqueado · ${ausencias.get(dia)}|"></span>
-
-                            <small th:text="${#temporals.format(dia,'EEE')}">
-                                LUN
-                            </small>
-
-                            <strong th:text="${#temporals.format(dia,'dd')}">
-                                21
-                            </strong>
-
-                        </div>
-
-                        <div class="dia-contenido">
-
-                            <div class="cita"
-                                 th:each="c : ${citasPorDia.get(dia)}"
-                                 th:classappend="${'cita-' + #strings.toLowerCase(c.estado)}">
-
-                                <strong class="hora-semanal"
-                                        th:text="${#temporals.format(c.hora,'HH:mm')}">
-                                    09:00
-                                </strong>
-
-                                <span th:text="${nombresPacientes[c.idPaciente]}">
-                                    Paciente
-                                </span>
-
-                                <small th:text="${c.modalidad}">
-                                    Presencial
-                                </small>
-
-                                <small class="estado-semanal"
-                                       th:text="${c.estado == 'COMPLETADA' ? 'Realizada' : #strings.capitalize(#strings.toLowerCase(c.estado))}">
-                                    PROGRAMADA
-                                </small>
-
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-                <!-- VISTA DIARIA Y MENSUAL -->
-
-                <div th:unless="${vista == 'semana'}"
-                     class="lista-agenda">
-
-                    <div th:if="${#lists.isEmpty(citas)}"
-                         class="sin-citas">
-
-                        No hay citas registradas
-                        para el período seleccionado.
-
-                    </div>
-
-                    <div class="cita-fila"
-                         th:each="c : ${citas}"
-                         th:classappend="${'cita-' + #strings.toLowerCase(c.estado)}">
-
-                        <div class="cita-fecha">
-
-                            <strong th:text="${#temporals.format(c.fecha,'dd')}">
-                                22
-                            </strong>
-
-                            <small th:text="${#temporals.format(c.fecha,'MMM')}">
-                                ABR
-                            </small>
-
-                        </div>
-
-                        <div class="cita-paciente">
-
-                            <strong th:text="${nombresPacientes[c.idPaciente]}">
-                                Paciente
-                            </strong>
-
-                            <small th:text="${c.modalidad}">
-                                Videollamada
-                            </small>
-
-                        </div>
-
-                        <div class="cita-hora"
-                             th:text="${#temporals.format(c.hora,'HH:mm')}">
-
-                            10:30
-
-                        </div>
-
-                        <span class="estado"
-                              th:classappend="${'estado-' + #strings.toLowerCase(c.estado)}"
-                              th:text="${c.estado == 'COMPLETADA' ? 'Realizada' : #strings.capitalize(#strings.toLowerCase(c.estado))}">
-
-                            PROGRAMADA
-
-                        </span>
-
-                    </div>
-
-                </div>
-
-                <div th:if="${vista == 'semana' and #lists.isEmpty(citas)}"
-                     class="sin-citas">
-
-                    No hay citas registradas esta semana.
-
-                </div>
-
-            </section>
-
-        </main>
-
-    </div>
-
+            <th:block th:if="${agenda.vista == 'dia'}">
+                <div th:replace="~{psicologo/calendario :: jornada(${agenda.dias[0]})}"></div>
+            </th:block>
+            <th:block th:if="${agenda.vista == 'semana'}">
+                <div th:replace="~{psicologo/calendario :: semana}"></div>
+            </th:block>
+            <th:block th:if="${agenda.vista == 'mes'}">
+                <div th:replace="~{psicologo/calendario :: mes}"></div>
+            </th:block>
+        </section>
+        <ul class="list-unstyled d-flex flex-wrap gap-2 mt-3" aria-label="Leyenda">
+            <li th:each="e : ${estados}" class="clave" th:classappend="${e.name()}" th:text="${e.texto}"></li>
+        </ul>
+    </main>
 </div>
-
+<th:block th:each="d : ${agenda.dias}">
+    <th:block th:each="s : ${d.visibles}">
+        <div th:replace="~{psicologo/calendario :: detalle(${s})}"></div>
+    </th:block>
+</th:block>
 </body>
 </html>

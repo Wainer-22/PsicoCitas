@@ -23,7 +23,8 @@ import java.time.format.TextStyle;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
-import java.util.TreeSet;
+import java.util.Map;
+import java.util.TreeMap;
 import java.util.Objects;
 
 import lombok.RequiredArgsConstructor;
@@ -164,7 +165,12 @@ public class reservaService {
 
     private Set<LocalTime> calcularHoras(LocalDate fecha, List<horario> horarios,
             List<cita> reservadas, LocalDateTime ahora) {
-        Set<LocalTime> disponibles = new TreeSet<>();
+        return turnos(fecha, horarios, reservadas, ahora).keySet();
+    }
+
+    Map<LocalTime, Integer> turnos(LocalDate fecha, List<horario> horarios,
+            List<cita> reservadas, LocalDateTime ahora) {
+        var disponibles = new TreeMap<LocalTime, Integer>();
         String dia = fecha.getDayOfWeek()
                 .getDisplayName(
                         TextStyle.FULL,
@@ -219,8 +225,7 @@ public class reservaService {
 
                 if (!ocupado && inicio.isAfter(ahora)) {
 
-                    disponibles.add(
-                            inicio.toLocalTime());
+                    disponibles.put(inicio.toLocalTime(), duracion);
                 }
 
                 inicio = inicio.plusMinutes(
@@ -245,10 +250,11 @@ public class reservaService {
                         TextStyle.FULL,
                         Locale.forLanguageTag("es-CR"));
 
-        return horarioRepository
-                .findByIdPsicologoOrderByIdHorarioAsc(
-                        idPsicologo)
-                .stream()
+        return obtenerDuracion(horarioRepository.findByIdPsicologoOrderByIdHorarioAsc(idPsicologo), dia);
+    }
+
+    int obtenerDuracion(List<horario> horarios, String dia) {
+        return horarios.stream()
                 .filter(h -> dia.equalsIgnoreCase(
                         h.getDiaSemana()))
                 .filter(h -> h.getDuracionSesion() != null)

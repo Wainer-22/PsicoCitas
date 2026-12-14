@@ -37,6 +37,10 @@ public interface citaRepository
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<cita> findByIdCitaAndIdPsicologo(Integer idCita, Integer idPsicologo);
 
+    @EntityGraph(attributePaths = "paciente")
+    List<cita> findByIdPsicologoAndFechaBetweenOrderByFechaAscHoraAscIdCitaAsc(
+            Integer idPsicologo, LocalDate inicio, LocalDate fin);
+
     List<cita> findByIdPsicologoAndFechaBetweenOrderByFechaAscHoraAsc(
             Integer idPsicologo,
             LocalDate fechaInicio,

@@ -38,8 +38,12 @@ public class atencionService {
     }
 
     Sesion evaluar(cita actual, LocalDateTime ahora) {
+        return evaluar(actual, ahora, reservas.duracionDe(actual));
+    }
+
+    Sesion evaluar(cita actual, LocalDateTime ahora, int duracion) {
         boolean pendiente = ACTIVAS.contains(actual.getEstado());
-        var fin = actual.getFecha().atTime(actual.getHora()).plusMinutes(reservas.duracionDe(actual));
+        var fin = actual.getFecha().atTime(actual.getHora()).plusMinutes(duracion);
         return new Sesion(actual, fin, pendiente, pendiente && !ahora.isBefore(fin));
     }
 
