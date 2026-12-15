@@ -1,0 +1,119 @@
+package com.psicocitas.controller;
+
+import com.psicocitas.form.EspecialidadForm;
+import com.psicocitas.service.especialidadService;
+import com.psicocitas.service.especialidadService.Datos;
+import jakarta.servlet.http.HttpSession;
+import jakarta.validation.Valid;
+import java.util.HashMap;
+import java.util.Objects;
+import java.util.UUID;
+import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+@Controller
+@RequiredArgsConstructor
+@RequestMapping("/administrador/especialidades")
+public class especialidadController {
+
+    private final especialidadService servicio;
+    private static final String VOLVER = "redirect:/administrador/especialidades";
+    private record Permiso(String token, Datos anterior) {}
+
+    private String emitir(HttpSession sesion, String clave, Datos anterior) {
+        synchronized (sesion) {
+            if (sesion.getAttribute(clave) instanceof Permiso previo
+                    && Objects.equals(previo.anterior(), anterior)) {
+                return previo.token();
+            }
+            var permiso = new Permiso(UUID.randomUUID().toString(), anterior);
+            sesion.setAttribute(clave, permiso);
+            return permiso.token();
+        }
+    }
+
+    private Datos consumir(HttpSession sesion, String clave, String token) {
+        synchronized (sesion) {
+            if (!(sesion.getAttribute(clave) instanceof Permiso permiso) || !permiso.token().equals(token)) {
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+            }
+            sesion.removeAttribute(clave);
+            return permiso.anterior();
+        }
+    }
+
+    private String mostrar(EspecialidadForm datos, Datos anterior, Model model, HttpSession sesion) {
+        var filas = servicio.listar();
+        var tokens = new HashMap<Integer, String>();
+        for (var fila : filas) {
+            if (fila.asociados().isEmpty()) {
+                var id = fila.datos().id();
+                tokens.put(id, emitir(sesion, "eliminarEspecialidad:" + id, fila.datos()));
+            }
+        }
+        model.addAttribute("especialidad", datos);
+        model.addAttribute("especialidades", filas);
+        model.addAttribute("tokensEliminar", tokens);
+        model.addAttribute("tokenGuardar", emitir(sesion, "guardarEspecialidad:" + datos.getIdEspecialidad(), anterior));
+        return "administrador/especialidades";
+    }
+
+    @GetMapping
+    public String listado(Model model, HttpSession sesion) {
+        return mostrar(new EspecialidadForm(), null, model, sesion);
+    }
+
+    @GetMapping("/{id}/editar")
+    public String editar(@PathVariable Integer id, Model model, HttpSession sesion) {
+        var anterior = servicio.consultar(id);
+        var datos = new EspecialidadForm();
+        datos.setIdEspecialidad(id);
+        datos.setNombre(anterior.nombre());
+        datos.setDescripcion(anterior.descripcion());
+        return mostrar(datos, anterior, model, sesion);
+    }
+
+    @PostMapping("/guardar")
+    public String guardar(@Valid @ModelAttribute("especialidad") EspecialidadForm datos, BindingResult errores,
+            @RequestParam(defaultValue = "") String token, @SessionAttribute Integer idUsuario,
+            HttpSession sesion, Model model, RedirectAttributes avisos) {
+        var anterior = consumir(sesion, "guardarEspecialidad:" + datos.getIdEspecialidad(), token);
+        if (!errores.hasErrors()) {
+            try {
+                servicio.guardar(idUsuario, datos, anterior);
+                avisos.addFlashAttribute("mensaje", anterior == null ? "Especialidad registrada." : "Especialidad actualizada.");
+                return VOLVER;
+            } catch (IllegalArgumentException e) {
+                errores.rejectValue("nombre", "duplicado", e.getMessage());
+            } catch (DataIntegrityViolationException e) {
+                errores.rejectValue("nombre", "duplicado", "Ya existe una especialidad con ese nombre.");
+            } catch (IllegalStateException e) {
+                avisos.addFlashAttribute("error", e.getMessage());
+                return VOLVER;
+            }
+        }
+        return mostrar(datos, anterior, model, sesion);
+    }
+
+    @PostMapping("/eliminar")
+    public String eliminar(@RequestParam Integer idEspecialidad, @RequestParam(defaultValue = "") String token,
+            @SessionAttribute Integer idUsuario, HttpSession sesion, RedirectAttributes avisos) {
+        var anterior = consumir(sesion, "eliminarEspecialidad:" + idEspecialidad, token);
+        try {
+            servicio.eliminar(idUsuario, anterior);
+            avisos.addFlashAttribute("mensaje", "Especialidad eliminada.");
+        } catch (IllegalStateException e) {
+            avisos.addFlashAttribute("error", e.getMessage());
+        } catch (DataIntegrityViolationException e) {
+            avisos.addFlashAttribute("error", "La especialidad sigue vinculada a un profesional.");
+        }
+        return VOLVER;
+    }
+}

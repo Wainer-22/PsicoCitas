@@ -7,6 +7,7 @@
         <a th:href="@{/administrador/inicio}" th:attr="aria-current=${actual == 'inicio' ? 'page' : null}">Inicio</a>
         <a th:href="@{/administrador/usuarios}" th:attr="aria-current=${actual == 'usuarios' ? 'page' : null}">Usuarios</a>
         <a th:href="@{/administrador/cuentas}" th:attr="aria-current=${actual == 'cuentas' ? 'page' : null}">Cuentas</a>
+        <a th:href="@{/administrador/especialidades}" th:attr="aria-current=${actual == 'especialidades' ? 'page' : null}">Especialidades</a>
     </nav>
     <form th:action="@{/acceso/logout}" method="post">
         <button class="btn btn-outline-secondary">Cerrar sesión</button>
