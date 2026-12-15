@@ -1,6 +1,21 @@
-# 
+# PsicoCitas
 
-# \# PsicoCitas — Calma
+## Administración de la clínica
+
+Consulta la [guía de instalación, demostración y pruebas de Administración](docs/administrador/README.md).
+Trabaja desde el directorio raíz que contiene el Maven Wrapper. Con Java 21 y MySQL,
+ejecuta [el único script de instalación](src/main/resources/psicocitas.sql) si la base `psicocitas` aún no existe.
+Si ya tienes datos, consulta la [guía para bases existentes](docs/administrador/README.md#1-preparar-el-entorno).
+
+Configura `DB_URL`, `DB_USER` y `DB_PASSWORD` en el entorno local. Inicia con
+`.\mvnw.cmd spring-boot:run` y abre [Iniciar sesión](http://localhost:8080/acceso/login).
+La instalación nueva incluye el administrador de demostración **admin.local@example.org**
+con la clave `DemoAdmin2026`. Úsalo únicamente en local. Si ya tienes la base,
+ejecuta solo el bloque «Administrador de demostracion» de `src/main/resources/psicocitas.sql`.
+Si el correo ya existe, se conservan su contraseña, estado y rol.
+
+Las pruebas se ejecutan
+con `.\mvnw.cmd test` sobre H2 en memoria.
 
 # 
 
@@ -70,17 +85,13 @@
 
 # 
 
-# \### Administrador
+### Administrador
 
-# 
-
-# \- Gestión de usuarios.
-
-# \- Administración de profesionales.
-
-# \- Supervisión general del sistema.
-
-# \- Gestión de roles y permisos.
+- **Inicio** muestra ocho indicadores y las cinco últimas reservas.
+- **Usuarios** crea y edita cuentas, perfiles y roles.
+- **Cuentas** administra el acceso y conserva el historial.
+- **Especialidades** mantiene el catálogo y las asignaciones principales y adicionales.
+- **Reportes** filtra citas y permite descargar CSV e imprimir o guardar como PDF.
 
 # 
 
@@ -126,7 +137,7 @@
 
 # \- Static: recursos CSS y JavaScript.
 
-# \- Database: scripts de instalación y actualización SQL.
+- [src/main/resources/psicocitas.sql](src/main/resources/psicocitas.sql) contiene el esquema y los datos de demostración.
 
 # 
 
@@ -134,49 +145,37 @@
 
 # 
 
-# El sistema dispone de 10 tablas y 11 claves foráneas.
+El script de instalación incluye 14 tablas y 16 claves foráneas.
 
 # 
 
-# \### Tablas
+### Tablas
+
+1. cita
+2. especialidad
+3. estado_cita
+4. horario
+5. notificacion
+6. paciente
+7. psicologo
+8. transaccion_cita
+9. usuario
+10. valoracion
+11. bloqueo_fecha
+12. nota_clinica
+13. recordatorio
+14. psicologo_especialidad
 
 # 
 
-# 1\. cita
+### Estados de las citas
 
-# 2\. especialidad
-
-# 3\. estado\_cita
-
-# 4\. horario
-
-# 5\. notificacion
-
-# 6\. paciente
-
-# 7\. psicologo
-
-# 8\. transaccion\_cita
-
-# 9\. usuario
-
-# 10\. valoracion
-
-# 
-
-# \### Estados de las citas
-
-# 
-
-# \- PROGRAMADA
-
-# \- CONFIRMADA
-
-# \- REPROGRAMADA
-
-# \- COMPLETADA
-
-# \- CANCELADA
+- PROGRAMADA
+- CONFIRMADA
+- REPROGRAMADA
+- COMPLETADA
+- CANCELADA
+- INASISTENCIA
 
 # 
 
@@ -306,91 +305,15 @@
 
 # 
 
-# \### Instalación de la base de datos desde cero
+### Instalación de la base de datos desde cero
 
-# 
+Si la base `psicocitas` aún no existe, abre [src/main/resources/psicocitas.sql](src/main/resources/psicocitas.sql) en MySQL Workbench y ejecuta el archivo completo una sola vez.
 
-# Abrir MySQL Workbench e importar el archivo:
+El script crea 14 tablas y 16 claves foráneas. Incluye cuatro especialidades, seis estados de cita, un administrador, tres psicólogos y 21 horarios de demostración. Las tablas de pacientes, citas y transacciones quedan vacías.
 
-# 
+### Actualización de una base de datos existente
 
-# ```text
-
-# database/psicocitas.sql
-
-# ```
-
-# 
-
-# El script contiene la estructura de la base de datos y los datos
-
-# necesarios para realizar una demostración inicial.
-
-# 
-
-# La instalación limpia contiene:
-
-# 
-
-# \- 10 tablas.
-
-# \- 11 claves foráneas.
-
-# \- 4 especialidades.
-
-# \- 5 estados de citas.
-
-# \- 3 psicólogos de demostración.
-
-# \- 21 horarios de atención.
-
-# \- 0 pacientes registrados.
-
-# \- 0 citas registradas.
-
-# \- 0 transacciones registradas.
-
-# 
-
-# El respaldo no contiene los datos personales ni las citas
-
-# generadas durante las pruebas locales de desarrollo.
-
-# 
-
-# \### Actualización de una base de datos existente
-
-# 
-
-# Si ya existe una instalación anterior de PsicoCitas, realizar
-
-# un respaldo antes de aplicar modificaciones.
-
-# 
-
-# Para incorporar la tabla de auditoría, ejecutar:
-
-# 
-
-# ```text
-
-# database/transaccion\_cita.sql
-
-# ```
-
-# 
-
-# Este script crea la tabla de transacciones sin eliminar
-
-# los registros existentes.
-
-# 
-
-# No importar el respaldo completo sobre una base de datos
-
-# que ya contiene información.
-
-# 
+No ejecutes el script completo sobre una base existente. Haz un respaldo y compara el esquema de una copia con el del script principal. Aplica y prueba solo los cambios necesarios. La [guía de Administración](docs/administrador/README.md#1-preparar-el-entorno) explica cómo comprobar las especialidades adicionales.
 
 # \### Variables de entorno — Windows CMD
 
@@ -550,9 +473,8 @@
 
 # \- Importación del respaldo en una base independiente.
 
-# \- Verificación de las 10 tablas.
-
-# \- Verificación de las 11 claves foráneas.
+La revisión inicial cubrió 10 tablas y 11 claves foráneas. El esquema vigente se
+describe en la [guía de Administración](docs/administrador/README.md).
 
 # \- Verificación de los datos de demostración.
 
@@ -693,12 +615,6 @@ Las pruebas usan MockMvc y H2 en memoria con los profesionales del perfil
 # 
 
 # El proyecto Maven principal se encuentra en la raíz del repositorio.
-
-# 
-
-# La carpeta PsicoCitas-luis contiene código anterior y no debe
-
-# ejecutarse como aplicación principal.
 
 # 
 
