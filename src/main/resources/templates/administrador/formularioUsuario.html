@@ -2,17 +2,17 @@
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{general/fragmentos :: head(${edicion ? 'Editar usuario' : 'Crear usuario'}, 'administrador', 'usuario')}"></head>
 <body>
-<main class="container edicion py-4 py-md-5">
-    <header class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
-        <div class="marca"><span th:replace="~{general/fragmentos :: hojas}"></span>PsicoCitas</div>
-        <a th:href="@{/administrador/usuarios}">Volver a usuarios</a>
-    </header>
+<div class="container pt-4">
+    <header th:replace="~{administrador/fragmentos :: encabezado('usuarios')}"></header>
+</div>
+<main id="contenido" tabindex="-1" class="container edicion pb-5">
+    <a class="d-inline-block mb-3" th:href="@{/administrador/usuarios}">Volver a usuarios</a>
     <form class="tarjeta p-3 p-sm-5" th:action="@{/administrador/usuarios/guardar}" th:object="${usuario}" method="post">
         <input type="hidden" th:field="*{idUsuario}">
         <input type="hidden" name="tokenUsuario" th:value="${tokenUsuario}">
         <h1 th:text="${edicion ? 'Editar usuario' : 'Crear usuario'}">Usuario</h1>
         <p class="ayuda">El rol determina los datos del perfil. Los campos con * son obligatorios.</p>
-        <div th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}"></div>
+        <th:block th:replace="~{administrador/fragmentos :: mensajes}"></th:block>
         <div th:if="${#fields.hasErrors('*')}" class="alert alert-danger" role="alert">Revisa los campos marcados antes de guardar.</div>
         <div class="row g-3">
             <div class="col-sm-6">

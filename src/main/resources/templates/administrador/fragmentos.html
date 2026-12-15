@@ -1,18 +1,37 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <body>
-<header th:fragment="encabezado(actual)" class="cabecera-admin d-flex flex-wrap align-items-center justify-content-between gap-3">
-    <div class="marca"><span th:replace="~{general/fragmentos :: hojas}"></span>PsicoCitas</div>
-    <nav class="d-flex align-items-center flex-wrap gap-2" aria-label="Administración">
-        <a th:href="@{/administrador/inicio}" th:attr="aria-current=${actual == 'inicio' ? 'page' : null}">Inicio</a>
-        <a th:href="@{/administrador/usuarios}" th:attr="aria-current=${actual == 'usuarios' ? 'page' : null}">Usuarios</a>
-        <a th:href="@{/administrador/cuentas}" th:attr="aria-current=${actual == 'cuentas' ? 'page' : null}">Cuentas</a>
-        <a th:href="@{/administrador/especialidades}" th:attr="aria-current=${actual == 'especialidades' ? 'page' : null}">Especialidades</a>
-        <a th:href="@{/administrador/reportes}" th:attr="aria-current=${actual == 'reportes' ? 'page' : null}">Reportes</a>
-    </nav>
-    <form th:action="@{/acceso/logout}" method="post">
-        <button class="btn btn-outline-secondary">Cerrar sesión</button>
-    </form>
+<header th:fragment="encabezado(actual)" class="cabecera-admin d-flex align-items-center justify-content-between gap-3">
+    <a class="salto visually-hidden-focusable" href="#contenido">Saltar al contenido</a>
+    <a class="marca" th:href="@{/administrador/inicio}" aria-label="PsicoCitas, volver a Inicio">
+        <span th:replace="~{general/fragmentos :: hojas}"></span>PsicoCitas
+    </a>
+    <button class="btn btn-outline-success d-lg-none" type="button" data-bs-toggle="offcanvas"
+            data-bs-target="#menuAdmin" aria-controls="menuAdmin" aria-haspopup="dialog">Menú</button>
+    <div class="offcanvas-lg offcanvas-start flex-grow-1" id="menuAdmin" tabindex="-1" aria-label="Menú de Administración">
+        <div class="offcanvas-header">
+            <h2 class="offcanvas-title">Administración</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas"
+                    data-bs-target="#menuAdmin" aria-label="Cerrar menú"></button>
+        </div>
+        <div class="offcanvas-body align-items-lg-center">
+            <nav class="d-flex flex-column flex-lg-row mx-lg-auto gap-2" aria-label="Administración">
+                <a th:href="@{/administrador/inicio}" th:attr="aria-current=${actual == 'inicio' ? 'page' : null}">Inicio</a>
+                <a th:href="@{/administrador/usuarios}" th:attr="aria-current=${actual == 'usuarios' ? 'page' : null}">Usuarios</a>
+                <a th:href="@{/administrador/cuentas}" th:attr="aria-current=${actual == 'cuentas' ? 'page' : null}">Cuentas</a>
+                <a th:href="@{/administrador/especialidades}" th:attr="aria-current=${actual == 'especialidades' ? 'page' : null}">Especialidades</a>
+                <a th:href="@{/administrador/reportes}" th:attr="aria-current=${actual == 'reportes' ? 'page' : null}">Reportes</a>
+            </nav>
+            <form class="mt-3 mt-lg-0" th:action="@{/acceso/logout}" method="post">
+                <button type="submit" class="btn btn-outline-secondary">Cerrar sesión</button>
+            </form>
+        </div>
+    </div>
 </header>
+
+<th:block th:fragment="mensajes">
+    <div th:if="${mensaje}" role="status" class="alert alert-success" th:text="${mensaje}"></div>
+    <div th:if="${error}" role="alert" class="alert alert-danger" th:text="${error}"></div>
+</th:block>
 </body>
 </html>

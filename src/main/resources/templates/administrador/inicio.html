@@ -4,7 +4,7 @@
 <body>
 <div class="container py-4">
     <header th:replace="~{administrador/fragmentos :: encabezado('inicio')}"></header>
-    <main class="panel-admin">
+    <main id="contenido" tabindex="-1" class="panel-admin">
         <p class="seccion-admin mb-1">Administración</p>
         <h1 class="text-break mb-4" th:text="|Bienvenido, ${panel.nombre}|"></h1>
         <section aria-label="Resumen de la clínica">

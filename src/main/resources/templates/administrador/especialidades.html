@@ -4,11 +4,10 @@
 <body>
 <div class="container py-4">
     <header th:replace="~{administrador/fragmentos :: encabezado('especialidades')}"></header>
-    <main class="catalogo" th:with="edicion=${especialidad.idEspecialidad != null}">
+    <main id="contenido" tabindex="-1" class="catalogo" th:with="edicion=${especialidad.idEspecialidad != null}">
         <p class="seccion-admin mb-1">Administración</p>
         <h1 class="mb-4">Especialidades</h1>
-        <div th:if="${mensaje}" class="alert alert-success" role="status" th:text="${mensaje}"></div>
-        <div th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}"></div>
+        <th:block th:replace="~{administrador/fragmentos :: mensajes}"></th:block>
         <section class="tarjeta p-3 p-md-4 mb-4">
             <h2 th:text="${edicion ? 'Modificar especialidad' : 'Registrar nueva especialidad'}"></h2>
             <form th:action="@{/administrador/especialidades/guardar}" th:object="${especialidad}" method="post">

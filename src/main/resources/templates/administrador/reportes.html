@@ -4,13 +4,13 @@
 <body class="pagina-reporte">
 <div class="container py-4">
     <header th:replace="~{administrador/fragmentos :: encabezado('reportes')}"></header>
-    <main class="panel-admin">
+    <main id="contenido" tabindex="-1" class="panel-admin">
         <p class="seccion-admin mb-1">Administración</p>
         <h1 class="mb-4">Reportes de citas</h1>
         <form id="filtros" class="tarjeta p-3 p-md-4 mb-4" method="get"
               th:action="@{/administrador/reportes}" th:object="${filtros}">
             <h2>Filtros del reporte</h2>
-            <p th:if="${error}" role="alert" class="alert alert-danger" th:text="${error}"></p>
+            <th:block th:replace="~{administrador/fragmentos :: mensajes}"></th:block>
             <div class="row g-3">
                 <div class="col-sm-6 col-lg-3">
                     <label for="inicio" class="form-label">Fecha inicial</label>

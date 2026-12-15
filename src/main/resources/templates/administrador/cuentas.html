@@ -2,36 +2,38 @@
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{general/fragmentos :: head('Cuentas', 'administrador', 'cuentas')}"></head>
 <body>
-<main class="container py-4">
+<div class="container py-4">
     <header th:replace="~{administrador/fragmentos :: encabezado('cuentas')}"></header>
-    <section class="tarjeta p-3 p-md-4">
-        <h1>Cuentas</h1>
-        <p class="ayuda">Activa o desactiva el acceso sin borrar el historial. El total de citas incluye todos los estados.</p>
-        <div th:if="${mensaje}" role="status" class="alert alert-success" th:text="${mensaje}"></div>
-        <div th:if="${error}" role="alert" class="alert alert-danger" th:text="${error}"></div>
-        <table class="table align-middle cuentas mb-0">
-            <caption class="visually-hidden">Cuentas registradas y acceso a PsicoCitas</caption>
-            <thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Estado</th><th>Citas</th><th>Acción</th></tr></thead>
-            <tbody>
-            <tr th:each="c : ${cuentas}" th:with="ultimo=${c.activo and c.rol == 'ADMINISTRADOR' and administradores == 1}">
-                <th scope="row"><span th:text="${c.nombre}"></span> <small th:if="${c.id == session.idUsuario}">(tú)</small></th>
-                <td data-label="Correo" th:text="${c.correo}"></td>
-                <td data-label="Rol" th:text="${c.rol == 'PSICOLOGO' ? 'Psicólogo' : (c.rol == 'PACIENTE' ? 'Paciente' : 'Administrador')}"></td>
-                <td data-label="Estado"><span class="badge rounded-pill" th:classappend="${c.activo ? 'text-bg-success' : 'text-bg-secondary'}" th:text="${c.activo ? 'Activa' : 'Inactiva'}"></span></td>
-                <td data-label="Citas" th:text="${c.citas}"></td>
-                <td>
-                    <small class="ayuda" th:if="${ultimo}">Último administrador activo</small>
-                    <button type="button" th:unless="${ultimo}" class="btn btn-sm"
-                            th:classappend="${c.activo ? 'btn-outline-danger' : 'btn-success'}"
-                            data-bs-toggle="modal" data-bs-target="#confirmar"
-                            th:attr="data-url=@{/administrador/cuentas/{id}/estado(id=${c.id})},data-token=${tokens[c.id]},data-nombre=${c.nombre},data-correo=${c.correo},data-activa=${c.activo}"
-                            th:text="${c.activo ? 'Desactivar' : 'Activar'}"></button>
-                </td>
-            </tr>
-            </tbody>
-        </table>
-    </section>
-</main>
+    <main id="contenido" tabindex="-1">
+        <p class="seccion-admin mb-1">Administración</p>
+        <h1 class="mb-4">Cuentas</h1>
+        <section class="tarjeta p-3 p-md-4">
+            <p class="ayuda">Activa o desactiva el acceso sin borrar el historial. El total de citas incluye todos los estados.</p>
+            <th:block th:replace="~{administrador/fragmentos :: mensajes}"></th:block>
+            <table class="table align-middle cuentas personas mb-0">
+                <caption class="visually-hidden">Cuentas registradas y acceso a PsicoCitas</caption>
+                <thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Estado</th><th>Citas</th><th>Acción</th></tr></thead>
+                <tbody>
+                <tr th:each="c : ${cuentas}" th:with="ultimo=${c.activo and c.rol == 'ADMINISTRADOR' and administradores == 1}">
+                    <th scope="row"><span th:text="${c.nombre}"></span> <small th:if="${c.id == session.idUsuario}">(tú)</small></th>
+                    <td data-label="Correo" th:text="${c.correo}"></td>
+                    <td data-label="Rol" th:text="${c.rol == 'PSICOLOGO' ? 'Psicólogo' : (c.rol == 'PACIENTE' ? 'Paciente' : 'Administrador')}"></td>
+                    <td data-label="Estado"><span class="badge rounded-pill" th:classappend="${c.activo ? 'text-bg-success' : 'text-bg-secondary'}" th:text="${c.activo ? 'Activa' : 'Inactiva'}"></span></td>
+                    <td data-label="Citas" th:text="${c.citas}"></td>
+                    <td>
+                        <small class="ayuda" th:if="${ultimo}">Último administrador activo</small>
+                        <button type="button" th:unless="${ultimo}" class="btn btn-sm"
+                                th:classappend="${c.activo ? 'btn-outline-danger' : 'btn-success'}"
+                                data-bs-toggle="modal" data-bs-target="#confirmar"
+                                th:attr="data-url=@{/administrador/cuentas/{id}/estado(id=${c.id})},data-token=${tokens[c.id]},data-nombre=${c.nombre},data-correo=${c.correo},data-activa=${c.activo}"
+                                th:text="${c.activo ? 'Desactivar' : 'Activar'}"></button>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </section>
+    </main>
+</div>
 <div class="modal fade" id="confirmar" tabindex="-1" aria-labelledby="titulo" aria-describedby="detalle aviso" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <form method="post" class="modal-content rounded-4 p-4">
