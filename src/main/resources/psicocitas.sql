@@ -225,8 +225,7 @@ INSERT INTO usuario (id_usuario, activo, apellidos, contrasena, correo, nombre, 
   (2, TRUE, 'Castillo', 'pbkdf2$210000$gn1LJkqkr6rdlFpNrm8e/w==$n/W2i2gBiR2iGcrSORbo+HlYpCM7+d4dhoMWvhtG4Qs=', 'mateo@example.com', 'Mateo', 'PSICOLOGO'),
   (3, TRUE, 'Herrera', 'pbkdf2$210000$mRVaSc26AyXIm+04mxe1YA==$qKN07KXyato15jeTscghfSa/aqh+bcLBSeNqutrdTSA=', 'lucia@example.com', 'Lucia', 'PSICOLOGO');
 
--- Administrador de demostracion para uso local. No usar en produccion.
--- En una base existente, ejecutar solo este INSERT. Conserva cualquier cuenta con el mismo correo.
+-- Administrador de demostracion
 INSERT INTO usuario (activo, apellidos, contrasena, correo, nombre, rol)
 SELECT TRUE, 'Local', 'pbkdf2$210000$qWPHNQ/aDCUipBo+WVNkkA==$xvBxcDiN7V55Zz/FGNuXnTPIJ0i4FYDo0cWDyN1UiSY=',
        'admin.local@example.org', 'Administrador', 'ADMINISTRADOR'

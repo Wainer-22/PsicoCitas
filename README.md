@@ -2,10 +2,10 @@
 
 ## Administración de la clínica
 
-Consulta la [guía de instalación, demostración y pruebas de Administración](docs/administrador/README.md).
-Trabaja desde el directorio raíz que contiene el Maven Wrapper. Con Java 21 y MySQL,
-ejecuta [el único script de instalación](src/main/resources/psicocitas.sql) si la base `psicocitas` aún no existe.
-Si ya tienes datos, consulta la [guía para bases existentes](docs/administrador/README.md#1-preparar-el-entorno).
+Consultar la [guía de instalación, demostración y pruebas de Administración](docs/administrador/README.md).
+Trabajar desde el directorio raíz que contiene el Maven Wrapper. Con Java 21 y MySQL,
+ejecutar [el único script de instalación](src/main/resources/psicocitas.sql) si la base `psicocitas` aún no existe.
+Si ya se tiene datos, consultar la [guía para bases existentes](docs/administrador/README.md#1-preparar-el-entorno).
 
 Configura `DB_URL`, `DB_USER` y `DB_PASSWORD` en el entorno local. Inicia con
 `.\mvnw.cmd spring-boot:run` y abre [Iniciar sesión](http://localhost:8080/acceso/login).
@@ -16,6 +16,28 @@ Si el correo ya existe, se conservan su contraseña, estado y rol.
 
 Las pruebas se ejecutan
 con `.\mvnw.cmd test` sobre H2 en memoria.
+
+### Restablecer la contraseña del administrador de demostración (opcional)
+
+Si la cuenta ya existe y tiene otra contraseña, ejecuta este bloque en MySQL
+**solo en su entorno local**. Reemplaza la contraseña anterior por `DemoAdmin2026`
+únicamente si la cuenta está activa y tiene el rol `ADMINISTRADOR`.
+
+```sql
+USE psicocitas;
+
+UPDATE usuario
+SET contrasena = 'pbkdf2$210000$qWPHNQ/aDCUipBo+WVNkkA==$xvBxcDiN7V55Zz/FGNuXnTPIJ0i4FYDo0cWDyN1UiSY='
+WHERE correo = 'admin.local@example.org'
+  AND rol = 'ADMINISTRADOR'
+  AND activo = TRUE
+LIMIT 1;
+```
+
+[Inicia sesión](http://localhost:8080/acceso/login) con `admin.local@example.org`
+y `DemoAdmin2026`. Si MySQL indica que no cambió ninguna fila y el acceso sigue
+fallando, comprueba que la aplicación use la misma base de datos y que la cuenta
+exista, esté activa y tenga el rol indicado.
 
 # 
 
