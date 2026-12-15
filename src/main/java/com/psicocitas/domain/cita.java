@@ -50,6 +50,9 @@ public class cita implements Serializable {
     @Column(nullable = false)
     private LocalTime hora;
 
+    @Column(name = "duracion_sesion")
+    private Integer duracionSesion;
+
     @Column(nullable = false)
     private String modalidad;
 

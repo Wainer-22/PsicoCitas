@@ -1,18 +1,12 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Mis citas · PsicoCitas</title>
-    <link rel="stylesheet" th:href="@{/css/paciente.css}">
-    <script defer th:src="@{/js/misCitas.js}"></script>
-</head>
+<head th:replace="~{general/fragmentos :: head('Mis citas', 'paciente', 'misCitas')}"></head>
 <body class="inicio-paciente">
     <header th:replace="~{paciente/fragmentos :: encabezado('citas')}"></header>
     <main class="panel gestion-citas">
         <h1>Mis citas</h1>
-        <p th:if="${error}" class="aviso-directorio" role="alert" th:text="${error}"></p>
-        <p th:if="${mensaje}" role="status" class="aviso-citas" th:text="${mensaje}"></p>
+        <p th:if="${error}" class="alert aviso-directorio" role="alert" th:text="${error}"></p>
+        <p th:if="${mensaje}" role="status" class="alert aviso-citas" th:text="${mensaje}"></p>
         <div class="columnas-citas">
             <section id="proximas">
                 <h2>Citas programadas <span class="contador-citas" th:text="${proximas.size()}"></span></h2>

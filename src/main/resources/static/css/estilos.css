@@ -1,0 +1,52 @@
+:root {
+    --bs-body-font-family: "Segoe UI", system-ui, sans-serif;
+    --bs-link-color-rgb: 62, 114, 94;
+    --bs-link-hover-color-rgb: 32, 62, 53;
+    --bs-success-rgb: 62, 114, 94;
+}
+
+.btn-success {
+    --bs-btn-bg: #3e725e;
+    --bs-btn-border-color: #3e725e;
+    --bs-btn-hover-bg: #315e4d;
+    --bs-btn-hover-border-color: #315e4d;
+}
+
+.alert.aviso, .alert.aviso-citas, .alert.aviso-directorio {
+    --bs-alert-border-width: 0;
+    --bs-alert-margin-bottom: 0;
+}
+
+.hojas {
+    position: relative;
+    width: 42px;
+    height: 37px;
+}
+
+.hojas::before, .hojas::after, .hojas span {
+    content: "";
+    position: absolute;
+    width: 21px;
+    height: 24px;
+    bottom: 1px;
+    left: 0;
+    border-radius: 0 100%;
+    background: #74a68c;
+}
+
+.hojas::after {
+    left: 21px;
+    transform: scaleX(-1);
+    background: #417860;
+}
+
+.hojas span {
+    width: 22px;
+    height: 22px;
+    bottom: 11px;
+    left: 10px;
+    transform: rotate(45deg);
+    background: #2f604e;
+    box-shadow: 0 0 0 2px white;
+    z-index: 1;
+}

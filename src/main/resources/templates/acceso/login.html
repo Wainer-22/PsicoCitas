@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{acceso/fragmentos :: head('Iniciar sesión')}"></head>
+<head th:replace="~{general/fragmentos :: head('Iniciar sesión', 'acceso', 'acceso')}"></head>
 <body>
     <main class="tarjeta">
         <header th:replace="~{acceso/fragmentos :: encabezado('login')}"></header>
 
-        <p th:if="${mensaje != null}" class="aviso" role="status" th:text="${mensaje}"></p>
-        <p th:if="${param.logout != null}" class="aviso" role="status">La sesión se cerró correctamente.</p>
+        <p th:if="${mensaje != null}" class="alert aviso" role="status" th:text="${mensaje}"></p>
+        <p th:if="${param.logout != null}" class="alert aviso" role="status">La sesión se cerró correctamente.</p>
 
         <form th:action="@{/acceso/login}" method="post" aria-label="Iniciar sesión">
             <div class="campos">
@@ -17,11 +17,11 @@
                 </div>
                 <div th:replace="~{acceso/fragmentos :: clave('contrasena', 'Contraseña', false)}"></div>
             </div>
-            <p th:if="${param.error != null}" class="aviso error" role="alert">
+            <p th:if="${param.error != null}" class="alert aviso error" role="alert">
                 No pudimos iniciar sesión. Revisa tu correo y contraseña.
                 Si tu cuenta está inactiva, contacta a la clínica.
             </p>
-            <button type="submit" class="principal">
+            <button type="submit" class="btn principal">
                 <span th:text="${param.error != null ? 'Volver a intentar' : 'Ingresar a mi espacio'}"></span>
                 <span aria-hidden="true">→</span>
             </button>

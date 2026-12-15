@@ -1,11 +1,6 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Profesionales de psicología · PsicoCitas</title>
-    <link rel="stylesheet" th:href="@{/css/paciente.css}">
-</head>
+<head th:replace="~{general/fragmentos :: head('Profesionales de psicología', 'paciente', null)}"></head>
 <body class="inicio-paciente">
     <header th:replace="~{paciente/fragmentos :: encabezado('psicologos')}"></header>
     <main class="panel">

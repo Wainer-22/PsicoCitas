@@ -37,6 +37,7 @@ public class DatosIniciales implements CommandLineRunner {
         crearEstado("PROGRAMADA");
         crearEstado("CONFIRMADA");
         crearEstado("COMPLETADA");
+        crearEstado("INASISTENCIA");
         crearEstado("CANCELADA");
         crearEstado("REPROGRAMADA");
 

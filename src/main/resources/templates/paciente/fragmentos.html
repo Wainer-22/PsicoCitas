@@ -4,7 +4,7 @@
     <header th:fragment="encabezado(pagina)" class="cabecera-paciente">
         <div class="barra-paciente">
             <a class="marca-paciente" th:href="@{/paciente/inicio}">
-                <span class="hojas" aria-hidden="true"><span></span></span>PsicoCitas
+                <span th:replace="~{general/fragmentos :: hojas}"></span>PsicoCitas
             </a>
             <nav aria-label="Menú del paciente">
                 <a th:href="@{/paciente/inicio}" th:attr="aria-current=${pagina == 'inicio' ? 'page' : null}">Inicio</a>
@@ -74,7 +74,7 @@
     </div>
 
     <section th:fragment="directorio" aria-label="Directorio">
-        <p th:if="${error}" class="aviso-directorio" role="alert" th:text="${error}"></p>
+        <p th:if="${error}" class="alert aviso-directorio" role="alert" th:text="${error}"></p>
         <p th:if="${#lists.isEmpty(psicologos)}" class="sin-profesionales">
             En este momento no hay profesionales disponibles.
         </p>
@@ -84,7 +84,7 @@
                 <p th:text="${#strings.isEmpty(p.descripcion) ? 'Descripción pendiente de publicación.' : p.descripcion}"></p>
                 <div class="acciones-profesional">
                     <a th:href="@{/paciente/psicologos/perfil(idPsicologo=${p.idPsicologo})}">Ver perfil</a>
-                    <a class="principal" th:href="@{/paciente/reservar(idPsicologo=${p.idPsicologo})}">Ver horarios</a>
+                    <a class="btn principal" th:href="@{/paciente/reservar(idPsicologo=${p.idPsicologo})}">Ver horarios</a>
                 </div>
             </article>
         </div>
@@ -222,7 +222,7 @@
     </div>
 
     <span th:fragment="estadoCita(c)" class="estado-cita" th:attr="data-estado=${c.estado}"
-          th:text="${#strings.capitalize(#strings.toLowerCase(c.estado))}"></span>
+          th:text="${c.estado == 'COMPLETADA' ? 'Realizada' : #strings.capitalize(#strings.toLowerCase(c.estado))}"></span>
 
     <dl th:fragment="infoCita(c)" class="datos-reserva info-cita">
         <div><dt>Fecha</dt><dd th:text="${#temporals.format(c.fecha,'dd/MM/yyyy')}"></dd></div>
@@ -316,7 +316,7 @@
             <button class="accion-reserva" type="submit">Aplicar filtro</button>
             <a th:href="@{/paciente/citas/historial}">Limpiar</a>
         </form>
-        <p th:if="${error}" class="aviso-directorio" role="alert" th:text="${error}"></p>
+        <p th:if="${error}" class="alert aviso-directorio" role="alert" th:text="${error}"></p>
     </section>
 
     <section th:fragment="listadoHistorial" class="bloque-reserva lista-historial" aria-labelledby="tituloListado">

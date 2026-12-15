@@ -46,40 +46,6 @@
     letter-spacing: -1px;
 }
 
-.hojas {
-    position: relative;
-    width: 42px;
-    height: 37px;
-}
-
-.hojas::before, .hojas::after, .hojas span {
-    content: "";
-    position: absolute;
-    width: 21px;
-    height: 24px;
-    bottom: 1px;
-    left: 0;
-    border-radius: 0 100%;
-    background: #74a68c;
-}
-
-.hojas::after {
-    left: 21px;
-    transform: scaleX(-1);
-    background: #417860;
-}
-
-.hojas span {
-    width: 22px;
-    height: 22px;
-    bottom: 11px;
-    left: 10px;
-    transform: rotate(45deg);
-    background: #2f604e;
-    box-shadow: 0 0 0 2px white;
-    z-index: 1;
-}
-
 .barra-paciente nav {
     gap: 4px;
     flex-wrap: wrap;
@@ -129,7 +95,7 @@
 .panel :is(h1,h2,h3,strong) { color: var(--oscuro); }
 .panel h1 { font: bold clamp(32px,4vw,44px)/1.2 Georgia, serif; letter-spacing: -1px; }
 .panel h2 { font: bold 25px/1.25 Georgia, serif; }
-.panel h3 { font-size: 20px; }
+.panel h3 { font-weight: bold; font-size: 20px; }
 .panel p { margin-top: 8px; }
 
 .indicadores, .panel-detalles {
@@ -562,6 +528,7 @@
 .gestion-citas .estado-cita { margin: 0; font-weight: 600; }
 .estado-cita[data-estado="CANCELADA"] { background: #fbeae5; color: #913629; }
 .estado-cita[data-estado="REPROGRAMADA"] { background: #fcf1d9; color: #785519; }
+.estado-cita[data-estado="INASISTENCIA"] { background: #fff1da; color: #854908; }
 .estado-cita[data-estado="COMPLETADA"] { background: #eaf0f6; color: #345772; }
 .tarjeta-cita .info-cita {
     display: grid;

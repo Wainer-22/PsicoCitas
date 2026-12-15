@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{general/fragmentos :: head('Notas clínicas', 'agenda', null)}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{psicologo/fragmentos :: menu('notas')}"></aside>
+    <main id="contenido" tabindex="-1" class="panel-profesional notas mx-auto w-100">
+        <a th:href="@{/psicologo/notas}">Volver a notas clínicas</a>
+        <h1 class="my-3" th:text="${nota == null ? 'Registrar nota' : (editar ? 'Editar nota' : 'Nota de sesión')}"></h1>
+        <div th:replace="~{psicologo/fragmentos :: avisos}"></div>
+        <section class="tarjeta-panel" th:with="profesional=${c.psicologo.usuario}">
+            <h2 th:text="|${c.paciente.nombre} ${c.paciente.apellidos}|"></h2>
+            <p class="hora-panel mt-2 mb-1" th:text="|Sesión del ${#temporals.format(c.fecha,'dd/MM/yyyy')} a las ${#temporals.format(c.hora,'HH:mm')}|"></p>
+            <p th:text="|Profesional responsable · ${profesional.nombre} ${profesional.apellidos}|"></p>
+            <div th:if="${nota != null}" class="fechas-nota d-flex flex-wrap gap-2 justify-content-between mb-4">
+                <small th:text="|Creación · ${#temporals.format(nota.fechaCreacion,'dd/MM/yyyy HH:mm')}|"></small>
+                <small th:text="|Última edición · ${#temporals.format(nota.fechaActualizacion,'dd/MM/yyyy HH:mm')}|"></small>
+            </div>
+            <div th:unless="${editar}">
+                <h3 class="h6">Nota clínica</h3>
+                <p class="texto-nota" th:text="${nota.contenido}"></p>
+                <a class="btn btn-success" th:href="@{/psicologo/notas/{id}/editar(id=${c.idCita})}">Editar nota</a>
+            </div>
+            <form th:if="${editar}" method="post" th:action="@{/psicologo/notas/guardar}" autocomplete="off">
+                <input type="hidden" name="idCita" th:value="${c.idCita}">
+                <input type="hidden" name="version" th:value="${version}">
+                <input type="hidden" name="token" th:value="${token}">
+                <label for="textoNota" class="form-label fw-semibold">Nota clínica (obligatoria)</label>
+                <textarea class="form-control" id="textoNota" name="contenido" required maxlength="5000"
+                          rows="8" spellcheck="false" aria-describedby="ayuda" th:text="${contenido}"></textarea>
+                <p class="form-text" id="ayuda">Máximo 5000 caracteres. Solo tú puedes consultar esta nota.</p>
+                <div class="d-flex flex-wrap gap-2 mt-4">
+                    <button type="submit" class="btn btn-success">Guardar nota</button>
+                    <a th:if="${nota == null}" th:href="@{/psicologo/notas}" class="btn btn-outline-success">Cancelar</a>
+                    <a th:unless="${nota == null}" th:href="@{/psicologo/notas/{id}(id=${c.idCita})}" class="btn btn-outline-success">Cancelar</a>
+                </div>
+            </form>
+        </section>
+    </main>
+</div>
+</body>
+</html>

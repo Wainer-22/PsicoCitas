@@ -181,6 +181,7 @@ public class reprogramacionService {
 
         citaActual.setFecha(nuevaFecha);
         citaActual.setHora(nuevaHora);
+        citaActual.setDuracionSesion(reservaService.obtenerDuracion(idPsicologo, nuevaFecha));
         citaActual.setEstado("REPROGRAMADA");
 
         citaRepository.saveAndFlush(citaActual);

@@ -7,6 +7,7 @@ import com.psicocitas.domain.paciente;
 import com.psicocitas.domain.psicologo;
 
 import com.psicocitas.repository.citaRepository;
+import com.psicocitas.repository.bloqueoFechaRepository;
 import com.psicocitas.repository.pacienteRepository;
 import com.psicocitas.repository.psicologoRepository;
 import com.psicocitas.repository.horarioRepository;
@@ -22,7 +23,8 @@ import java.time.format.TextStyle;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
-import java.util.TreeSet;
+import java.util.Map;
+import java.util.TreeMap;
 import java.util.Objects;
 
 import lombok.RequiredArgsConstructor;
@@ -38,6 +40,7 @@ import org.springframework.web.server.ResponseStatusException;
 @RequiredArgsConstructor
 public class reservaService {
 
+    private final bloqueoFechaRepository bloqueos;
     private final citaRepository citaRepository;
     private final pacienteRepository pacienteRepository;
     private final psicologoRepository psicologoRepository;
@@ -141,15 +144,18 @@ public class reservaService {
         var citas = citaRepository.findByIdPsicologoAndFechaBetweenOrderByFechaAscHoraAsc(
                 idPsicologo, inicio, inicio.plusDays(7));
         var ahora = LocalDateTime.now(ZONA);
+        var ausencias = bloqueos.enPeriodo(idPsicologo, inicio, inicio.plusDays(7));
         return inicio.datesUntil(inicio.plusDays(8))
-                .map(fecha -> new DiaDisponible(fecha, calcularHoras(fecha, horarios,
+                .map(fecha -> new DiaDisponible(fecha, ausencias.stream().anyMatch(b -> b.incluye(fecha))
+                        ? 0 : calcularHoras(fecha, horarios,
                         citas.stream().filter(c -> fecha.equals(c.getFecha())).toList(), ahora).size()))
                 .toList();
     }
 
     private Set<LocalTime> calcularHoras(Integer idPsicologo, LocalDate fecha) {
         var ahora = LocalDateTime.now(ZONA);
-        if (fecha == null || fecha.isBefore(ahora.toLocalDate())) {
+        if (fecha == null || fecha.isBefore(ahora.toLocalDate())
+                || !bloqueos.enPeriodo(idPsicologo, fecha, fecha).isEmpty()) {
             return Set.of();
         }
         return calcularHoras(fecha,
@@ -159,7 +165,12 @@ public class reservaService {
 
     private Set<LocalTime> calcularHoras(LocalDate fecha, List<horario> horarios,
             List<cita> reservadas, LocalDateTime ahora) {
-        Set<LocalTime> disponibles = new TreeSet<>();
+        return turnos(fecha, horarios, reservadas, ahora).keySet();
+    }
+
+    Map<LocalTime, Integer> turnos(LocalDate fecha, List<horario> horarios,
+            List<cita> reservadas, LocalDateTime ahora) {
+        var disponibles = new TreeMap<LocalTime, Integer>();
         String dia = fecha.getDayOfWeek()
                 .getDisplayName(
                         TextStyle.FULL,
@@ -203,8 +214,8 @@ public class reservaService {
                                     fecha.atTime(c.getHora());
 
                             LocalDateTime finCita =
-                                    inicioCita.plusMinutes(
-                                            duracion);
+                                    inicioCita.plusMinutes(c.getDuracionSesion() != null
+                                            ? c.getDuracionSesion() : duracion);
 
                             return inicioSesion.isBefore(
                                             finCita.plusMinutes(10))
@@ -214,8 +225,7 @@ public class reservaService {
 
                 if (!ocupado && inicio.isAfter(ahora)) {
 
-                    disponibles.add(
-                            inicio.toLocalTime());
+                    disponibles.put(inicio.toLocalTime(), duracion);
                 }
 
                 inicio = inicio.plusMinutes(
@@ -226,7 +236,12 @@ public class reservaService {
         return disponibles;
     }
 
-    private int obtenerDuracion(
+    int duracionDe(cita actual) {
+        return actual.getDuracionSesion() != null ? actual.getDuracionSesion()
+                : obtenerDuracion(actual.getIdPsicologo(), actual.getFecha());
+    }
+
+    int obtenerDuracion(
             Integer idPsicologo,
             LocalDate fecha) {
 
@@ -235,10 +250,11 @@ public class reservaService {
                         TextStyle.FULL,
                         Locale.forLanguageTag("es-CR"));
 
-        return horarioRepository
-                .findByIdPsicologoOrderByIdHorarioAsc(
-                        idPsicologo)
-                .stream()
+        return obtenerDuracion(horarioRepository.findByIdPsicologoOrderByIdHorarioAsc(idPsicologo), dia);
+    }
+
+    int obtenerDuracion(List<horario> horarios, String dia) {
+        return horarios.stream()
                 .filter(h -> dia.equalsIgnoreCase(
                         h.getDiaSemana()))
                 .filter(h -> h.getDuracionSesion() != null)
@@ -283,9 +299,7 @@ public class reservaService {
             }
 
             int duracionExistente =
-                    obtenerDuracion(
-                            existente.getIdPsicologo(),
-                            existente.getFecha());
+                    duracionDe(existente);
 
             LocalDateTime inicioExistente =
                     existente.getFecha()
@@ -378,12 +392,14 @@ public class reservaService {
 
         cita nueva = new cita();
 
+        nueva.setPaciente(pacienteActual);
         nueva.setIdPaciente(
                 pacienteActual.getIdPaciente());
 
         nueva.setIdPsicologo(idPsicologo);
         nueva.setFecha(fecha);
         nueva.setHora(hora);
+        nueva.setDuracionSesion(obtenerDuracion(idPsicologo, fecha));
         nueva.setModalidad(modalidad);
         nueva.setEstado("PROGRAMADA");
 
@@ -472,6 +488,15 @@ public class reservaService {
                     "No puedes cancelar una cita pasada");
         }
 
+        if (!fechaHora.equals(original)) {
+            throw new IllegalArgumentException("El horario de la cita cambió. Revisa los datos antes de cancelar.");
+        }
+        registrarCancelacion(idUsuario, pacienteActual, citaActual, motivo, comentario);
+    }
+
+    // Ambos flujos ya han validado el horario y bloqueado al paciente y al profesional.
+    void registrarCancelacion(Integer idUsuario, paciente pacienteActual, cita citaActual,
+            String motivo, String comentario) {
         LocalDate fechaAnterior =
                 citaActual.getFecha();
 
@@ -481,9 +506,6 @@ public class reservaService {
         String estadoAnterior =
                 citaActual.getEstado();
 
-        if (!fechaHora.equals(original)) {
-            throw new IllegalArgumentException("El horario de la cita cambió. Revisa los datos antes de cancelar.");
-        }
         citaActual.setMotivoCancelacion(motivo);
         citaActual.setComentarioCancelacion(
                 comentario == null || comentario.isBlank() ? null : comentario.strip());

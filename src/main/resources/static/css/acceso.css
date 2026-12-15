@@ -57,40 +57,6 @@ header {
     color: var(--verde);
 }
 
-.loto {
-    position: relative;
-    width: 42px;
-    height: 37px;
-}
-
-.loto::before, .loto::after, .loto span {
-    content: "";
-    position: absolute;
-    width: 21px;
-    height: 24px;
-    bottom: 1px;
-    left: 0;
-    border-radius: 0 100%;
-    background: #74a68c;
-}
-
-.loto::after {
-    left: 21px;
-    transform: scaleX(-1);
-    background: #417860;
-}
-
-.loto span {
-    width: 22px;
-    height: 22px;
-    bottom: 11px;
-    left: 10px;
-    transform: rotate(45deg);
-    background: #2f604e;
-    box-shadow: 0 0 0 2px white;
-    z-index: 1;
-}
-
 h1 {
     font: bold 34px/1.15 Georgia, serif;
     letter-spacing: -1.35px;
@@ -139,6 +105,8 @@ nav a[aria-current] {
     box-shadow: 0 1px 5px #14392821;
 }
 
+nav a:hover { color: var(--oscuro); }
+
 nav a:hover, .mostrar:hover {
     text-decoration: underline;
     text-underline-offset: 3px;
@@ -179,7 +147,7 @@ input {
     border-radius: 11px;
 }
 
-:focus-visible {
+:focus-visible, .btn.principal:focus-visible {
     outline: 2px solid var(--verde);
     outline-offset: 2px;
 }
@@ -212,7 +180,15 @@ button {
     background: transparent;
 }
 
-.principal {
+.btn.principal {
+    --bs-btn-hover-bg: #315e4d;
+    --bs-btn-hover-color: white;
+    --bs-btn-active-color: white;
+    --bs-btn-active-bg: #203e35;
+    font: inherit;
+    font-weight: 600;
+    border: none;
+    padding: 1px 6px;
     margin-top: 24px;
     width: 100%;
     display: flex;
@@ -230,7 +206,7 @@ button {
     font-size: 20px;
 }
 
-.principal:hover {
+.btn.principal:hover {
     background: #315e4d;
 }
 

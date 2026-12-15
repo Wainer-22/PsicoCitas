@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{general/fragmentos :: head('Inicio', 'agenda', null)}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{psicologo/fragmentos :: menu('inicio')}"></aside>
+    <main id="contenido" tabindex="-1" class="panel-profesional mx-auto w-100">
+        <header class="cabecera">
+            <p class="especialidad mb-2" th:text="${resumen.especialidad}"></p>
+            <h1 th:text="|¡Hola, ${resumen.nombre}!|"></h1>
+            <p class="fecha" th:text="${#temporals.format(resumen.fecha, 'EEEE d MMMM yyyy', idioma)}"></p>
+        </header>
+        <section aria-label="Resumen de citas">
+            <dl class="row g-3 mb-4">
+                <div class="col-6 col-xl-3">
+                    <div class="indicador h-100">
+                        <dt>Citas de hoy</dt>
+                        <dd th:text="${resumen.hoy.size()}"></dd>
+                    </div>
+                </div>
+                <div class="col-6 col-xl-3">
+                    <div class="indicador h-100">
+                        <dt>Próximas</dt>
+                        <dd th:text="${resumen.proximas}"></dd>
+                    </div>
+                </div>
+                <div class="col-6 col-xl-3">
+                    <div class="indicador h-100">
+                        <dt>Realizadas</dt>
+                        <dd th:text="${resumen.realizadas}"></dd>
+                    </div>
+                </div>
+                <div class="col-6 col-xl-3">
+                    <div class="indicador h-100">
+                        <dt>Pendientes de cierre</dt>
+                        <dd th:text="${resumen.pendientes}"></dd>
+                    </div>
+                </div>
+            </dl>
+        </section>
+        <div class="row g-4">
+            <div class="col-xl-8">
+                <section class="tarjeta-panel" aria-labelledby="hoy">
+                    <h2 id="hoy">Citas de hoy</h2>
+                    <p class="mb-0 mt-3" th:if="${resumen.hoy.isEmpty()}">No tienes citas para hoy.</p>
+                    <article class="fila-panel" th:each="fila : ${resumen.hoy}" th:with="c=${fila.actual}">
+                        <div>
+                            <p class="hora-panel mb-1" th:text="|${#temporals.format(c.hora,'HH:mm')} – ${#temporals.format(fila.fin,'HH:mm')}|"></p>
+                            <h3 class="h6 mb-1" th:text="|${c.paciente.nombre} ${c.paciente.apellidos}|"></h3>
+                            <span class="modalidad" th:text="${#strings.capitalize(#strings.toLowerCase(c.modalidad))}"></span>
+                        </div>
+                        <span th:replace="~{psicologo/fragmentos :: estado(${c})}"></span>
+                        <a th:if="${fila.permiteCierre}" th:href="@{/psicologo/estados} + '#cita-' + ${c.idCita}">Registrar resultado</a>
+                        <a th:if="${c.estado == 'COMPLETADA'}" th:href="@{/psicologo/notas/{id}(id=${c.idCita})}">Nota clínica</a>
+                        <a th:if="${!fila.permiteCierre and c.estado != 'COMPLETADA'}" th:href="@{/psicologo/agenda(vista='dia',fecha=${resumen.fecha})}">Ver agenda</a>
+                    </article>
+                </section>
+            </div>
+            <div class="col-xl-4">
+                <section class="tarjeta-panel d-grid gap-3" aria-labelledby="acciones">
+                    <h2 id="acciones">Accesos rápidos</h2>
+                    <a class="btn btn-success" th:href="@{/psicologo/agenda(vista='dia',fecha=${resumen.fecha})}">Ver agenda</a>
+                    <a class="btn btn-outline-success" th:href="@{/psicologo/estados}">Gestionar estados</a>
+                    <a class="btn btn-outline-success" th:href="@{/psicologo/notas}">Notas clínicas</a>
+                    <a class="btn btn-outline-success" th:href="@{/psicologo/disponibilidad}">Configurar disponibilidad</a>
+                    <a class="btn btn-outline-success" th:href="@{/psicologo/bloqueos}">Bloquear fechas</a>
+                </section>
+            </div>
+        </div>
+    </main>
+</div>
+</body>
+</html>

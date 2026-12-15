@@ -1,17 +1,11 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Reprogramar cita · PsicoCitas</title>
-    <link rel="stylesheet" th:href="@{/css/paciente.css}">
-    <script defer th:src="@{/js/misCitas.js}"></script>
-</head>
+<head th:replace="~{general/fragmentos :: head('Reprogramar cita', 'paciente', 'misCitas')}"></head>
 <body class="inicio-paciente">
     <header th:replace="~{paciente/fragmentos :: encabezado('citas')}"></header>
     <main class="panel gestion-citas">
         <h1>Reprogramar cita</h1>
-        <p th:if="${error}" class="aviso-directorio" role="alert" th:text="${error}"></p>
+        <p th:if="${error}" class="alert aviso-directorio" role="alert" th:text="${error}"></p>
         <th:block th:unless="${resultado}">
             <div class="columnas-citas cambio-cita">
                 <section th:replace="~{paciente/fragmentos :: citaActual}"></section>
