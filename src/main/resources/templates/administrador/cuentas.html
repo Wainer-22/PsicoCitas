@@ -2,14 +2,8 @@
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{general/fragmentos :: head('Cuentas', 'administrador', 'cuentas')}"></head>
 <body>
-<main class="container py-4 py-md-5">
-    <header class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
-        <div class="marca"><span th:replace="~{general/fragmentos :: hojas}"></span>PsicoCitas</div>
-        <nav class="d-flex gap-2 flex-wrap" aria-label="Administración">
-            <a class="btn btn-outline-success" th:href="@{/administrador/usuarios}">Usuarios</a>
-            <form th:action="@{/acceso/logout}" method="post"><button class="btn btn-outline-secondary">Cerrar sesión</button></form>
-        </nav>
-    </header>
+<main class="container py-4">
+    <header th:replace="~{administrador/fragmentos :: encabezado('cuentas')}"></header>
     <section class="tarjeta p-3 p-md-4">
         <h1>Cuentas</h1>
         <p class="ayuda">Activa o desactiva el acceso sin borrar el historial. El total de citas incluye todos los estados.</p>

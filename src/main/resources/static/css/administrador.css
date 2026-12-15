@@ -29,3 +29,37 @@ legend { padding-top: 1.25rem; font-size: 1.45rem; }
     .cuentas td[data-label]::before { content: attr(data-label); color: #596f67; }
     .cuentas .btn { width: 100%; }
 }
+
+.cabecera-admin { border-bottom: 1px solid #c8d9cf; padding-bottom: 1.25rem; margin-bottom: 2rem; }
+.cabecera-admin nav a { padding: .5rem 1rem; border-radius: 2rem; text-decoration: none; font-weight: 600; }
+.cabecera-admin nav a:hover { background: #fff; }
+.cabecera-admin nav a[aria-current] { color: #fff; background: #3e725e; }
+.cabecera-admin a:focus-visible, .accesos a:focus-visible { outline: 3px solid #3e725e; outline-offset: 2px; }
+.seccion-admin { text-transform: uppercase; letter-spacing: .13em; font-size: .8rem; font-weight: 700; color: #3e725e; }
+.panel-admin h2 { font: 1.55rem Georgia, serif; margin-bottom: 1rem; }
+.indicadores { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+.indicadores div { background: #fff; border: 1px solid #c8d9cf; border-radius: 1.15rem; padding: 1.2rem 1.5rem; }
+.indicadores dt { font-size: .95rem; color: #596f67; font-weight: 600; }
+.indicadores dd { font: 2.35rem Georgia, serif; margin: .2rem 0 0; }
+.indicadores div:nth-child(4) { background: #315e4d; color: #fff; }
+.indicadores div:nth-child(4) dt { color: #edf4f0; }
+.accesos { display: grid; gap: .55rem; }
+.accesos > * { display: flex; justify-content: space-between; align-items: center; gap: .35rem; padding: .75rem; border-radius: .8rem; }
+.accesos a { color: #203e35; background: #edf4f0; font-weight: 600; text-decoration: none; }
+.accesos a:hover { background: #dcece2; }
+.accesos div { flex-wrap: wrap; color: #596f67; }
+.accesos small { font-size: .78rem; }
+.recientes .estado { display: inline-block; background: #edf4f0; color: #315e4d; font-size: .87rem; font-weight: 600; padding: .25rem .65rem; border-radius: 1rem; }
+.recientes .CANCELADA, .recientes .INASISTENCIA { background: #fcf0ec; color: #893e31; }
+.recientes .PROGRAMADA, .recientes .REPROGRAMADA { background: #fcf3dc; color: #72541d; }
+@media (max-width: 991px) {
+    .recientes td[data-label] { grid-template-columns: 5.5rem 1fr; }
+    .indicadores { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
+    .indicadores div { padding: .9rem; }
+    .indicadores dt { font-size: .88rem; }
+}
+@media (max-width: 767px) {
+    .cabecera-admin nav { order: 3; width: 100%; justify-content: space-between; }
+    .cabecera-admin nav a { padding: .45rem .75rem; }
+    .cabecera-admin .btn { padding: .5rem .7rem; font-size: .9rem; }
+}

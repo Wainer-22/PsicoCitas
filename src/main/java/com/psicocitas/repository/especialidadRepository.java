@@ -6,5 +6,7 @@ import java.util.List;
 
 public interface especialidadRepository extends JpaRepository<especialidad, Integer> {
 
+    long countByActivoTrue();
+
     List<especialidad> findByActivoTrue();
 }

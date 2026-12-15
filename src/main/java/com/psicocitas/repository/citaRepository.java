@@ -5,6 +5,7 @@ import com.psicocitas.domain.cita;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.Lock;
 import java.time.LocalDate;
+import org.springframework.data.domain.Pageable;
 import java.util.List;
 import java.util.Set;
 import java.util.Optional;
@@ -19,6 +20,30 @@ public interface citaRepository
         extends JpaRepository<cita, Integer> {
 
     List<cita> findByIdPsicologoAndFechaGreaterThanEqual(Integer idPsicologo, LocalDate fecha);
+
+    record Totales(long total, long realizadas, long pendientes, long canceladas) {}
+
+    @Query("""
+            select count(c),
+                   count(case when c.estado = 'COMPLETADA' then 1 end),
+                   count(case when c.estado in ('PROGRAMADA', 'CONFIRMADA', 'REPROGRAMADA') then 1 end),
+                   count(case when c.estado = 'CANCELADA' then 1 end)
+            from cita c
+            """)
+    Totales totalesPanel();
+
+    record CitaReciente(LocalDate fecha, String paciente, String profesional, String estado) {}
+
+    // La fecha de la sesión puede cambiar sin que cambie el orden de registro.
+    @Query("""
+            select c.fecha, concat(p.nombre, ' ', p.apellidos),
+                   concat(u.nombre, ' ', u.apellidos), c.estado
+            from cita c join c.paciente p join c.psicologo.usuario u
+            left join transaccionCita t on t.idCita = c.idCita and t.tipoOperacion = 'RESERVACION'
+            group by c.idCita, c.fecha, p.nombre, p.apellidos, u.nombre, u.apellidos, c.estado
+            order by max(t.fechaOperacion) desc nulls last, c.idCita desc
+            """)
+    List<CitaReciente> ultimasRegistradas(Pageable limite);
 
     long countByIdPsicologoAndEstado(Integer idPsicologo, String estado);
 

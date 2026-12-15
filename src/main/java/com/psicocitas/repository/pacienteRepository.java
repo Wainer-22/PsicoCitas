@@ -16,6 +16,8 @@ import org.springframework.stereotype.Repository;
 public interface pacienteRepository
         extends JpaRepository<paciente, Integer> {
 
+    long countByActivoTrueAndUsuario_ActivoTrueAndUsuario_Rol(String rol);
+
     List<paciente> findByActivoTrue();
 
     boolean existsByCorreo(String correo);

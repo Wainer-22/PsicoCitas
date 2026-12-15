@@ -5,6 +5,7 @@ import com.psicocitas.form.UsuarioForm;
 import com.psicocitas.repository.*;
 import jakarta.persistence.EntityManager;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.data.domain.PageRequest;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.List;
@@ -28,6 +29,18 @@ public class administradorService {
     private final especialidadRepository especialidades;
     private final citaRepository citas;
     private final atencionService atencion;
+
+    public record Panel(String nombre, long usuarios, long psicologos, long pacientes,
+            long especialidades, citaRepository.Totales citas, List<citaRepository.CitaReciente> recientes) {}
+
+    @Transactional(readOnly = true)
+    public Panel getPanel(Integer idUsuario) {
+        return new Panel(cuentas.getUsuario(idUsuario).getNombre(), usuarios.countByActivoTrue(),
+                profesionales.countByActivoTrueAndUsuario_ActivoTrueAndUsuario_Rol("PSICOLOGO"),
+                pacientes.countByActivoTrueAndUsuario_ActivoTrueAndUsuario_Rol("PACIENTE"),
+                especialidades.countByActivoTrue(), citas.totalesPanel(),
+                citas.ultimasRegistradas(PageRequest.of(0, 5)));
+    }
 
     @Transactional(readOnly = true)
     public List<especialidad> getEspecialidades() {

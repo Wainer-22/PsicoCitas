@@ -12,6 +12,8 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface usuarioRepository extends JpaRepository<usuario, Integer> {
 
+    long countByActivoTrue();
+
     Optional<usuario> findByCorreoIgnoreCase(String correo);
 
     boolean existsByCorreoIgnoreCase(String correo);

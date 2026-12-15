@@ -34,7 +34,7 @@ public class accesoController {
         }
         var cuenta = usuarioRepository.findById(idUsuario).orElseThrow();
         return switch (cuenta.getRol()) {
-            case "ADMINISTRADOR" -> "redirect:/administrador/usuarios";
+            case "ADMINISTRADOR" -> "redirect:/administrador/inicio";
             case "PSICOLOGO" -> "redirect:/psicologo/inicio";
             case "PACIENTE" -> "redirect:/paciente/inicio";
             default -> "redirect:/acceso/login?error";

@@ -13,6 +13,8 @@ import org.springframework.data.repository.query.Param;
 public interface psicologoRepository
         extends JpaRepository<psicologo, Integer> {
 
+    long countByActivoTrueAndUsuario_ActivoTrueAndUsuario_Rol(String rol);
+
     List<psicologo> findByActivoTrue();
 
     Optional<psicologo> findByUsuario_IdUsuario(
