@@ -78,7 +78,11 @@ public class administradorController {
         }
         if (!errores.hasErrors()) {
             try {
-                administracion.guardar(datos);
+                Integer actor = (Integer) sesion.getAttribute("idUsuario");
+                administracion.guardar(actor, datos);
+                if (actor.equals(datos.getIdUsuario()) && !"ADMINISTRADOR".equals(datos.getRol())) {
+                    return "redirect:/acceso/login?logout";
+                }
                 atributos.addFlashAttribute("mensaje", edicion ? "Cuenta actualizada correctamente." : "Cuenta creada correctamente.");
                 return "redirect:/administrador/usuarios";
             } catch (IllegalArgumentException e) {

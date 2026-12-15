@@ -5,7 +5,9 @@
 <main class="container py-5">
     <header class="d-flex flex-wrap gap-3 justify-content-between align-items-center mb-4">
         <div><p class="text-success mb-1">ADMINISTRACIÓN</p><h1>Usuarios</h1></div>
-        <div class="d-flex gap-2"><a class="btn btn-success" th:href="@{/administrador/usuarios/nuevo}">Crear usuario</a>
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-outline-success" th:href="@{/administrador/cuentas}">Cuentas</a>
+            <a class="btn btn-success" th:href="@{/administrador/usuarios/nuevo}">Crear usuario</a>
             <form th:action="@{/acceso/logout}" method="post"><button class="btn btn-outline-secondary">Cerrar sesión</button></form></div>
     </header>
     <div th:if="${mensaje}" class="alert alert-success" th:text="${mensaje}"></div>

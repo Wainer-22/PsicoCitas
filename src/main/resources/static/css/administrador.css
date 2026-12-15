@@ -15,3 +15,17 @@ legend { padding-top: 1.25rem; font-size: 1.45rem; }
 @media (max-width: 575px) {
     .acciones > * { width: 100%; }
 }
+
+.cuentas { --bs-table-color: #203e35; --bs-table-border-color: #c8d9cf; }
+.cuentas th, .cuentas td { overflow-wrap: anywhere; }
+.cuentas .btn { padding: .45rem .85rem; }
+.cuentas thead { --bs-table-bg: #edf4f0; }
+@media (max-width: 991px) {
+    .cuentas, .cuentas tbody, .cuentas tr, .cuentas th, .cuentas td { display: block; }
+    .cuentas thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+    .cuentas tr { border-top: 1px solid #c8d9cf; padding: .75rem 0; }
+    .cuentas th, .cuentas td { border: 0; padding: .3rem 0; }
+    .cuentas td[data-label] { display: grid; grid-template-columns: 4.5rem 1fr; justify-items: start; }
+    .cuentas td[data-label]::before { content: attr(data-label); color: #596f67; }
+    .cuentas .btn { width: 100%; }
+}

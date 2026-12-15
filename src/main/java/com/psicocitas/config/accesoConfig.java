@@ -80,14 +80,15 @@ public class accesoConfig implements WebMvcConfigurer {
                 response.sendRedirect(request.getContextPath() + "/acceso/login?error");
                 return false;
             }
-            if (!cuenta.isActivo()) {
+            if (!cuenta.isActivo() || (sesion.getAttribute("rol") != null
+                    && !cuenta.getRol().equals(sesion.getAttribute("rol")))) {
                 sesion.invalidate();
                 response.sendRedirect(request.getContextPath() + "/acceso/login?error");
                 return false;
             }
 
             String ruta = request.getRequestURI().substring(request.getContextPath().length());
-            if (ruta.startsWith("/psicologo/")) {
+            if (ruta.startsWith("/psicologo/") || ruta.startsWith("/administrador/")) {
                 response.setHeader("Cache-Control", "no-store");
             }
             String rolRequerido = ruta.startsWith("/administrador/") ? "ADMINISTRADOR"

@@ -3,6 +3,8 @@ package com.psicocitas.service;
 import com.psicocitas.domain.*;
 import com.psicocitas.form.UsuarioForm;
 import com.psicocitas.repository.*;
+import jakarta.persistence.EntityManager;
+import org.springframework.context.ApplicationEventPublisher;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.List;
@@ -17,6 +19,8 @@ import org.springframework.web.server.ResponseStatusException;
 @RequiredArgsConstructor
 public class administradorService {
 
+    private final ApplicationEventPublisher eventos;
+    private final EntityManager entidades;
     private final usuarioService cuentas;
     private final usuarioRepository usuarios;
     private final pacienteRepository pacientes;
@@ -51,15 +55,82 @@ public class administradorService {
         return datos;
     }
 
-    @Transactional(isolation = Isolation.READ_COMMITTED)
-    public void guardar(UsuarioForm datos) {
-        Integer id = datos.getIdUsuario();
-        var cuenta = id == null ? new usuario() : usuarios.findConBloqueoByIdUsuario(id)
+    @Transactional(readOnly = true)
+    public List<usuarioRepository.Cuenta> getCuentas() {
+        return usuarios.listarCuentas();
+    }
+
+    // Todas las operaciones toman los bloqueos en el mismo orden antes de contar.
+    private List<Integer> bloquearAdministradores(Integer actor) {
+        var activos = usuarios.bloquearAdministradores();
+        if (!activos.contains(actor)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        }
+        return activos;
+    }
+
+    private usuario bloquearCuenta(Integer id) {
+        var cuenta = usuarios.findConBloqueoByIdUsuario(id)
                 .orElseThrow(() -> new IllegalArgumentException("La cuenta ya no existe."));
+        // El interceptor pudo cargar al administrador antes de esperar el bloqueo.
+        entidades.refresh(cuenta);
+        return cuenta;
+    }
+
+    private void protegerUltimo(List<Integer> activos, Integer id) {
+        if (activos.size() == 1 && activos.contains(id)) {
+            throw new IllegalArgumentException("Debe quedar al menos un administrador activo. Activa otro antes de continuar.");
+        }
+    }
+
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public void cambiarEstado(Integer actor, usuarioRepository.Cuenta vista) {
+        var activos = bloquearAdministradores(actor);
+        var id = vista.id();
+        var cuenta = bloquearCuenta(id);
+        if (cuenta.isActivo() != vista.activo() || !cuenta.getRol().equals(vista.rol())
+                || !cuenta.getCorreo().equals(vista.correo())
+                || !(cuenta.getNombre() + " " + cuenta.getApellidos()).equals(vista.nombre())) {
+            throw new IllegalArgumentException("La cuenta cambió. Revisa sus datos antes de confirmar.");
+        }
+        boolean activar = !vista.activo();
+        if (!activar) {
+            protegerUltimo(activos, id);
+        }
+        var pacienteActual = pacientes.findConBloqueoByUsuario_IdUsuario(id).orElse(null);
+        var profesional = profesionales.findConBloqueoByUsuario_IdUsuario(id).orElse(null);
+        boolean esPaciente = "PACIENTE".equals(cuenta.getRol());
+        boolean esProfesional = "PSICOLOGO".equals(cuenta.getRol());
+        if (activar && ((esPaciente && pacienteActual == null) || (esProfesional && profesional == null))) {
+            throw new IllegalArgumentException("Completa el perfil desde Usuarios antes de activar la cuenta.");
+        }
+        if (!activar) {
+            comprobarCitas(pacienteActual, profesional);
+        }
+        cuenta.setActivo(activar);
+        if (pacienteActual != null) {
+            pacienteActual.setActivo(activar && esPaciente);
+        }
+        if (profesional != null) {
+            profesional.setActivo(activar && esProfesional);
+        }
+        eventos.publishEvent(new SesionesUsuario.AccesoModificado(id));
+    }
+
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public void guardar(Integer actor, UsuarioForm datos) {
+        var activos = bloquearAdministradores(actor);
+        Integer id = datos.getIdUsuario();
+        var cuenta = id == null ? new usuario() : bloquearCuenta(id);
+        if (id != null && datos.isActivo() != cuenta.isActivo()) {
+            throw new IllegalArgumentException("El estado se modifica desde Cuentas. Vuelve a abrir el formulario.");
+        }
         var pacienteActual = id == null ? null : pacientes.findConBloqueoByUsuario_IdUsuario(id).orElse(null);
         var profesional = id == null ? null : profesionales.findConBloqueoByUsuario_IdUsuario(id).orElse(null);
 
-        if (id != null && (!datos.getRol().equals(cuenta.getRol()) || (cuenta.isActivo() && !datos.isActivo()))) {
+        if (id != null && !datos.getRol().equals(cuenta.getRol())) {
+            protegerUltimo(activos, id);
+            eventos.publishEvent(new SesionesUsuario.AccesoModificado(id));
             comprobarCitas(pacienteActual, profesional);
         }
 
