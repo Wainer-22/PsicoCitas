@@ -1,6 +1,8 @@
 package com.psicocitas.service;
 
 import com.psicocitas.domain.psicologo;
+import com.psicocitas.domain.especialidad;
+import com.psicocitas.repository.especialidadRepository;
 import com.psicocitas.repository.psicologoRepository;
 import java.util.List;
 import java.util.Optional;
@@ -13,6 +15,17 @@ import org.springframework.transaction.annotation.Transactional;
 public class psicologoService {
 
     private final psicologoRepository psicologoRepository;
+    private final especialidadRepository especialidades;
+
+    @Transactional(readOnly = true)
+    public List<especialidad> filtros() {
+        return especialidades.findByActivoTrueOrderByNombreAsc();
+    }
+
+    @Transactional(readOnly = true)
+    public List<psicologo> directorio(Integer idEspecialidad) {
+        return psicologoRepository.directorio(idEspecialidad);
+    }
 
     private boolean disponible(psicologo profesional) {
         var cuenta = profesional.getUsuario();
@@ -29,6 +42,6 @@ public class psicologoService {
 
     @Transactional(readOnly = true)
     public Optional<psicologo> getPsicologoActivo(Integer idPsicologo) {
-        return psicologoRepository.findById(idPsicologo).filter(this::disponible);
+        return psicologoRepository.findConEspecialidadesByIdPsicologo(idPsicologo).filter(this::disponible);
     }
 }

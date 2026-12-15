@@ -37,9 +37,12 @@ public class pacienteController {
     private final reservaService reservaService;
 
     @GetMapping("/psicologos")
-    public String psicologos(HttpSession sesion, Model model) {
+    public String psicologos(@RequestParam(required = false) Integer idEspecialidad,
+            HttpSession sesion, Model model) {
         reservaService.obtenerPaciente((Integer) sesion.getAttribute("idUsuario"));
-        model.addAttribute("psicologos", psicologoService.getPsicologosActivos());
+        model.addAttribute("especialidades", psicologoService.filtros());
+        model.addAttribute("filtro", idEspecialidad);
+        model.addAttribute("psicologos", psicologoService.directorio(idEspecialidad));
         return "paciente/psicologos";
     }
 

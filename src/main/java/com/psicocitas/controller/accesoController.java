@@ -2,6 +2,7 @@ package com.psicocitas.controller;
 
 import com.psicocitas.repository.usuarioRepository;
 import com.psicocitas.service.usuarioService;
+import com.psicocitas.service.SesionesUsuario;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
@@ -18,6 +19,7 @@ public class accesoController {
 
     private final usuarioRepository usuarioRepository;
     private final usuarioService usuarioService;
+    private final SesionesUsuario sesiones;
 
     @GetMapping("/login")
     public String login() {
@@ -32,7 +34,7 @@ public class accesoController {
         }
         var cuenta = usuarioRepository.findById(idUsuario).orElseThrow();
         return switch (cuenta.getRol()) {
-            case "ADMINISTRADOR" -> "redirect:/administrador/usuarios";
+            case "ADMINISTRADOR" -> "redirect:/administrador/inicio";
             case "PSICOLOGO" -> "redirect:/psicologo/inicio";
             case "PACIENTE" -> "redirect:/paciente/inicio";
             default -> "redirect:/acceso/login?error";
@@ -54,6 +56,7 @@ public class accesoController {
         sesion.setAttribute("idUsuario", cuenta.getIdUsuario());
         sesion.setAttribute("rol", cuenta.getRol());
         sesion.setAttribute("correo", cuenta.getCorreo());
+        sesiones.registrar(sesion, cuenta.getIdUsuario());
         return "redirect:/acceso/inicio";
     }
 
