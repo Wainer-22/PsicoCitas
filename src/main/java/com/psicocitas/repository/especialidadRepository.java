@@ -9,4 +9,6 @@ public interface especialidadRepository extends JpaRepository<especialidad, Inte
     long countByActivoTrue();
 
     List<especialidad> findByActivoTrue();
+
+    List<especialidad> findByActivoTrueOrderByNombreAsc();
 }

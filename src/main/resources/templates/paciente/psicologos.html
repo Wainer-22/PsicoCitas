@@ -6,6 +6,16 @@
     <main class="panel">
         <h1>Profesionales de psicología</h1>
         <p>Conoce a los profesionales y consulta sus horarios de atención.</p>
+        <form class="filtro-directorio" th:action="@{/paciente/psicologos}" method="get">
+            <label for="idEspecialidad">Especialidad</label>
+            <select id="idEspecialidad" class="form-select" name="idEspecialidad">
+                <option value="">Todas las especialidades</option>
+                <option th:each="e : ${especialidades}" th:value="${e.idEspecialidad}"
+                        th:selected="${e.idEspecialidad == filtro}" th:text="${e.nombre}"></option>
+            </select>
+            <button type="submit" class="btn btn-success">Filtrar</button>
+            <a th:if="${filtro != null}" th:href="@{/paciente/psicologos}">Ver todos</a>
+        </form>
         <section th:replace="~{paciente/fragmentos :: directorio}"></section>
     </main>
 </body>

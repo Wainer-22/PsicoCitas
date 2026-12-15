@@ -12,3 +12,16 @@ function mostrarPerfil() {
 rolUsuario.addEventListener("change", mostrarPerfil);
 window.addEventListener("pageshow", mostrarPerfil);
 mostrarPerfil();
+
+const principal = document.getElementById("idEspecialidad");
+function actualizarAdicionales() {
+    document.querySelectorAll(".opciones-extra input[type=checkbox]").forEach(campo => {
+        const esPrincipal = campo.value === principal.value;
+        if (esPrincipal) campo.checked = false;
+        campo.disabled = esPrincipal;
+        campo.closest("label").hidden = esPrincipal;
+    });
+}
+principal.addEventListener("change", actualizarAdicionales);
+window.addEventListener("pageshow", actualizarAdicionales);
+actualizarAdicionales();

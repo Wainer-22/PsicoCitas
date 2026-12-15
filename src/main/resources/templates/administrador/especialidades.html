@@ -53,6 +53,7 @@
                             <div class="ayuda" th:if="${fila.asociados.isEmpty()}">Ninguno</div>
                             <div th:each="p : ${fila.asociados}">
                                 <span th:text="${p.nombre}"></span>
+                                <small class="ayuda" th:text="${p.principal ? ' · Principal' : ' · Adicional'}"></small>
                                 <small class="ayuda" th:unless="${p.activo}">(inactivo)</small>
                             </div>
                         </td>
@@ -60,6 +61,9 @@
                             <div class="d-flex flex-wrap gap-2">
                                 <a class="btn btn-outline-success" th:href="@{/administrador/especialidades/{id}/editar(id=${e.id})}"
                                    th:attr="aria-label=|Modificar ${e.nombre}|">Modificar</a>
+                                <a class="btn btn-success" th:if="${e.activo}" th:id="|asignar-${e.id}|"
+                                   th:href="@{/administrador/especialidades/{id}/asignar(id=${e.id})}"
+                                   th:attr="aria-label=|Asignar ${e.nombre}|">Asignar</a>
                                 <button type="button" class="btn btn-outline-danger" th:if="${fila.asociados.isEmpty()}"
                                         data-bs-toggle="modal" data-bs-target="#eliminarEspecialidad"
                                         th:attr="data-id=${e.id},data-nombre=${e.nombre},data-token=${tokensEliminar[e.id]},aria-label=|Eliminar ${e.nombre}|">Eliminar</button>
@@ -82,6 +86,35 @@
             <div class="acciones d-flex flex-wrap justify-content-end gap-2">
                 <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
                 <button type="submit" class="btn btn-danger">Sí, eliminar</button>
+            </div>
+        </form>
+    </div>
+</div>
+<div th:if="${asignacion != null}" class="modal" id="asignacion" tabindex="-1" aria-labelledby="tituloAsignacion"
+     th:attr="data-volver=@{/administrador/especialidades},data-id=${asignacion.especialidad.id}">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <form class="modal-content rounded-4" method="post"
+              th:action="@{/administrador/especialidades/{id}/asignar(id=${asignacion.especialidad.id})}">
+            <input type="hidden" name="token" th:value="${tokenAsignar}">
+            <div class="modal-header">
+                <h2 id="tituloAsignacion" class="h4 text-break mb-0" th:text="|Asignar ${asignacion.especialidad.nombre}|"></h2>
+            </div>
+            <div class="modal-body opciones-especialidad">
+                <p>Marca los perfiles que ofrecerán esta especialidad adicional. Desmarca un perfil para retirarla.</p>
+                <p class="ayuda">Para sustituir la principal, edita el perfil en Usuarios. Los perfiles inactivos conservan sus asignaciones.</p>
+                <p th:if="${asignacion.opciones.isEmpty()}">Aún no hay perfiles profesionales.</p>
+                <label th:each="p : ${asignacion.opciones}">
+                    <input type="checkbox" name="psicologos" class="form-check-input" th:value="${p.id}"
+                           th:checked="${p.principal or p.adicional}" th:disabled="${p.principal or !p.activo}">
+                    <span><span th:text="${p.nombre}"></span>
+                        <small th:if="${p.principal}" class="ayuda"> · Principal</small>
+                        <small th:unless="${p.activo}" class="ayuda"> · Inactivo</small>
+                    </span>
+                </label>
+            </div>
+            <div class="modal-footer acciones">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="submit" class="btn btn-success" th:disabled="${asignacion.opciones.isEmpty()}">Guardar asignación</button>
             </div>
         </form>
     </div>

@@ -2,6 +2,8 @@ package com.psicocitas.domain;
 
 import jakarta.persistence.*;
 import java.io.Serializable;
+import java.util.LinkedHashSet;
+import java.util.Set;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -25,6 +27,13 @@ public class psicologo implements Serializable {
     @ManyToOne(optional = false)
     @JoinColumn(name = "id_especialidad", nullable = false)
     private especialidad especialidad;
+
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(name = "psicologo_especialidad",
+            joinColumns = @JoinColumn(name = "id_psicologo"),
+            inverseJoinColumns = @JoinColumn(name = "id_especialidad"))
+    @OrderBy("nombre ASC")
+    private Set<especialidad> adicionales = new LinkedHashSet<>();
 
     @Column(length = 30, unique = true)
     private String numeroColegiado;

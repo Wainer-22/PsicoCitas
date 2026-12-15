@@ -8,6 +8,8 @@ import jakarta.validation.Valid;
 import java.util.HashMap;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.Set;
+import com.psicocitas.service.especialidadService.Asignacion;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -78,6 +80,40 @@ public class especialidadController {
         datos.setNombre(anterior.nombre());
         datos.setDescripcion(anterior.descripcion());
         return mostrar(datos, anterior, model, sesion);
+    }
+
+    private record Revision(String token, Asignacion asignacion) {}
+
+    @GetMapping("/{id}/asignar")
+    public String asignar(@PathVariable Integer id, Model model, HttpSession sesion) {
+        var asignacion = servicio.prepararAsignacion(id);
+        var revision = new Revision(UUID.randomUUID().toString(), asignacion);
+        sesion.setAttribute("asignacion:" + id, revision);
+        model.addAttribute("asignacion", asignacion);
+        model.addAttribute("tokenAsignar", revision.token());
+        return mostrar(new EspecialidadForm(), null, model, sesion);
+    }
+
+    @PostMapping("/{id}/asignar")
+    public String guardarAsignacion(@PathVariable Integer id, @SessionAttribute Integer idUsuario,
+            @RequestParam(defaultValue = "") String token, @RequestParam(required = false) Set<Integer> psicologos,
+            HttpSession sesion, RedirectAttributes avisos) {
+        String clave = "asignacion:" + id;
+        Asignacion anterior;
+        synchronized (sesion) {
+            if (!(sesion.getAttribute(clave) instanceof Revision revision) || !revision.token().equals(token)) {
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+            }
+            sesion.removeAttribute(clave);
+            anterior = revision.asignacion();
+        }
+        try {
+            servicio.asignar(idUsuario, anterior, psicologos == null ? Set.of() : psicologos);
+            avisos.addFlashAttribute("mensaje", "Asignaciones guardadas para " + anterior.especialidad().nombre() + ".");
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            avisos.addFlashAttribute("error", e.getMessage());
+        }
+        return VOLVER;
     }
 
     @PostMapping("/guardar")

@@ -295,3 +295,11 @@ CREATE TABLE IF NOT EXISTS bloqueo_fecha (
     CONSTRAINT fk_bloqueo_psicologo FOREIGN KEY (id_psicologo) REFERENCES psicologo (id_psicologo),
     CONSTRAINT chk_bloqueo_periodo CHECK (fecha_inicio <= fecha_fin)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS psicologo_especialidad (
+  id_psicologo INT NOT NULL,
+  id_especialidad INT NOT NULL,
+  PRIMARY KEY (id_psicologo, id_especialidad),
+  CONSTRAINT fk_adicional_psicologo FOREIGN KEY (id_psicologo) REFERENCES psicologo (id_psicologo),
+  CONSTRAINT fk_adicional_especialidad FOREIGN KEY (id_especialidad) REFERENCES especialidad (id_especialidad)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

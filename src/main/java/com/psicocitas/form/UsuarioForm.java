@@ -2,6 +2,8 @@ package com.psicocitas.form;
 
 import jakarta.validation.constraints.*;
 import java.util.Locale;
+import java.util.LinkedHashSet;
+import java.util.Set;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -38,6 +40,7 @@ public class UsuarioForm {
     private String telefono;
 
     private Integer idEspecialidad;
+    private Set<Integer> adicionales = new LinkedHashSet<>();
 
     @Size(max = 20, message = "Usa hasta 20 caracteres.")
     private String telefonoProfesional;

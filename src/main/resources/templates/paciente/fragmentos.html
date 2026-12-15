@@ -70,13 +70,16 @@
         <div>
             <h2 th:text="|${cuenta.nombre} ${cuenta.apellidos}|"></h2>
             <p th:text="${p.especialidad.nombre}"></p>
+            <div th:if="${mostrarAdicionales == true}" class="otras-especialidades">
+                <span th:each="e : ${p.adicionales}" th:if="${e.activo}" th:text="${e.nombre}"></span>
+            </div>
         </div>
     </div>
 
-    <section th:fragment="directorio" aria-label="Directorio">
+    <section th:fragment="directorio" th:with="mostrarAdicionales=true" aria-label="Directorio">
         <p th:if="${error}" class="alert aviso-directorio" role="alert" th:text="${error}"></p>
         <p th:if="${#lists.isEmpty(psicologos)}" class="sin-profesionales">
-            En este momento no hay profesionales disponibles.
+            <span th:text="${filtro == null ? 'En este momento no hay profesionales disponibles.' : 'No hay profesionales disponibles para esta especialidad.'}"></span>
         </p>
         <div class="directorio">
             <article class="tarjeta-profesional" th:each="p : ${psicologos}">
@@ -90,7 +93,7 @@
         </div>
     </section>
 
-    <section th:fragment="perfil" class="tarjeta-profesional">
+    <section th:fragment="perfil" th:with="mostrarAdicionales=true" class="tarjeta-profesional">
         <div th:replace="~{paciente/fragmentos :: identidad(${profesional})}"></div>
         <p th:text="${#strings.isEmpty(profesional.descripcion) ? 'Descripción pendiente de publicación.' : profesional.descripcion}"></p>
         <div class="acciones-profesional">

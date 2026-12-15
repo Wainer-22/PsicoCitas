@@ -9,6 +9,8 @@ import org.springframework.data.domain.PageRequest;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -60,6 +62,7 @@ public class administradorService {
         datos.setActivo(cuenta.isActivo());
         pacientes.findByUsuario_IdUsuario(id).ifPresent(p -> datos.setTelefono(p.getTelefono()));
         profesionales.findByUsuario_IdUsuario(id).ifPresent(p -> {
+            p.getAdicionales().forEach(e -> datos.getAdicionales().add(e.getIdEspecialidad()));
             datos.setIdEspecialidad(p.getEspecialidad().getIdEspecialidad());
             datos.setNumeroColegiado(p.getNumeroColegiado());
             datos.setDescripcion(p.getDescripcion());
@@ -130,8 +133,19 @@ public class administradorService {
         eventos.publishEvent(new SesionesUsuario.AccesoModificado(id));
     }
 
+    public record Seleccion(Integer principal, Set<Integer> adicionales) {
+        public static Seleccion de(UsuarioForm datos) {
+            return new Seleccion(datos.getIdEspecialidad(), Set.copyOf(datos.getAdicionales()));
+        }
+
+        private static Seleccion de(psicologo perfil) {
+            return new Seleccion(perfil.getEspecialidad().getIdEspecialidad(),
+                    perfil.getAdicionales().stream().map(especialidad::getIdEspecialidad).collect(Collectors.toSet()));
+        }
+    }
+
     @Transactional(isolation = Isolation.READ_COMMITTED)
-    public void guardar(Integer actor, UsuarioForm datos) {
+    public void guardar(Integer actor, UsuarioForm datos, Seleccion anterior) {
         var activos = bloquearAdministradores(actor);
         Integer id = datos.getIdUsuario();
         var cuenta = id == null ? new usuario() : bloquearCuenta(id);
@@ -152,6 +166,9 @@ public class administradorService {
         if (esPaciente && pacienteActual == null) {
             pacienteActual = new paciente();
         }
+        if (esProfesional && profesional != null && !Seleccion.de(profesional).equals(anterior)) {
+            throw new IllegalStateException("Las especialidades cambiaron. Vuelve a abrir el perfil antes de guardar.");
+        }
         if (esProfesional && profesional == null) {
             profesional = new psicologo();
         }
@@ -171,6 +188,16 @@ public class administradorService {
                     throw new IllegalArgumentException("El número de colegiado ya está registrado.");
                 }
             }
+            var ids = datos.getAdicionales();
+            if (ids == null || ids.contains(null) || ids.contains(datos.getIdEspecialidad())) {
+                throw new IllegalArgumentException("La especialidad principal no se puede repetir como adicional.");
+            }
+            var adicionales = especialidades.findAllById(ids);
+            if (adicionales.size() != ids.size() || adicionales.stream().anyMatch(e -> !e.isActivo())) {
+                throw new IllegalArgumentException("Selecciona únicamente especialidades adicionales activas.");
+            }
+            profesional.getAdicionales().clear();
+            profesional.getAdicionales().addAll(adicionales);
             profesional.setEspecialidad(principal);
             profesional.setNumeroColegiado(numero);
             profesional.setDescripcion(opcional(datos.getDescripcion()));

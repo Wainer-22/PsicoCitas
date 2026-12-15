@@ -66,6 +66,14 @@ CREATE TABLE `psicologo` (
   CONSTRAINT `FKibpq21wav989l9o392ju4k2jo` FOREIGN KEY (`id_usuario`) REFERENCES `usuario` (`id_usuario`)
 ) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS psicologo_especialidad (
+  id_psicologo INT NOT NULL,
+  id_especialidad INT NOT NULL,
+  PRIMARY KEY (id_psicologo, id_especialidad),
+  CONSTRAINT fk_adicional_psicologo FOREIGN KEY (id_psicologo) REFERENCES psicologo (id_psicologo),
+  CONSTRAINT fk_adicional_especialidad FOREIGN KEY (id_especialidad) REFERENCES especialidad (id_especialidad)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE `horario` (
   `id_horario` int NOT NULL AUTO_INCREMENT,
   `activo` bit(1) NOT NULL,

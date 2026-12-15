@@ -767,3 +767,11 @@
 @media (max-width: 760px) {
     .campos-perfil, .preferencias-perfil { grid-template-columns: minmax(0, 1fr); }
 }
+
+.filtro-directorio { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-top: 1.5rem; }
+.filtro-directorio label { font-weight: 600; }
+.filtro-directorio select { width: min(100%, 24rem); border-color: #c8d9cf; }
+.filtro-directorio :focus-visible { outline: 3px solid #3e725e; outline-offset: 3px; }
+.otras-especialidades { display: flex; flex-wrap: wrap; gap: .4rem; }
+.otras-especialidades span { margin-top: .45rem; padding: .25rem .65rem; border-radius: .8rem; color: #315e4d; background: #edf4f0; font-size: .88rem; }
+.identidad > div, .otras-especialidades span { min-width: 0; overflow-wrap: anywhere; }

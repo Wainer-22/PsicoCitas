@@ -90,6 +90,19 @@
                 </select>
                 <div class="invalid-feedback" th:errors="*{idEspecialidad}"></div>
             </div>
+            <div class="col-12">
+                <fieldset class="opciones-especialidad">
+                    <legend>Especialidades adicionales</legend>
+                    <p class="ayuda">Selecciona las que quieras mostrar junto a la principal en el directorio.</p>
+                    <div class="opciones-extra">
+                        <label th:each="e : ${especialidades}">
+                            <input type="checkbox" class="form-check-input" th:field="*{adicionales}" th:value="${e.idEspecialidad}">
+                            <span th:text="${e.nombre}"></span>
+                        </label>
+                    </div>
+                    <div class="text-danger" th:errors="*{adicionales}"></div>
+                </fieldset>
+            </div>
             <div class="col-sm-6">
                 <label class="form-label" for="numeroColegiado">Número de colegiado</label>
                 <input class="form-control" th:field="*{numeroColegiado}" th:errorclass="is-invalid"

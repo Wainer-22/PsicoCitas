@@ -11,3 +11,15 @@ eliminarEspecialidad.addEventListener("show.bs.modal", evento => {
 eliminarEspecialidad.addEventListener("shown.bs.modal", () => {
     eliminarEspecialidad.querySelector("[data-bs-dismiss]").focus();
 });
+
+const asignacion = document.getElementById("asignacion");
+if (asignacion) {
+    asignacion.addEventListener("shown.bs.modal", () => {
+        asignacion.querySelector("input[type=checkbox]:enabled, [data-bs-dismiss]").focus();
+    });
+    asignacion.addEventListener("hidden.bs.modal", () => {
+        history.replaceState(null, "", asignacion.dataset.volver);
+        document.getElementById("asignar-" + asignacion.dataset.id).focus();
+    });
+    bootstrap.Modal.getOrCreateInstance(asignacion).show();
+}

@@ -3,6 +3,7 @@ package com.psicocitas.controller;
 import com.psicocitas.form.UsuarioForm;
 import com.psicocitas.service.administradorService;
 import com.psicocitas.service.usuarioService;
+import com.psicocitas.service.administradorService.Seleccion;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import java.util.UUID;
@@ -24,6 +25,8 @@ public class administradorController {
     private final usuarioService usuarioService;
     private final administradorService administracion;
 
+    private record Permiso(String token, Seleccion anterior) {}
+
     @GetMapping
     public String listar(Model model) {
         model.addAttribute("usuarios", usuarioService.getUsuarios());
@@ -32,21 +35,21 @@ public class administradorController {
 
     @GetMapping("/nuevo")
     public String nuevo(Model model, HttpSession sesion) {
-        return formulario(new UsuarioForm(), model, sesion);
+        return formulario(new UsuarioForm(), null, model, sesion);
     }
 
     @GetMapping("/{id}/editar")
     public String editar(@PathVariable Integer id, Model model, HttpSession sesion) {
-        return formulario(administracion.getFormulario(id), model, sesion);
+        var datos = administracion.getFormulario(id);
+        return formulario(datos, Seleccion.de(datos), model, sesion);
     }
 
-    private String formulario(UsuarioForm datos, Model model, HttpSession sesion) {
+    private String formulario(UsuarioForm datos, Seleccion anterior, Model model, HttpSession sesion) {
         String clave = "tokenUsuario:" + datos.getIdUsuario();
         synchronized (sesion) {
-            if (sesion.getAttribute(clave) == null) {
-                sesion.setAttribute(clave, UUID.randomUUID().toString());
-            }
-            model.addAttribute("tokenUsuario", sesion.getAttribute(clave));
+            var permiso = new Permiso(UUID.randomUUID().toString(), anterior);
+            sesion.setAttribute(clave, permiso);
+            model.addAttribute("tokenUsuario", permiso.token());
         }
         model.addAttribute("usuario", datos);
         model.addAttribute("edicion", datos.getIdUsuario() != null);
@@ -59,10 +62,12 @@ public class administradorController {
             @RequestParam(defaultValue = "") String tokenUsuario, HttpSession sesion,
             Model model, RedirectAttributes atributos) {
         String clave = "tokenUsuario:" + datos.getIdUsuario();
+        Seleccion anterior;
         synchronized (sesion) {
-            if (!tokenUsuario.equals(sesion.getAttribute(clave))) {
+            if (!(sesion.getAttribute(clave) instanceof Permiso permiso) || !tokenUsuario.equals(permiso.token())) {
                 throw new ResponseStatusException(HttpStatus.FORBIDDEN);
             }
+            anterior = permiso.anterior();
             sesion.removeAttribute(clave);
         }
         boolean edicion = datos.getIdUsuario() != null;
@@ -79,11 +84,14 @@ public class administradorController {
         if (!errores.hasErrors()) {
             try {
                 Integer actor = (Integer) sesion.getAttribute("idUsuario");
-                administracion.guardar(actor, datos);
+                administracion.guardar(actor, datos, anterior);
                 if (actor.equals(datos.getIdUsuario()) && !"ADMINISTRADOR".equals(datos.getRol())) {
                     return "redirect:/acceso/login?logout";
                 }
                 atributos.addFlashAttribute("mensaje", edicion ? "Cuenta actualizada correctamente." : "Cuenta creada correctamente.");
+                return "redirect:/administrador/usuarios";
+            } catch (IllegalStateException e) {
+                atributos.addFlashAttribute("error", e.getMessage());
                 return "redirect:/administrador/usuarios";
             } catch (IllegalArgumentException e) {
                 model.addAttribute("error", e.getMessage());
@@ -92,6 +100,6 @@ public class administradorController {
             }
         }
         datos.setContrasena("");
-        return formulario(datos, model, sesion);
+        return formulario(datos, anterior, model, sesion);
     }
 }

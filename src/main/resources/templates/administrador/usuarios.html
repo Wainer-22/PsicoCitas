@@ -8,6 +8,7 @@
         <h1>Usuarios</h1>
         <a class="btn btn-success" th:href="@{/administrador/usuarios/nuevo}">Crear usuario</a>
     </div>
+    <div th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}"></div>
     <div th:if="${mensaje}" class="alert alert-success" th:text="${mensaje}"></div>
     <div class="table-responsive bg-white rounded shadow-sm p-3">
         <table class="table align-middle cuentas"><thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Estado</th><th>Acciones</th></tr></thead>
