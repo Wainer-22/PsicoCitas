@@ -35,6 +35,7 @@ public class paciente implements Serializable {
 
     @NotBlank
     @Email
+    @Size(max = 120)
     @Column(unique = true, nullable = false)
     private String correo;
 
@@ -44,4 +45,11 @@ public class paciente implements Serializable {
 
     @Column(nullable = false)
     private boolean activo = true;
+
+    @Column(name = "canal_recordatorio", length = 10)
+    private String canalRecordatorio;
+
+    public String getCanalRecordatorio() {
+        return canalRecordatorio == null ? "CORREO" : canalRecordatorio;
+    }
 }

@@ -34,7 +34,8 @@ public class accesoController {
         return switch (cuenta.getRol()) {
             case "ADMINISTRADOR" -> "redirect:/administrador/usuarios";
             case "PSICOLOGO" -> "redirect:/psicologo/agenda";
-            default -> "redirect:/paciente/citas";
+            case "PACIENTE" -> "redirect:/paciente/inicio";
+            default -> "redirect:/acceso/login?error";
         };
     }
 

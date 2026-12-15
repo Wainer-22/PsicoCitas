@@ -1,216 +1,173 @@
-
 package com.psicocitas.controller;
 
-import com.psicocitas.domain.psicologo;
-import com.psicocitas.repository.psicologoRepository;
+import com.psicocitas.service.psicologoService;
 import com.psicocitas.service.reservaService;
-
 import jakarta.servlet.http.HttpSession;
-
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
-
 import lombok.RequiredArgsConstructor;
-
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.format.annotation.DateTimeFormat.ISO;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.SessionAttribute;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 @RequiredArgsConstructor
+@RequestMapping("/paciente/reservar")
 public class disponibilidadPacienteController {
 
     private final reservaService reservaService;
-    private final psicologoRepository psicologoRepository;
+    private final psicologoService psicologoService;
 
-    private static final ZoneId ZONA =
-            ZoneId.of("America/Costa_Rica");
+    private static final ZoneId ZONA = ZoneId.of("America/Costa_Rica");
+    private static final String VISTA = "paciente/reservar";
 
-    private static final DateTimeFormatter FORMATO_FECHA =
-            DateTimeFormatter.ISO_LOCAL_DATE;
-
-    private static final DateTimeFormatter FORMATO_HORA =
-            DateTimeFormatter.ofPattern("HH:mm");
-
-    @GetMapping("/paciente/reservar")
-    public String consultarDisponibilidad(
-
-            @RequestParam(required = false)
-            Integer idPsicologo,
-
-            @RequestParam(required = false)
-            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
-            LocalDate fecha,
-
-            Model model,
-            HttpSession session) {
-
-        Integer idUsuario =
-                (Integer) session.getAttribute("idUsuario");
-
-        if (idUsuario == null) {
-            return "redirect:/login";
-        }
-
-        reservaService.obtenerPaciente(idUsuario);
-
-        LocalDate hoy = LocalDate.now(ZONA);
-
-        if (fecha == null) {
-            fecha = hoy;
-        }
-
-        List<psicologo> profesionales =
-                psicologoRepository.findByActivoTrue()
-                        .stream()
-                        .filter(p -> p.getUsuario() != null)
-                        .filter(p -> p.getUsuario().isActivo())
-                        .filter(p -> "PSICOLOGO".equals(
-                                p.getUsuario().getRol()))
-                        .toList();
-
-        final Integer idSeleccionado = idPsicologo;
-
-        psicologo seleccionado = profesionales.stream()
-                .filter(p -> p.getIdPsicologo()
-                        .equals(idSeleccionado))
-                .findFirst()
-                .orElse(profesionales.isEmpty()
-                        ? null : profesionales.get(0));
-
-        List<String> horas = List.of();
-
-        if (seleccionado != null
-                && !fecha.isBefore(hoy)) {
-
-            horas = reservaService.consultarHoras(
-                            seleccionado.getIdPsicologo(),
-                            fecha)
-                    .stream()
-                    .map(h -> h.format(FORMATO_HORA))
-                    .toList();
-        }
-
-        String nombrePsicologo = seleccionado == null
-                ? "Sin profesionales disponibles"
-                : seleccionado.getUsuario().getNombre()
-                + " "
-                + seleccionado.getUsuario().getApellidos();
-
-        String tokenReserva;
-
-        synchronized (session) {
-
-            tokenReserva = (String)
-                    session.getAttribute("tokenReserva");
-
-            if (tokenReserva == null) {
-
-                tokenReserva = UUID.randomUUID().toString();
-
-                session.setAttribute(
-                        "tokenReserva",
-                        tokenReserva);
-            }
-        }
-
-        model.addAttribute("tokenReserva", tokenReserva);
-        model.addAttribute("psicologos", profesionales);
-
-        model.addAttribute(
-                "idPsicologo",
-                seleccionado == null
-                        ? null : seleccionado.getIdPsicologo());
-
-        model.addAttribute(
-                "nombrePsicologo", nombrePsicologo);
-
-        model.addAttribute("fecha", fecha);
-        model.addAttribute("fechaMinima", hoy);
-        model.addAttribute("horas", horas);
-
-        return "paciente/reservar";
+    @ModelAttribute
+    public void preparar(@SessionAttribute Integer idUsuario, Model model) {
+        var paciente = reservaService.obtenerPaciente(idUsuario);
+        model.addAttribute("idPaciente", paciente.getIdPaciente());
+        model.addAttribute("idioma", Locale.forLanguageTag("es-CR"));
+        model.addAttribute("pasos", List.of("Fecha", "Horario", "Revisión", "Confirmación"));
     }
 
-    @PostMapping("/paciente/reservar/confirmar")
-    public String confirmarReserva(
+    @GetMapping
+    public String consultarDisponibilidad(@RequestParam(required = false) Integer idPsicologo,
+            @RequestParam(required = false) @DateTimeFormat(iso = ISO.DATE) LocalDate fecha,
+            Model model, RedirectAttributes atributos) {
+        var hoy = LocalDate.now(ZONA);
+        var inicio = fecha == null || fecha.isBefore(hoy) ? hoy : fecha;
+        var profesionales = psicologoService.getPsicologosActivos();
+        var profesional = profesionales.stream()
+                .filter(p -> idPsicologo == null || idPsicologo.equals(p.getIdPsicologo()))
+                .findFirst().orElse(null);
+        if (idPsicologo != null && profesional == null) {
+            return profesionalInactivo(atributos);
+        }
+        if (profesional != null) {
+            model.addAttribute("dias", reservaService.consultarPeriodo(profesional.getIdPsicologo(), inicio));
+        }
+        model.addAttribute("paso", 1);
+        model.addAttribute("psicologos", profesionales);
+        model.addAttribute("profesional", profesional);
+        model.addAttribute("fecha", inicio);
+        model.addAttribute("hoy", hoy);
+        model.addAttribute("anterior", inicio.minusDays(8).isBefore(hoy) ? hoy : inicio.minusDays(8));
+        model.addAttribute("siguiente", inicio.plusDays(8));
+        return VISTA;
+    }
 
+    @GetMapping("/horarios")
+    public String horarios(@RequestParam Integer idPsicologo,
+            @RequestParam @DateTimeFormat(iso = ISO.DATE) LocalDate fecha,
+            @RequestParam(required = false) @DateTimeFormat(iso = ISO.TIME) LocalTime hora,
+            @RequestParam(required = false) String modalidad,
+            Model model, RedirectAttributes atributos) {
+        var profesional = psicologoService.getPsicologoActivo(idPsicologo);
+        if (profesional.isEmpty()) {
+            return profesionalInactivo(atributos);
+        }
+        var horas = reservaService.consultarHoras(idPsicologo, fecha);
+        model.addAttribute("paso", 2);
+        model.addAttribute("profesional", profesional.get());
+        model.addAttribute("fecha", fecha);
+        model.addAttribute("horas", horas);
+        model.addAttribute("hora", hora);
+        model.addAttribute("modalidad", modalidad);
+        return VISTA;
+    }
+
+    @GetMapping("/resumen")
+    public String resumen(@RequestParam Integer idPsicologo,
+            @RequestParam @DateTimeFormat(iso = ISO.DATE) LocalDate fecha,
+            @RequestParam @DateTimeFormat(iso = ISO.TIME) LocalTime hora,
+            @RequestParam String modalidad, HttpSession sesion, Model model,
+            RedirectAttributes atributos) {
+        var profesional = psicologoService.getPsicologoActivo(idPsicologo);
+        if (profesional.isEmpty()) {
+            return profesionalInactivo(atributos);
+        }
+        if (!reservaService.consultarHoras(idPsicologo, fecha).contains(hora)) {
+            return volverAHorarios(atributos, idPsicologo, fecha, modalidad,
+                    "Ese horario ya no está disponible. Elige otra hora o cambia la fecha.");
+        }
+        if (!"VIRTUAL".equals(modalidad) && !"PRESENCIAL".equals(modalidad)) {
+            return volverAHorarios(atributos, idPsicologo, fecha, modalidad, "Elige una modalidad válida.");
+        }
+        synchronized (sesion) {
+            if (sesion.getAttribute("tokenReserva") == null) {
+                sesion.setAttribute("tokenReserva", UUID.randomUUID().toString());
+            }
+            model.addAttribute("tokenReserva", sesion.getAttribute("tokenReserva"));
+        }
+        model.addAttribute("paso", 3);
+        model.addAttribute("profesional", profesional.get());
+        model.addAttribute("fecha", fecha);
+        model.addAttribute("hora", hora);
+        model.addAttribute("modalidad", modalidad);
+        return VISTA;
+    }
+
+    @PostMapping("/confirmar")
+    public String confirmarReserva(@SessionAttribute Integer idUsuario,
             @RequestParam Integer idPsicologo,
-
-            @RequestParam
-            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
-            LocalDate fecha,
-
-            @RequestParam
-            @DateTimeFormat(iso = DateTimeFormat.ISO.TIME)
-            LocalTime hora,
-
+            @RequestParam @DateTimeFormat(iso = ISO.DATE) LocalDate fecha,
+            @RequestParam @DateTimeFormat(iso = ISO.TIME) LocalTime hora,
             @RequestParam String modalidad,
-
-            @RequestParam(required = false)
-            String tokenReserva,
-
-            HttpSession session,
-            RedirectAttributes redirectAttributes) {
-
-        Integer idUsuario =
-                (Integer) session.getAttribute("idUsuario");
-
-        if (idUsuario == null) {
-            return "redirect:/login";
+            @RequestParam(required = false) String tokenReserva,
+            HttpSession sesion, RedirectAttributes atributos) {
+        synchronized (sesion) {
+            if (tokenReserva == null || !tokenReserva.equals(sesion.getAttribute("tokenReserva"))) {
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Solicitud no autorizada");
+            }
+            sesion.removeAttribute("tokenReserva");
         }
-
-        String tokenSesion = (String)
-                session.getAttribute("tokenReserva");
-
-        if (tokenSesion == null
-                || !tokenSesion.equals(tokenReserva)) {
-
-            throw new ResponseStatusException(
-                    HttpStatus.FORBIDDEN,
-                    "Solicitud no autorizada");
-        }
-
         try {
-
-            reservaService.reservar(
-                    idUsuario,
-                    idPsicologo,
-                    fecha,
-                    hora,
-                    modalidad);
-
-            redirectAttributes.addFlashAttribute(
-                    "mensaje",
-                    "Tu cita fue reservada correctamente");
-
-            return "redirect:/paciente/citas";
-
+            var cita = reservaService.reservar(idUsuario, idPsicologo, fecha, hora, modalidad);
+            atributos.addFlashAttribute("idReserva", cita.getIdCita());
+            return "redirect:/paciente/reservar/resultado";
         } catch (IllegalArgumentException e) {
-
-            redirectAttributes.addFlashAttribute(
-                    "error",
-                    e.getMessage());
-
-            redirectAttributes.addAttribute(
-                    "idPsicologo",
-                    idPsicologo);
-
-            redirectAttributes.addAttribute(
-                    "fecha",
-                    fecha.format(FORMATO_FECHA));
-
-            return "redirect:/paciente/reservar";
+            return volverAHorarios(atributos, idPsicologo, fecha, modalidad, e.getMessage());
         }
+    }
+
+    @GetMapping("/resultado")
+    public String resultado(Model model, RedirectAttributes atributos) {
+        if (!(model.getAttribute("idReserva") instanceof Integer idReserva)) {
+            return "redirect:/paciente/citas";
+        }
+        var cita = reservaService.getCitaPaciente(idReserva, (Integer) model.getAttribute("idPaciente"));
+        model.addAttribute("paso", 4);
+        model.addAttribute("profesional", cita.getPsicologo());
+        model.addAttribute("fecha", cita.getFecha());
+        model.addAttribute("hora", cita.getHora());
+        model.addAttribute("modalidad", cita.getModalidad());
+        return VISTA;
+    }
+
+    private String profesionalInactivo(RedirectAttributes atributos) {
+        atributos.addFlashAttribute("error", "El profesional solicitado no está disponible.");
+        return "redirect:/paciente/psicologos";
+    }
+
+    private String volverAHorarios(RedirectAttributes atributos, Integer idPsicologo,
+            LocalDate fecha, String modalidad, String error) {
+        atributos.addFlashAttribute("error", error);
+        atributos.addAttribute("idPsicologo", idPsicologo);
+        atributos.addAttribute("fecha", fecha.toString());
+        atributos.addAttribute("modalidad", modalidad);
+        return "redirect:/paciente/reservar/horarios";
     }
 }

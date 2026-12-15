@@ -598,6 +598,18 @@
 
 # &#x20; y reprogramación.
 
+### Pruebas automatizadas de reserva
+
+Con Java 21, ejecuta `mvn test -Dtest=ReservaCitaTests` desde la raíz.
+Las pruebas usan MockMvc y H2 en memoria con los profesionales del perfil
+`demo`. No requieren una instancia de MySQL.
+
+- La confirmación exige el token del resumen de la misma sesión. Si falta,
+  es incorrecto, pertenece a otra sesión o ya se usó, responde con HTTP 403.
+- Un paciente no puede reservar ni reprogramar una cita que se cruce con
+  otra activa, aunque los profesionales sean distintos. Se permiten citas
+  contiguas y las canceladas dejan libre el intervalo.
+
 # 
 
 # \### Auditoría y transacciones

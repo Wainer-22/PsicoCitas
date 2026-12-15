@@ -56,6 +56,16 @@ public class horarioService {
                         idPsicologo);
     }
 
+    @Transactional(readOnly = true)
+    public List<horario> getHorariosActivos(Integer idPsicologo) {
+        var horarios = getHorarios(idPsicologo);
+        return DIAS.stream()
+                .flatMap(dia -> horarios.stream().filter(h -> dia.equalsIgnoreCase(h.getDiaSemana())))
+                .filter(h -> h.isActivo() && h.getHoraInicio() != null && h.getHoraFin() != null)
+                .filter(h -> h.getHoraInicio().isBefore(h.getHoraFin()))
+                .toList();
+    }
+
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public void guardarHorarios(
             List<horario> horarios,

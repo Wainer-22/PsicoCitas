@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Profesionales de psicología · PsicoCitas</title>
+    <link rel="stylesheet" th:href="@{/css/paciente.css}">
+</head>
+<body class="inicio-paciente">
+    <header th:replace="~{paciente/fragmentos :: encabezado('psicologos')}"></header>
+    <main class="panel">
+        <h1>Profesionales de psicología</h1>
+        <p>Conoce a los profesionales y consulta sus horarios de atención.</p>
+        <section th:replace="~{paciente/fragmentos :: directorio}"></section>
+    </main>
+</body>
+</html>

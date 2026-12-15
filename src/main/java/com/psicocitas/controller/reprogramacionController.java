@@ -1,202 +1,95 @@
-
 package com.psicocitas.controller;
 
-import com.psicocitas.domain.cita;
-import com.psicocitas.repository.psicologoRepository;
 import com.psicocitas.service.reprogramacionService;
 import com.psicocitas.service.reservaService;
-
 import jakarta.servlet.http.HttpSession;
-
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
-import java.util.List;
-import java.util.UUID;
-
+import java.util.Locale;
 import lombok.RequiredArgsConstructor;
-
+import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.format.annotation.DateTimeFormat.ISO;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.http.HttpStatus;
-import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.bind.annotation.SessionAttribute;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 @RequiredArgsConstructor
+@RequestMapping("/paciente/citas/reprogramar")
 public class reprogramacionController {
 
     private final reprogramacionService reprogramacionService;
     private final reservaService reservaService;
-    private final psicologoRepository psicologoRepository;
 
-    private static final ZoneId ZONA =
-            ZoneId.of("America/Costa_Rica");
-
-    private static final DateTimeFormatter FORMATO_HORA =
-            DateTimeFormatter.ofPattern("HH:mm");
-
-    @GetMapping("/paciente/citas/reprogramar")
-    public String mostrarFormulario(
-
-            @RequestParam Integer idCita,
-
-            @RequestParam(required = false)
-            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
-            LocalDate fecha,
-
-            HttpSession session,
-            Model model,
-            RedirectAttributes redirectAttributes) {
-
-        Integer idUsuario =
-                (Integer) session.getAttribute("idUsuario");
-
-        if (idUsuario == null) {
-
-            return "redirect:/login";
-        }
-
-        cita citaActual;
-
+    @GetMapping
+    public String mostrarFormulario(@SessionAttribute Integer idUsuario, @RequestParam Integer idCita,
+            @RequestParam(required = false) @DateTimeFormat(iso = ISO.DATE) LocalDate fecha,
+            @RequestParam(required = false) @DateTimeFormat(iso = ISO.DATE) LocalDate desde,
+            HttpSession sesion, Model model, RedirectAttributes atributos) {
         try {
-
-            citaActual = reprogramacionService.obtenerCita(
-                    idUsuario,
-                    idCita);
-
+            var actual = reprogramacionService.obtenerCita(idUsuario, idCita);
+            var hoy = LocalDate.now(ZoneId.of("America/Costa_Rica"));
+            if (fecha == null) {
+                fecha = desde == null ? actual.getFecha() : desde;
+            }
+            if (fecha.isBefore(hoy)) {
+                fecha = hoy;
+            }
+            if (desde == null || desde.isBefore(hoy) || fecha.isBefore(desde) || fecha.isAfter(desde.plusDays(7))) {
+                desde = fecha;
+            }
+            var profesional = actual.getIdPsicologo();
+            model.addAttribute("cita", actual);
+            model.addAttribute("idioma", Locale.forLanguageTag("es-CR"));
+            model.addAttribute("hoy", hoy);
+            model.addAttribute("fecha", fecha);
+            model.addAttribute("desde", desde);
+            model.addAttribute("anterior", desde.minusDays(8).isBefore(hoy) ? hoy : desde.minusDays(8));
+            model.addAttribute("siguiente", desde.plusDays(8));
+            model.addAttribute("dias", reservaService.consultarPeriodo(profesional, desde));
+            model.addAttribute("horas", reservaService.consultarHoras(profesional, fecha));
+            model.addAttribute("tokenReprogramar", TokenCita.emitir(sesion, "reprogramar", actual));
+            return "paciente/reprogramar";
         } catch (IllegalArgumentException e) {
-
-            redirectAttributes.addFlashAttribute(
-                    "error", e.getMessage());
-
+            atributos.addFlashAttribute("error", e.getMessage());
             return "redirect:/paciente/citas";
         }
-
-        LocalDate hoy = LocalDate.now(ZONA);
-
-        if (fecha == null) {
-
-            fecha = citaActual.getFecha();
-        }
-
-        String nombrePsicologo = psicologoRepository
-                .findById(citaActual.getIdPsicologo())
-                .map(p -> p.getUsuario().getNombre()
-                        + " "
-                        + p.getUsuario().getApellidos())
-                .orElse("Profesional no disponible");
-
-        List<String> horas = reservaService
-                .consultarHoras(
-                        citaActual.getIdPsicologo(),
-                        fecha)
-                .stream()
-                .map(h -> h.format(FORMATO_HORA))
-                .toList();
-
-        String tokenReprogramar;
-
-        synchronized (session) {
-
-            tokenReprogramar = (String)
-                    session.getAttribute("tokenReprogramar");
-
-            if (tokenReprogramar == null) {
-
-                tokenReprogramar =
-                        UUID.randomUUID().toString();
-
-                session.setAttribute(
-                        "tokenReprogramar",
-                        tokenReprogramar);
-            }
-        }
-
-        model.addAttribute("citaActual", citaActual);
-        model.addAttribute("nombrePsicologo", nombrePsicologo);
-        model.addAttribute("fecha", fecha);
-        model.addAttribute("fechaMinima", hoy);
-        model.addAttribute("horas", horas);
-        model.addAttribute("tokenReprogramar", tokenReprogramar);
-
-        return "paciente/reprogramar";
     }
 
-    @PostMapping("/paciente/citas/reprogramar/confirmar")
-    public String confirmarReprogramacion(
-
-            @RequestParam Integer idCita,
-
-            @RequestParam
-            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
-            LocalDate fecha,
-
-            @RequestParam
-            @DateTimeFormat(iso = DateTimeFormat.ISO.TIME)
-            LocalTime hora,
-
-            @RequestParam(required = false)
-            String tokenReprogramar,
-
-            HttpSession session,
-
-            RedirectAttributes redirectAttributes) {
-
-        Integer idUsuario =
-                (Integer) session.getAttribute("idUsuario");
-
-        if (idUsuario == null) {
-
-            return "redirect:/login";
-        }
-
-        String tokenSesion = (String)
-                session.getAttribute("tokenReprogramar");
-
-        if (tokenSesion == null
-                || !tokenSesion.equals(tokenReprogramar)) {
-
-            throw new ResponseStatusException(
-                    HttpStatus.FORBIDDEN,
-                    "Solicitud no autorizada");
-        }
-
+    @PostMapping("/confirmar")
+    public String confirmarReprogramacion(@SessionAttribute Integer idUsuario, @RequestParam Integer idCita,
+            @RequestParam @DateTimeFormat(iso = ISO.DATE) LocalDate fecha,
+            @RequestParam @DateTimeFormat(iso = ISO.TIME) LocalTime hora,
+            @RequestParam(required = false) String tokenReprogramar,
+            HttpSession sesion, RedirectAttributes atributos) {
+        var original = TokenCita.consumir(sesion, "reprogramar", idCita, tokenReprogramar);
         try {
-
-            reprogramacionService.reprogramar(
-                    idUsuario,
-                    idCita,
-                    fecha,
-                    hora);
-
-            redirectAttributes.addFlashAttribute(
-                    "mensaje",
-                    "Tu cita fue reprogramada correctamente");
-
-            return "redirect:/paciente/citas";
-
+            reprogramacionService.reprogramar(idUsuario, idCita, original, fecha, hora);
+            atributos.addFlashAttribute("idReprogramada", idCita);
+            return "redirect:/paciente/citas/reprogramar/resultado";
         } catch (IllegalArgumentException e) {
-
-            redirectAttributes.addFlashAttribute(
-                    "error",
-                    e.getMessage());
-
-            redirectAttributes.addAttribute(
-                    "idCita",
-                    idCita);
-
-            redirectAttributes.addAttribute(
-                    "fecha",
-                    fecha.format(
-                            DateTimeFormatter.ISO_LOCAL_DATE));
-
+            atributos.addFlashAttribute("error", e.getMessage());
+            atributos.addAttribute("idCita", idCita);
+            atributos.addAttribute("fecha", fecha.toString());
             return "redirect:/paciente/citas/reprogramar";
         }
+    }
+
+    @GetMapping("/resultado")
+    public String resultado(@SessionAttribute Integer idUsuario, Model model, RedirectAttributes atributos) {
+        if (!(model.getAttribute("idReprogramada") instanceof Integer idCita)) {
+            return "redirect:/paciente/citas";
+        }
+        var paciente = reservaService.obtenerPaciente(idUsuario);
+        var actual = reservaService.getCitaPaciente(idCita, paciente.getIdPaciente());
+        model.addAttribute("cita", actual);
+        model.addAttribute("resultado", true);
+        return "paciente/reprogramar";
     }
 }
