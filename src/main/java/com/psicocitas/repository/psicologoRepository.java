@@ -18,6 +18,18 @@ public interface psicologoRepository
 
     List<psicologo> findByActivoTrue();
 
+    record ProfesionalReporte(Integer id, String nombre, boolean activo) {}
+
+    @Query("""
+            select p.idPsicologo, concat(u.nombre, ' ', u.apellidos),
+                   case when p.activo = true and u.activo = true and u.rol = 'PSICOLOGO' then true else false end
+            from psicologo p join p.usuario u
+            where (p.activo = true and u.activo = true and u.rol = 'PSICOLOGO')
+               or exists (select c.idCita from cita c where c.idPsicologo = p.idPsicologo)
+            order by u.nombre, u.apellidos, p.idPsicologo
+            """)
+    List<ProfesionalReporte> paraReporte();
+
     Optional<psicologo> findByUsuario_IdUsuario(
             Integer idUsuario);
 

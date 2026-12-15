@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{general/fragmentos :: head('Reportes de citas', 'administrador', 'reportes')}"></head>
+<body class="pagina-reporte">
+<div class="container py-4">
+    <header th:replace="~{administrador/fragmentos :: encabezado('reportes')}"></header>
+    <main class="panel-admin">
+        <p class="seccion-admin mb-1">Administración</p>
+        <h1 class="mb-4">Reportes de citas</h1>
+        <form id="filtros" class="tarjeta p-3 p-md-4 mb-4" method="get"
+              th:action="@{/administrador/reportes}" th:object="${filtros}">
+            <h2>Filtros del reporte</h2>
+            <p th:if="${error}" role="alert" class="alert alert-danger" th:text="${error}"></p>
+            <div class="row g-3">
+                <div class="col-sm-6 col-lg-3">
+                    <label for="inicio" class="form-label">Fecha inicial</label>
+                    <input class="form-control" type="date" th:field="*{inicio}">
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <label for="fin" class="form-label">Fecha final</label>
+                    <input class="form-control" type="date" th:field="*{fin}">
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <label for="idPsicologo" class="form-label">Psicólogo</label>
+                    <select class="form-select" th:field="*{idPsicologo}">
+                        <option value="">Todos los profesionales</option>
+                        <option th:each="p : ${profesionales}" th:value="${p.id}"
+                                th:text="${p.nombre + (p.activo ? '' : ' (inactivo)')}"></option>
+                    </select>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <label for="estado" class="form-label">Estado</label>
+                    <select class="form-select" th:field="*{estado}">
+                        <option value="">Todos los estados</option>
+                        <option th:each="e : ${estados}" th:value="${e.codigo}" th:text="${e.nombre}"></option>
+                    </select>
+                </div>
+            </div>
+            <div class="acciones d-flex gap-2 flex-wrap mt-4">
+                <button type="submit" class="btn btn-success">Generar reporte</button>
+                <a class="btn btn-outline-secondary" th:href="@{/administrador/reportes}">Limpiar filtros</a>
+                <button type="button" id="exportar" class="btn btn-outline-success ms-sm-auto"
+                        data-bs-toggle="modal" data-bs-target="#opcionesReporte"
+                        th:disabled="${reporte == null or reporte.filas.isEmpty()}">Exportar reporte</button>
+            </div>
+        </form>
+        <p id="cambios" role="status" class="alert alert-warning" hidden>Genera el reporte de nuevo para aplicar los cambios y exportar.</p>
+        <div id="resultado" th:if="${reporte != null}">
+            <div class="resumen-filtros ayuda mb-3">
+                <span th:text="|Generado el ${#temporals.format(reporte.generado, 'dd/MM/yyyy HH:mm')} (Costa Rica)|"></span>
+                <span th:text="${filtros.inicio == null ? 'Sin fecha inicial' : 'Desde ' + #temporals.format(filtros.inicio, 'dd/MM/yyyy')}"></span>
+                <span th:text="${filtros.fin == null ? 'Sin fecha final' : 'Hasta ' + #temporals.format(filtros.fin, 'dd/MM/yyyy')}"></span>
+                <span th:text="${reporte.profesional}"></span>
+                <span th:text="${reporte.estado}"></span>
+            </div>
+            <dl class="indicadores" aria-label="Totales del reporte">
+                <div><dt>Total de citas</dt><dd th:text="${reporte.filas.size()}"></dd></div>
+                <div th:each="e : ${estados}">
+                    <dt th:text="${e.plural}"></dt>
+                    <dd th:text="${reporte.totales[e.codigo]}"></dd>
+                </div>
+            </dl>
+            <section class="tarjeta p-3 p-md-4">
+                <h2 id="detalle">Detalle del reporte</h2>
+                <p th:if="${reporte.filas.isEmpty()}" class="ayuda mb-0">No hay citas para los filtros seleccionados.</p>
+                <table th:unless="${reporte.filas.isEmpty()}" id="citasReporte" class="table align-middle mb-0" aria-labelledby="detalle">
+                    <thead><tr><th>Fecha</th><th>Hora</th><th>Paciente</th><th>Psicólogo</th><th>Estado</th></tr></thead>
+                    <tbody>
+                    <tr th:each="c : ${reporte.filas}">
+                        <td data-label="Fecha" th:text="${#temporals.format(c.fecha, 'dd/MM/yyyy')}"></td>
+                        <td data-label="Hora" th:text="${#temporals.format(c.hora, 'HH:mm')}"></td>
+                        <td data-label="Paciente" th:text="${c.paciente}"></td>
+                        <td data-label="Psicólogo" th:text="${c.profesional}"></td>
+                        <td data-label="Estado"><span class="estado" th:classappend="${c.estado}"
+                            th:text="${c.estado == 'COMPLETADA' ? 'Realizada' : #strings.capitalize(#strings.toLowerCase(c.estado))}"></span></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </section>
+        </div>
+    </main>
+</div>
+<div th:if="${reporte != null and !reporte.filas.isEmpty()}" class="modal fade" id="opcionesReporte"
+     tabindex="-1" aria-labelledby="tituloExportar" aria-describedby="cantidad" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 p-4">
+            <h2 id="tituloExportar" class="h4">Exportar reporte de citas</h2>
+            <p id="cantidad" class="ayuda" th:text="${reporte.filas.size() == 1 ? 'El reporte incluye una cita.' : 'El reporte incluye ' + reporte.filas.size() + ' citas.'}"></p>
+            <div class="d-grid gap-2">
+                <button type="button" class="btn btn-success" id="csv">Descargar CSV</button>
+                <button type="button" class="btn btn-outline-success" id="imprimir">Imprimir o guardar como PDF</button>
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

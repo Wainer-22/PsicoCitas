@@ -5,6 +5,7 @@ import com.psicocitas.domain.cita;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.Lock;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import org.springframework.data.domain.Pageable;
 import java.util.List;
 import java.util.Set;
@@ -31,6 +32,21 @@ public interface citaRepository
             from cita c
             """)
     Totales totalesPanel();
+
+    record FilaReporte(LocalDate fecha, LocalTime hora, String paciente, String profesional, String estado) {}
+
+    @Query("""
+            select c.fecha, c.hora, concat(p.nombre, ' ', p.apellidos),
+                   concat(u.nombre, ' ', u.apellidos), c.estado
+            from cita c join c.paciente p join c.psicologo.usuario u
+            where (:inicio is null or c.fecha >= :inicio)
+              and (:fin is null or c.fecha <= :fin)
+              and (:idPsicologo is null or c.idPsicologo = :idPsicologo)
+              and (:estado is null or c.estado = :estado)
+            order by c.fecha desc, c.hora desc, c.idCita desc
+            """)
+    List<FilaReporte> consultarReporte(@Param("inicio") LocalDate inicio, @Param("fin") LocalDate fin,
+            @Param("idPsicologo") Integer idPsicologo, @Param("estado") String estado);
 
     record CitaReciente(LocalDate fecha, String paciente, String profesional, String estado) {}
 

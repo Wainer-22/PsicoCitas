@@ -49,9 +49,9 @@ legend { padding-top: 1.25rem; font-size: 1.45rem; }
 .accesos a:hover { background: #dcece2; }
 .accesos div { flex-wrap: wrap; color: #596f67; }
 .accesos small { font-size: .78rem; }
-.recientes .estado { display: inline-block; background: #edf4f0; color: #315e4d; font-size: .87rem; font-weight: 600; padding: .25rem .65rem; border-radius: 1rem; }
-.recientes .CANCELADA, .recientes .INASISTENCIA { background: #fcf0ec; color: #893e31; }
-.recientes .PROGRAMADA, .recientes .REPROGRAMADA { background: #fcf3dc; color: #72541d; }
+:is(.recientes, #citasReporte) .estado { display: inline-block; background: #edf4f0; color: #315e4d; font-size: .87rem; font-weight: 600; padding: .25rem .65rem; border-radius: 1rem; }
+:is(.recientes, #citasReporte) .CANCELADA, :is(.recientes, #citasReporte) .INASISTENCIA { background: #fcf0ec; color: #893e31; }
+:is(.recientes, #citasReporte) .PROGRAMADA, :is(.recientes, #citasReporte) .REPROGRAMADA { background: #fcf3dc; color: #72541d; }
 @media (max-width: 991px) {
     .recientes td[data-label] { grid-template-columns: 5.5rem 1fr; }
     .indicadores { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
@@ -96,3 +96,51 @@ legend { padding-top: 1.25rem; font-size: 1.45rem; }
 .opciones-especialidad label:has(:checked) { background: #edf4f0; }
 .opciones-especialidad input:checked { background-color: #3e725e; border-color: #3e725e; }
 .opciones-especialidad input:focus-visible { outline: 3px solid #3e725e; outline-offset: 3px; }
+
+/* Reporte de citas */
+.resumen-filtros { display: flex; flex-wrap: wrap; gap: .3rem 0; font-size: .9rem; overflow-wrap: anywhere; }
+.resumen-filtros span:not(:last-child)::after { content: "·"; margin: 0 .6rem; }
+.pagina-reporte .indicadores { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .65rem; }
+.pagina-reporte .indicadores div { padding: .95rem .75rem; text-align: center; }
+.pagina-reporte .indicadores dt { font-size: .87rem; }
+.pagina-reporte .indicadores dd { font-size: 2rem; }
+.pagina-reporte .indicadores div:first-child { background: #315e4d; color: white; }
+.pagina-reporte .indicadores div:first-child dt { color: white; }
+.pagina-reporte .indicadores div:nth-child(4) { background: white; color: #203e35; }
+.pagina-reporte .indicadores div:nth-child(4) dt { color: #596f67; }
+#citasReporte { --bs-table-color: #203e35; --bs-table-border-color: #c8d9cf; }
+#citasReporte thead { --bs-table-bg: #edf4f0; }
+#citasReporte td { overflow-wrap: anywhere; padding-block: .8rem; }
+#citasReporte td:nth-child(-n+2) { white-space: nowrap; }
+@media screen and (max-width: 1199px) {
+    .pagina-reporte .indicadores { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media screen and (max-width: 767px) {
+    .pagina-reporte .indicadores { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pagina-reporte .indicadores div:first-child { grid-column: 1 / -1; }
+    #citasReporte, #citasReporte tbody, #citasReporte tr { display: block; }
+    #citasReporte thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+    #citasReporte tr { border-top: 1px solid #c8d9cf; padding: .65rem 0; }
+    #citasReporte td { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); justify-items: start; border: 0; padding: .3rem 0; }
+    #citasReporte td::before { content: attr(data-label); color: #596f67; }
+}
+@media print {
+    @page { size: A4; margin: 14mm; }
+    .pagina-reporte { background: white; color: #203e35; print-color-adjust: exact; font-size: 10pt; }
+    .pagina-reporte .container { max-width: none; padding: 0 !important; }
+    .pagina-reporte .cabecera-admin { padding-bottom: 2mm; margin-bottom: 4mm; }
+    .pagina-reporte .cabecera-admin nav, .pagina-reporte form, .pagina-reporte .modal,
+    .pagina-reporte .modal-backdrop, .pagina-reporte .seccion-admin { display: none !important; }
+    .pagina-reporte h1 { font-size: 21pt; margin-bottom: 3mm !important; }
+    .pagina-reporte h2 { font-size: 14pt; break-after: avoid; margin-bottom: 2mm; }
+    .pagina-reporte .resumen-filtros { font-size: 9pt; }
+    .pagina-reporte .tarjeta { box-shadow: none; border: none; padding: 0 !important; }
+    .pagina-reporte .indicadores { gap: 1mm; margin-bottom: 5mm; }
+    .pagina-reporte .indicadores div { padding: 2mm 0; border-radius: 2mm; }
+    .pagina-reporte .indicadores dt { font-size: 7.5pt; }
+    .pagina-reporte .indicadores dd { font-size: 14pt; }
+    #citasReporte thead { display: table-header-group; }
+    #citasReporte tr { break-inside: avoid; }
+    #citasReporte td, #citasReporte th { padding: 2mm 1.5mm; }
+    #citasReporte .estado { font-size: 9pt; padding: 0; background: transparent; }
+}
