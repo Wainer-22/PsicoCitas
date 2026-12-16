@@ -23,6 +23,7 @@
                 <a th:href="@{/administrador/reportes}" th:attr="aria-current=${actual == 'reportes' ? 'page' : null}">Reportes</a>
             </nav>
             <form class="mt-3 mt-lg-0" th:action="@{/acceso/logout}" method="post">
+                <input type="hidden" name="tokenSalida" th:value="${session.tokenSalida}">
                 <button type="submit" class="btn btn-outline-secondary">Cerrar sesión</button>
             </form>
         </div>

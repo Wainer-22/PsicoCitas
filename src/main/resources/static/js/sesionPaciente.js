@@ -8,16 +8,3 @@ if (resultadoCita?.showModal) {
         resultadoCita.querySelector("a").focus();
     }, { once: true });
 }
-
-// Al volver desde el historial, comprobar la sesión antes de mostrar los datos.
-window.addEventListener("pagehide", (evento) => {
-    if (evento.persisted) {
-        document.body.hidden = true;
-    }
-});
-
-window.addEventListener("pageshow", (evento) => {
-    if (evento.persisted) {
-        window.location.reload();
-    }
-});

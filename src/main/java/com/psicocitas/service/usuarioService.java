@@ -4,6 +4,7 @@ package com.psicocitas.service;
 import com.psicocitas.domain.usuario;
 import com.psicocitas.repository.usuarioRepository;
 import com.psicocitas.repository.pacienteRepository;
+import com.psicocitas.repository.psicologoRepository;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -15,6 +16,7 @@ public class usuarioService {
 
     private final usuarioRepository usuarioRepository;
     private final pacienteRepository pacienteRepository;
+    private final psicologoRepository psicologoRepository;
 
     @Transactional(readOnly = true)
     public List<usuario> getUsuarios() {
@@ -118,12 +120,28 @@ public class usuarioService {
     @Transactional(readOnly = true)
     public usuario autenticar(String correo, String contrasena) {
 
-        return usuarioRepository.findByCorreoIgnoreCase(correo.trim())
+        if (correo == null || correo.isBlank() || contrasena == null || contrasena.isBlank()) {
+            return null;
+        }
+        return usuarioRepository.findByCorreoIgnoreCase(correo.strip())
                 .filter(usuario::isActivo)
                 .filter(cuenta -> verificarContrasena(
                         contrasena,
                         cuenta.getContrasena()))
+                .filter(this::perfilHabilitado)
                 .orElse(null);
+    }
+
+    @Transactional(readOnly = true)
+    public boolean perfilHabilitado(usuario cuenta) {
+        return switch (cuenta.getRol()) {
+            case "PACIENTE" -> pacienteRepository.findByUsuario_IdUsuario(cuenta.getIdUsuario())
+                    .filter(perfil -> perfil.isActivo()).isPresent();
+            case "PSICOLOGO" -> psicologoRepository.findByUsuario_IdUsuario(cuenta.getIdUsuario())
+                    .filter(perfil -> perfil.isActivo()).isPresent();
+            case "ADMINISTRADOR" -> true;
+            default -> false;
+        };
     }
 
     boolean correoEnUso(String correo, Integer idUsuario) {

@@ -73,9 +73,7 @@ public class accesoConfig implements WebMvcConfigurer {
             String rolRequerido = ruta.startsWith("/administrador/") ? "ADMINISTRADOR"
                     : ruta.startsWith("/psicologo/") ? "PSICOLOGO"
                     : ruta.startsWith("/paciente/") ? "PACIENTE" : null;
-            if (rolRequerido != null) {
-                response.setHeader("Cache-Control", "no-store");
-            }
+            response.setHeader("Cache-Control", "no-store");
             HttpSession sesion = request.getSession(false);
             Object idUsuario = sesion == null ? null : sesion.getAttribute("idUsuario");
             if (!(idUsuario instanceof Integer id)) {
@@ -91,8 +89,7 @@ public class accesoConfig implements WebMvcConfigurer {
                 response.sendRedirect(request.getContextPath() + "/acceso/login?error");
                 return false;
             }
-            if (!cuenta.isActivo() || (sesion.getAttribute("rol") != null
-                    && !cuenta.getRol().equals(sesion.getAttribute("rol")))) {
+            if (!cuenta.isActivo() || !cuenta.getRol().equals(sesion.getAttribute("rol"))) {
                 sesion.invalidate();
                 response.sendRedirect(request.getContextPath() + "/acceso/login?error");
                 return false;
@@ -102,7 +99,11 @@ public class accesoConfig implements WebMvcConfigurer {
                 response.sendError(HttpServletResponse.SC_FORBIDDEN);
                 return false;
             }
-            sesion.setAttribute("rol", cuenta.getRol());
+            if (!usuarioService.perfilHabilitado(cuenta)) {
+                sesion.invalidate();
+                response.sendError(HttpServletResponse.SC_FORBIDDEN);
+                return false;
+            }
             sesion.setAttribute("correo", cuenta.getCorreo());
             return true;
         }

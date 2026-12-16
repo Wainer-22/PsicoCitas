@@ -7,6 +7,7 @@
 
         <form th:action="@{/paciente/guardar}" th:object="${paciente}" method="post"
               aria-label="Crear cuenta de paciente">
+            <input type="hidden" name="tokenRegistro" th:value="${session.tokenRegistro}">
             <div class="campos">
                 <div class="campo">
                     <label for="nombre">Nombre</label>
@@ -25,14 +26,18 @@
                 </div>
                 <div class="campo">
                     <label for="telefono">Teléfono</label>
-                    <input type="tel" th:field="*{telefono}" autocomplete="tel" maxlength="20" required>
+                    <input type="tel" th:field="*{telefono}" autocomplete="tel" maxlength="20"
+                           pattern="\+?[0-9](?:[ \-]?[0-9]){7,14}" placeholder="8888-8888"
+                           aria-describedby="ayudaTelefono" required>
+                    <small id="ayudaTelefono">De 8 a 15 dígitos. Ejemplo +506 8888 8888.</small>
                     <span class="error-campo" th:errors="*{telefono}"></span>
                 </div>
                 <div th:replace="~{acceso/fragmentos :: clave('contrasena', 'Contraseña', true)}"></div>
                 <div th:replace="~{acceso/fragmentos :: clave('confirmacion', 'Confirmar contraseña', true)}"></div>
             </div>
             <p id="requisitos">Usa al menos 8 caracteres con letras y números.</p>
-            <p th:if="${error != null}" class="alert aviso error" role="alert" th:text="${error}"></p>
+            <p th:if="${error != null}" id="errorClave" class="alert aviso error" role="alert"
+               th:attr="data-campo=${campoError}" th:text="${error}"></p>
             <button type="submit" class="btn principal">
                 Crear cuenta de paciente <span aria-hidden="true">→</span>
             </button>

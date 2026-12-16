@@ -154,6 +154,7 @@ input {
 
 .clave {
     position: relative;
+    min-width: 0;
 }
 
 .clave input {
@@ -214,9 +215,13 @@ button {
     margin-top: 18px;
 }
 
+#requisitos, #ayudaTelefono {
+    color: var(--texto);
+    font-size: 13px;
+}
+
 #requisitos {
     margin-top: 10px;
-    font-size: 13px;
 }
 
 .aviso {

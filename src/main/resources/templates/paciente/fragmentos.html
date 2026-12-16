@@ -18,6 +18,7 @@
                 <a th:href="@{/paciente/perfil}" th:attr="aria-current=${pagina == 'perfil' ? 'page' : null}">Perfil</a>
             </nav>
             <form th:action="@{/acceso/logout}" method="post">
+                <input type="hidden" name="tokenSalida" th:value="${session.tokenSalida}">
                 <button type="submit">Cerrar sesión</button>
             </form>
         </div>

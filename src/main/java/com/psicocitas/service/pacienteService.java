@@ -15,6 +15,7 @@ import java.util.Set;
 import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,6 +30,7 @@ public class pacienteService {
     private final usuarioService usuarioService;
     private final recordatorioService recordatorioService;
     private final EntityManager entityManager;
+    private final ApplicationEventPublisher eventos;
 
     @Transactional(readOnly = true)
     public PerfilPacienteForm getPerfil(Integer idUsuario) {
@@ -53,7 +55,7 @@ public class pacienteService {
     }
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
-    public void actualizarPerfil(Integer idUsuario, PerfilPacienteForm perfil) {
+    public void actualizarPerfil(Integer idUsuario, PerfilPacienteForm perfil, String sesionActual) {
         var actual = reservaService.bloquearPaciente(idUsuario);
         var cuenta = actual.getUsuario();
         // La cuenta puede estar en la caché de la petición desde el control de acceso.
@@ -79,6 +81,7 @@ public class pacienteService {
         cuenta.setCorreo(correo);
         if (nuevaClave) {
             usuarioService.cambiarClave(cuenta, perfil.getContrasena());
+            eventos.publishEvent(new SesionesUsuario.AccesoModificado(idUsuario, sesionActual));
         }
         actual.setNombre(cuenta.getNombre());
         actual.setApellidos(cuenta.getApellidos());

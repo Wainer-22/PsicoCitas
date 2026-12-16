@@ -39,6 +39,7 @@
                    th:attr="aria-current=${pagina == 'bloqueos' ? 'page' : null}">Bloquear fechas</a>
             </nav>
             <form class="mt-3" method="post" th:action="@{/acceso/logout}">
+                <input type="hidden" name="tokenSalida" th:value="${session.tokenSalida}">
                 <button type="submit" class="btn btn-sm btn-outline-success">Cerrar sesión</button>
             </form>
         </div>
