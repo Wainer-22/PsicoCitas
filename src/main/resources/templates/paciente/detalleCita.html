@@ -3,7 +3,7 @@
 <head th:replace="~{general/fragmentos :: head('Detalle de la cita', 'paciente', 'misCitas')}"></head>
 <body class="inicio-paciente">
     <header th:replace="~{paciente/fragmentos :: encabezado(${desdeHistorial ? 'historial' : 'citas'})}"></header>
-    <main class="panel gestion-citas">
+    <main id="contenido" tabindex="-1" class="panel gestion-citas">
         <h1>Detalle de la cita</h1>
         <p th:if="${error}" class="alert aviso-directorio" role="alert" th:text="${error}"></p>
         <div class="detalle-cita">

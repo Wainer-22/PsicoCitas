@@ -95,6 +95,17 @@ public interface citaRepository
             Integer idPaciente
     );
 
+    @EntityGraph(attributePaths = {"psicologo.usuario", "psicologo.especialidad"})
+    @Query("""
+            SELECT c FROM cita c
+            WHERE c.idPaciente = :idPaciente AND c.estado IN :estados
+              AND (c.fecha > :hoy OR (c.fecha = :hoy AND c.hora > :ahora))
+            ORDER BY c.fecha, c.hora, c.idCita
+            """)
+    List<cita> consultarProximas(@Param("idPaciente") Integer idPaciente,
+            @Param("estados") Set<String> estados, @Param("hoy") LocalDate hoy,
+            @Param("ahora") LocalTime ahora);
+
     @EntityGraph(attributePaths = {"psicologo.usuario"})
     @Query("""
             SELECT c FROM cita c

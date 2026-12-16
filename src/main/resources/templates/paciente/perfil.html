@@ -3,7 +3,7 @@
 <head th:replace="~{general/fragmentos :: head('Mi perfil', 'paciente', 'acceso')}"></head>
 <body class="inicio-paciente">
     <header th:replace="~{paciente/fragmentos :: encabezado('perfil')}"></header>
-    <main class="panel perfil-paciente">
+    <main id="contenido" tabindex="-1" class="panel perfil-paciente">
         <h1>Mi perfil</h1>
         <form th:replace="~{paciente/fragmentos :: formularioPerfil}"></form>
     </main>

@@ -30,10 +30,3 @@ if (confirmar) {
         confirmar.querySelector("button").disabled = true;
     });
 }
-
-const resultado = document.querySelector(".resultado-reserva");
-if (resultado?.showModal) {
-    resultado.removeAttribute("open");
-    resultado.showModal();
-    resultado.addEventListener("close", () => resultado.show());
-}

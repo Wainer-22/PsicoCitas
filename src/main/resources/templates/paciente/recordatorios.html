@@ -3,7 +3,7 @@
 <head th:replace="~{general/fragmentos :: head('Recordatorios', 'paciente', null)}"></head>
 <body class="inicio-paciente">
     <header th:replace="~{paciente/fragmentos :: encabezado('recordatorios')}"></header>
-    <main class="panel gestion-citas">
+    <main id="contenido" tabindex="-1" class="panel gestion-citas">
         <h1>Recordatorios de citas</h1>
         <p><strong>Simulación local.</strong> Los mensajes de prueba se guardan aquí. No se envían correos ni SMS reales.</p>
         <p th:if="${mensaje}" class="alert aviso-citas" role="status" th:text="${mensaje}"></p>

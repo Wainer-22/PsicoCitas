@@ -40,6 +40,8 @@ import org.springframework.web.server.ResponseStatusException;
 @RequiredArgsConstructor
 public class reservaService {
 
+    public static final int DIAS_PERIODO = 14;
+
     private final bloqueoFechaRepository bloqueos;
     private final citaRepository citaRepository;
     private final pacienteRepository pacienteRepository;
@@ -126,7 +128,7 @@ public class reservaService {
             Integer idPsicologo,
             LocalDate fecha) {
 
-        return calcularHoras(idPsicologo, fecha);
+        return consultarTurnos(idPsicologo, fecha).keySet();
     }
 
     @Transactional(readOnly = true)
@@ -140,32 +142,30 @@ public class reservaService {
 
     @Transactional(readOnly = true)
     public List<DiaDisponible> consultarPeriodo(Integer idPsicologo, LocalDate inicio) {
+        var siguiente = inicio.plusDays(DIAS_PERIODO);
+        var fin = siguiente.minusDays(1);
         var horarios = horarioRepository.findByIdPsicologoOrderByIdHorarioAsc(idPsicologo);
         var citas = citaRepository.findByIdPsicologoAndFechaBetweenOrderByFechaAscHoraAsc(
-                idPsicologo, inicio, inicio.plusDays(7));
+                idPsicologo, inicio, fin);
         var ahora = LocalDateTime.now(ZONA);
-        var ausencias = bloqueos.enPeriodo(idPsicologo, inicio, inicio.plusDays(7));
-        return inicio.datesUntil(inicio.plusDays(8))
+        var ausencias = bloqueos.enPeriodo(idPsicologo, inicio, fin);
+        return inicio.datesUntil(siguiente)
                 .map(fecha -> new DiaDisponible(fecha, ausencias.stream().anyMatch(b -> b.incluye(fecha))
-                        ? 0 : calcularHoras(fecha, horarios,
+                        ? 0 : turnos(fecha, horarios,
                         citas.stream().filter(c -> fecha.equals(c.getFecha())).toList(), ahora).size()))
                 .toList();
     }
 
-    private Set<LocalTime> calcularHoras(Integer idPsicologo, LocalDate fecha) {
+    @Transactional(readOnly = true)
+    public Map<LocalTime, Integer> consultarTurnos(Integer idPsicologo, LocalDate fecha) {
         var ahora = LocalDateTime.now(ZONA);
         if (fecha == null || fecha.isBefore(ahora.toLocalDate())
                 || !bloqueos.enPeriodo(idPsicologo, fecha, fecha).isEmpty()) {
-            return Set.of();
+            return Map.of();
         }
-        return calcularHoras(fecha,
+        return turnos(fecha,
                 horarioRepository.findByIdPsicologoOrderByIdHorarioAsc(idPsicologo),
                 citaRepository.findByIdPsicologoAndFecha(idPsicologo, fecha), ahora);
-    }
-
-    private Set<LocalTime> calcularHoras(LocalDate fecha, List<horario> horarios,
-            List<cita> reservadas, LocalDateTime ahora) {
-        return turnos(fecha, horarios, reservadas, ahora).keySet();
     }
 
     Map<LocalTime, Integer> turnos(LocalDate fecha, List<horario> horarios,
@@ -266,15 +266,12 @@ public class reservaService {
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
-    public void validarSolapamientoPaciente(
+    void validarSolapamientoPaciente(
             Integer idPaciente,
-            Integer idPsicologo,
+            int duracionNueva,
             LocalDate fecha,
             LocalTime hora,
             Integer idCitaExcluir) {
-
-        int duracionNueva =
-                obtenerDuracion(idPsicologo, fecha);
 
         LocalDateTime inicioNuevo =
                 fecha.atTime(hora);
@@ -330,8 +327,13 @@ public class reservaService {
             LocalTime hora,
             String modalidad) {
 
-        paciente pacienteActual =
-                bloquearPaciente(idUsuario);
+        return reservar(idUsuario, idPsicologo, fecha, hora, modalidad, null);
+    }
+
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public cita reservar(Integer idUsuario, Integer idPsicologo, LocalDate fecha,
+            LocalTime hora, String modalidad, Integer duracionRevisada) {
+        paciente pacienteActual = bloquearPaciente(idUsuario);
 
         if (idPsicologo == null
                 || fecha == null
@@ -374,18 +376,19 @@ public class reservaService {
                     "El profesional no está disponible");
         }
 
-        Set<LocalTime> disponibles =
-                calcularHoras(idPsicologo, fecha);
-
-        if (!disponibles.contains(hora)) {
+        Integer duracion = consultarTurnos(idPsicologo, fecha).get(hora);
+        if (duracion == null) {
 
             throw new IllegalArgumentException(
                     "El horario seleccionado ya no está disponible");
         }
 
+        if (duracionRevisada != null && !duracionRevisada.equals(duracion)) {
+            throw new IllegalArgumentException("La duración de la sesión cambió. Revisa el horario nuevamente.");
+        }
         validarSolapamientoPaciente(
                 pacienteActual.getIdPaciente(),
-                idPsicologo,
+                duracion,
                 fecha,
                 hora,
                 null);
@@ -399,7 +402,7 @@ public class reservaService {
         nueva.setIdPsicologo(idPsicologo);
         nueva.setFecha(fecha);
         nueva.setHora(hora);
-        nueva.setDuracionSesion(obtenerDuracion(idPsicologo, fecha));
+        nueva.setDuracionSesion(duracion);
         nueva.setModalidad(modalidad);
         nueva.setEstado("PROGRAMADA");
 

@@ -40,22 +40,34 @@ public class pacienteController {
     public String psicologos(@RequestParam(required = false) Integer idEspecialidad,
             HttpSession sesion, Model model) {
         reservaService.obtenerPaciente((Integer) sesion.getAttribute("idUsuario"));
-        model.addAttribute("especialidades", psicologoService.filtros());
-        model.addAttribute("filtro", idEspecialidad);
-        model.addAttribute("psicologos", psicologoService.directorio(idEspecialidad));
+        var especialidades = psicologoService.filtros();
+        boolean disponible = idEspecialidad == null || especialidades.stream()
+                .anyMatch(e -> e.getIdEspecialidad().equals(idEspecialidad));
+        Integer filtro = disponible ? idEspecialidad : null;
+        if (!disponible && !model.containsAttribute("error")) {
+            model.addAttribute("error", "La especialidad seleccionada ya no está disponible. Se muestran todos los profesionales.");
+        }
+        model.addAttribute("especialidades", especialidades);
+        model.addAttribute("filtro", filtro);
+        model.addAttribute("psicologos", psicologoService.directorio(filtro));
         return "paciente/psicologos";
     }
 
     @GetMapping("/psicologos/perfil")
     public String perfilPsicologo(@RequestParam(required = false) Integer idPsicologo,
+            @RequestParam(required = false) Integer idEspecialidad,
             HttpSession sesion, Model model, RedirectAttributes redirectAttributes) {
         reservaService.obtenerPaciente((Integer) sesion.getAttribute("idUsuario"));
         var profesional = idPsicologo == null ? null
                 : psicologoService.getPsicologoActivo(idPsicologo).orElse(null);
         if (profesional == null) {
+            if (idEspecialidad != null) {
+                redirectAttributes.addAttribute("idEspecialidad", idEspecialidad);
+            }
             redirectAttributes.addFlashAttribute("error", "El profesional solicitado no está disponible.");
             return "redirect:/paciente/psicologos";
         }
+        model.addAttribute("filtro", idEspecialidad);
         model.addAttribute("profesional", profesional);
         model.addAttribute("horarios", horarioService.getHorariosActivos(idPsicologo));
         return "paciente/perfilPsicologo";
@@ -73,18 +85,27 @@ public class pacienteController {
     public String perfil(HttpSession sesion, Model model) {
         var perfil = pacienteService.getPerfil((Integer) sesion.getAttribute("idUsuario"));
         model.addAttribute("perfil", perfil);
-        if (sesion.getAttribute("tokenPerfil") == null) {
-            sesion.setAttribute("tokenPerfil", UUID.randomUUID().toString());
-        }
+        prepararTokenPerfil(sesion);
         return "paciente/perfil";
+    }
+
+    private void prepararTokenPerfil(HttpSession sesion) {
+        synchronized (sesion) {
+            if (sesion.getAttribute("tokenPerfil") == null) {
+                sesion.setAttribute("tokenPerfil", UUID.randomUUID().toString());
+            }
+        }
     }
 
     @PostMapping("/perfil/guardar")
     public String guardarPerfil(@Valid @ModelAttribute("perfil") PerfilPacienteForm perfil,
             BindingResult errores, @RequestParam(defaultValue = "") String tokenPerfil,
             HttpSession sesion, RedirectAttributes redirectAttributes) {
-        if (!tokenPerfil.equals(sesion.getAttribute("tokenPerfil"))) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        synchronized (sesion) {
+            if (!tokenPerfil.equals(sesion.getAttribute("tokenPerfil"))) {
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+            }
+            sesion.removeAttribute("tokenPerfil");
         }
         if (!perfil.getContrasena().equals(perfil.getConfirmacion())) {
             errores.rejectValue("confirmacion", "distintas", "Las contraseñas deben coincidir.");
@@ -102,9 +123,9 @@ public class pacienteController {
             perfil.setContrasenaActual("");
             perfil.setContrasena("");
             perfil.setConfirmacion("");
+            prepararTokenPerfil(sesion);
             return "paciente/perfil";
         }
-        sesion.removeAttribute("tokenPerfil");
         sesion.setAttribute("correo", perfil.getCorreo());
         redirectAttributes.addFlashAttribute("mensaje", "Tu perfil se actualizó correctamente.");
         return "redirect:/paciente/inicio";

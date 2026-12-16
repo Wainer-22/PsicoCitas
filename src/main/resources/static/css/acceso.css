@@ -234,6 +234,11 @@ button {
     color: var(--error);
 }
 
+.registro input[aria-invalid="true"] {
+    border-color: var(--error);
+    background: #fff7f3;
+}
+
 .error-campo {
     color: var(--error);
     font-size: 13px;

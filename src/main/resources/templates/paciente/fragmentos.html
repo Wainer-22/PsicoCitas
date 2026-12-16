@@ -2,6 +2,8 @@
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <body>
     <header th:fragment="encabezado(pagina)" class="cabecera-paciente">
+        <script defer th:src="@{/js/sesionPaciente.js}"></script>
+        <a class="saltar-contenido visually-hidden-focusable" href="#contenido">Saltar al contenido</a>
         <div class="barra-paciente">
             <a class="marca-paciente" th:href="@{/paciente/inicio}">
                 <span th:replace="~{general/fragmentos :: hojas}"></span>PsicoCitas
@@ -86,8 +88,11 @@
                 <div th:replace="~{paciente/fragmentos :: identidad(${p})}"></div>
                 <p th:text="${#strings.isEmpty(p.descripcion) ? 'Descripción pendiente de publicación.' : p.descripcion}"></p>
                 <div class="acciones-profesional">
-                    <a th:href="@{/paciente/psicologos/perfil(idPsicologo=${p.idPsicologo})}">Ver perfil</a>
-                    <a class="btn principal" th:href="@{/paciente/reservar(idPsicologo=${p.idPsicologo})}">Ver horarios</a>
+                    <a th:attr="aria-label=|Ver perfil de ${p.usuario.nombre} ${p.usuario.apellidos}|"
+                       th:href="${filtro == null} ? @{/paciente/psicologos/perfil(idPsicologo=${p.idPsicologo})}
+                       : @{/paciente/psicologos/perfil(idPsicologo=${p.idPsicologo},idEspecialidad=${filtro})}">Ver perfil</a>
+                    <a class="btn principal" th:attr="aria-label=|Ver horarios de ${p.usuario.nombre} ${p.usuario.apellidos}|"
+                       th:href="@{/paciente/reservar(idPsicologo=${p.idPsicologo})}">Ver horarios</a>
                 </div>
             </article>
         </div>
@@ -98,7 +103,7 @@
         <p th:text="${#strings.isEmpty(profesional.descripcion) ? 'Descripción pendiente de publicación.' : profesional.descripcion}"></p>
         <div class="acciones-profesional">
             <a class="principal" th:href="@{/paciente/reservar(idPsicologo=${profesional.idPsicologo})}">Consultar horarios y reservar</a>
-            <a th:href="@{/paciente/psicologos}">Volver al directorio</a>
+            <a th:href="${filtro == null} ? @{/paciente/psicologos} : @{/paciente/psicologos(idEspecialidad=${filtro})}">Volver al directorio</a>
         </div>
     </section>
 
@@ -179,6 +184,7 @@
         <div><dt>Especialidad</dt><dd th:text="${profesional.especialidad.nombre}"></dd></div>
         <div><dt>Fecha</dt><dd th:text="${#temporals.format(fecha,'dd/MM/yyyy')}"></dd></div>
         <div><dt>Hora</dt><dd th:text="${#temporals.format(hora,'HH:mm')}"></dd></div>
+        <div th:if="${duracion != null}"><dt>Duración</dt><dd th:text="|${duracion} minutos|"></dd></div>
         <div><dt>Modalidad</dt><dd th:text="${modalidad == 'VIRTUAL' ? 'Virtual' : 'Presencial'}"></dd></div>
     </dl>
 
@@ -209,6 +215,7 @@
 
     <th:block th:fragment="diasDisponibles(elegida)">
         <button th:each="dia : ${dias}" type="submit" name="fecha" th:value="${dia.fecha}"
+                th:aria-label="|${#temporals.format(dia.fecha, 'EEEE d MMMM yyyy', idioma)}, ${dia.cupos == 1 ? '1 horario disponible' : dia.cupos + ' horarios disponibles'}|"
                 th:attr="aria-pressed=${elegida == null ? null : dia.fecha.equals(elegida)}"
                 th:disabled="${dia.cupos == 0}">
             <span th:text="${#strings.capitalize(#temporals.format(dia.fecha, 'EEEE', idioma))}"></span>
@@ -230,6 +237,7 @@
     <dl th:fragment="infoCita(c)" class="datos-reserva info-cita">
         <div><dt>Fecha</dt><dd th:text="${#temporals.format(c.fecha,'dd/MM/yyyy')}"></dd></div>
         <div><dt>Hora</dt><dd th:text="${#temporals.format(c.hora,'HH:mm')}"></dd></div>
+        <div th:if="${c.duracionSesion != null}"><dt>Duración</dt><dd th:text="|${c.duracionSesion} minutos|"></dd></div>
         <div><dt>Modalidad</dt><dd th:text="${#strings.capitalize(#strings.toLowerCase(c.modalidad))}"></dd></div>
     </dl>
 
@@ -243,7 +251,8 @@
             <strong>Motivo de cancelación</strong><br>
             <span th:text="${c.motivoCancelacion}"></span>
         </p>
-        <div class="acciones-profesional" th:if="${listado || editable == true}">
+        <div class="acciones-profesional" th:if="${listado || editable == true}" role="group"
+             th:attr="aria-label=|Cita del ${#temporals.format(c.fecha,'dd/MM/yyyy')} a las ${#temporals.format(c.hora,'HH:mm')}|">
             <a th:if="${listado}" th:href="@{/paciente/citas/detalle(idCita=${c.idCita})}">Ver detalle</a>
             <a class="principal" th:href="@{/paciente/citas/reprogramar(idCita=${c.idCita})}">Reprogramar</a>
             <a class="cancelar" th:href="@{/paciente/citas/cancelar(idCita=${c.idCita})}">Cancelar cita</a>
@@ -279,6 +288,7 @@
     <form th:fragment="nuevaHora" class="bloque-reserva seleccion-reserva nueva-hora" method="post"
           th:action="@{/paciente/citas/reprogramar/confirmar}">
         <input type="hidden" name="tokenReprogramar" th:value="${tokenReprogramar}">
+        <input type="hidden" name="desde" th:value="${desde}">
         <input type="hidden" name="idCita" th:value="${cita.idCita}">
         <input type="hidden" name="fecha" th:value="${fecha}">
         <h2>Nueva hora</h2>
@@ -298,7 +308,7 @@
         <span aria-hidden="true">✓</span>
         <h2 id="tituloCambio">¡Cita reprogramada!</h2>
         <p>Tu cita se ha actualizado correctamente.</p>
-        <th:block th:with="profesional=${cita.psicologo}, fecha=${cita.fecha}, hora=${cita.hora}, modalidad=${cita.modalidad}">
+        <th:block th:with="profesional=${cita.psicologo}, fecha=${cita.fecha}, hora=${cita.hora}, modalidad=${cita.modalidad}, duracion=${cita.duracionSesion}">
             <dl th:replace="~{paciente/fragmentos :: datosReserva}"></dl>
         </th:block>
         <div class="botones-reserva">
@@ -364,7 +374,9 @@
             </label>
             <button type="submit" class="accion-reserva">Guardar canal</button>
         </form>
-        <p>Los avisos se programan 24 horas antes de la cita. Solo incluyen la fecha, la hora y el nombre del profesional.</p>
+        <p>Los avisos se programan 24 horas antes de la cita, en hora de Costa Rica.
+            Si reservas con menos anticipación, se procesan en la siguiente revisión automática.
+            Solo incluyen la fecha, la hora y el nombre del profesional.</p>
     </section>
 
     <section th:fragment="bitacoraAvisos" class="bloque-reserva lista-historial bitacora">
@@ -376,7 +388,7 @@
                 <thead>
                     <tr>
                         <th scope="col">Cita</th>
-                        <th scope="col">Fecha y hora</th>
+                        <th scope="col">Fecha y hora de la cita</th>
                         <th scope="col">Canal</th>
                         <th scope="col">Estado</th>
                         <th scope="col">Último intento</th>
@@ -388,8 +400,12 @@
                         <td data-etiqueta="Cita">
                             <a th:href="@{/paciente/citas/detalle(idCita=${r.cita.idCita})}" th:text="|#${r.cita.idCita}|"></a>
                         </td>
-                        <td data-etiqueta="Fecha y hora">
-                            <span th:text="${#temporals.format(r.fechaCita, 'dd/MM/yyyy HH:mm')}"></span>
+                        <td data-etiqueta="Fecha y hora de la cita">
+                            <div>
+                                <span th:text="${#temporals.format(r.fechaCita, 'dd/MM/yyyy HH:mm')}"></span>
+                                <small th:if="${r.estado == 'PENDIENTE' && r.fechaCita.isAfter(ahora)}"
+                                       th:text="${r.programado.isAfter(ahora)} ? |Aviso previsto el ${#temporals.format(r.programado, 'dd/MM/yyyy HH:mm')}| : 'Aviso en la próxima revisión'"></small>
+                            </div>
                         </td>
                         <td data-etiqueta="Canal" th:text="${r.canal == 'SMS' ? 'SMS' : 'Correo'}"></td>
                         <td data-etiqueta="Estado">
@@ -404,8 +420,9 @@
                             <span th:unless="${r.ultimoIntento != null}">—</span>
                         </td>
                         <td>
-                            <form th:if="${r.estado == 'PENDIENTE' || r.estado == 'ERROR'}"
-                                  method="post" th:action="@{/paciente/recordatorios/enviar}">
+                            <form th:if="${(r.estado == 'PENDIENTE' || r.estado == 'ERROR') && r.fechaCita.isAfter(ahora)}"
+                                  method="post" th:action="@{/paciente/recordatorios/enviar}"
+                                  th:attr="aria-label=|Recordatorio por ${r.canal == 'SMS' ? 'SMS' : 'correo'} para la cita del ${#temporals.format(r.fechaCita,'dd/MM/yyyy HH:mm')}|">
                                 <input type="hidden" name="idRecordatorio" th:value="${r.idRecordatorio}">
                                 <input type="hidden" name="tokenAvisos" th:value="${tokenAvisos}">
                                 <th:block th:if="${r.estado == 'PENDIENTE'}">
@@ -496,7 +513,7 @@
                     <div class="clave-perfil">
                         <input type="password" id="confirmacion" name="confirmacion" autocomplete="new-password">
                         <button type="button" class="mostrar" hidden aria-controls="confirmacion"
-                                aria-label="Mostrar confirmar contraseña">Ver</button>
+                                aria-label="Mostrar confirmación de contraseña">Ver</button>
                     </div>
                     <small role="alert" th:errors="*{confirmacion}"></small>
                 </div>

@@ -3,6 +3,7 @@ package com.psicocitas.controller;
 import com.psicocitas.service.recordatorioService;
 import com.psicocitas.service.reservaService;
 import jakarta.servlet.http.HttpSession;
+import java.time.LocalDateTime;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -28,10 +29,13 @@ public class recordatorioController {
     @GetMapping
     public String listado(@SessionAttribute Integer idUsuario, HttpSession sesion, Model model) {
         var actual = reservas.obtenerPaciente(idUsuario);
-        if (sesion.getAttribute("tokenAvisos") == null) {
-            sesion.setAttribute("tokenAvisos", UUID.randomUUID().toString());
+        synchronized (sesion) {
+            if (sesion.getAttribute("tokenAvisos") == null) {
+                sesion.setAttribute("tokenAvisos", UUID.randomUUID().toString());
+            }
+            model.addAttribute("tokenAvisos", sesion.getAttribute("tokenAvisos"));
         }
-        model.addAttribute("tokenAvisos", sesion.getAttribute("tokenAvisos"));
+        model.addAttribute("ahora", LocalDateTime.now(recordatorioService.ZONA));
         model.addAttribute("canal", actual.getCanalRecordatorio());
         model.addAttribute("avisos", servicio.getBitacora(actual.getIdPaciente()));
         return "paciente/recordatorios";
@@ -75,8 +79,11 @@ public class recordatorioController {
     }
 
     private void validar(HttpSession sesion, String token) {
-        if (token == null || !token.equals(sesion.getAttribute("tokenAvisos"))) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        synchronized (sesion) {
+            if (token == null || !token.equals(sesion.getAttribute("tokenAvisos"))) {
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+            }
+            sesion.removeAttribute("tokenAvisos");
         }
     }
 }

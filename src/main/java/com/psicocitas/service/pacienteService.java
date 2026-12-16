@@ -97,6 +97,14 @@ public class pacienteService {
     }
 
     @Transactional(readOnly = true)
+    public List<cita> getProximas(Integer idUsuario) {
+        var actual = reservaService.obtenerPaciente(idUsuario);
+        var ahora = LocalDateTime.now(ZoneId.of("America/Costa_Rica"));
+        return citaRepository.consultarProximas(actual.getIdPaciente(), ESTADOS_ACTIVOS,
+                ahora.toLocalDate(), ahora.toLocalTime().withNano(0));
+    }
+
+    @Transactional(readOnly = true)
     public List<cita> getHistorial(Integer idUsuario, LocalDate inicio, LocalDate fin) {
         var actual = reservaService.obtenerPaciente(idUsuario);
         if (inicio != null && fin != null && inicio.isAfter(fin)) {
@@ -132,7 +140,7 @@ public class pacienteService {
             }
         }
 
-        long profesionales = psicologoService.getPsicologosActivos().size();
+        long profesionales = psicologoService.contarProfesionalesActivos();
         String profesional = null;
         if (proxima != null) {
             var cuenta = proxima.getPsicologo().getUsuario();

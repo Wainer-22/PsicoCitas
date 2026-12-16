@@ -67,10 +67,8 @@ public class recordatorioService {
         for (var sesion : futuras) {
             sincronizar(actual, sesion, ahora, automatico);
         }
-        for (var aviso : recordatorios.findByCita_IdPacienteOrderByFechaCitaDescCanalAsc(actual.getIdPaciente())) {
-            if (modificable(aviso) && !aviso.getFechaCita().isAfter(ahora)) {
-                aviso.setEstado("CANCELADO");
-            }
+        for (var aviso : recordatorios.buscarVencidos(actual.getIdPaciente(), ahora)) {
+            aviso.setEstado("CANCELADO");
         }
     }
 
@@ -109,7 +107,8 @@ public class recordatorioService {
                         return recordatorios.save(nuevo);
                     });
             if ("CANCELADO".equals(aviso.getEstado())) {
-                aviso.setEstado("PENDIENTE");
+                // Solo se cancelan avisos pendientes o fallidos. Un fallo requiere reintento manual.
+                aviso.setEstado(aviso.getIntentos() == 0 ? "PENDIENTE" : "ERROR");
             }
             if (automatico && "PENDIENTE".equals(aviso.getEstado()) && !ahora.isBefore(aviso.getProgramado())) {
                 simular(aviso, ahora, false);

@@ -1,7 +1,5 @@
 package com.psicocitas.controller;
 
-import com.psicocitas.domain.cita;
-import com.psicocitas.repository.citaRepository;
 import com.psicocitas.service.pacienteService;
 import com.psicocitas.service.reservaService;
 import jakarta.servlet.http.HttpSession;
@@ -9,8 +7,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeParseException;
 import java.time.ZoneId;
-import java.util.ArrayList;
-import java.util.Collections;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -26,24 +22,13 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequestMapping("/paciente/citas")
 public class historialController {
 
-    private final citaRepository citaRepository;
     private final reservaService reservaService;
     private final pacienteService pacienteService;
     private static final ZoneId ZONA = ZoneId.of("America/Costa_Rica");
 
     @GetMapping
     public String misCitas(@SessionAttribute Integer idUsuario, Model model) {
-        var paciente = reservaService.obtenerPaciente(idUsuario);
-        var todas = citaRepository.findByIdPacienteOrderByFechaDescHoraDesc(paciente.getIdPaciente());
-        var proximas = new ArrayList<cita>();
-        var ahora = LocalDateTime.now(ZONA);
-        for (var cita : todas) {
-            if (pacienteService.esProxima(cita, ahora)) {
-                proximas.add(cita);
-            }
-        }
-        Collections.reverse(proximas);
-        model.addAttribute("proximas", proximas);
+        model.addAttribute("proximas", pacienteService.getProximas(idUsuario));
         return "paciente/misCitas";
     }
 

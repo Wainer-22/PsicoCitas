@@ -13,6 +13,7 @@ import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.HandlerInterceptor;
+import org.springframework.web.servlet.HandlerMapping;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
@@ -65,6 +66,16 @@ public class accesoConfig implements WebMvcConfigurer {
         @Override
         public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler)
                 throws IOException {
+            String ruta = (String) request.getAttribute(HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE);
+            if (ruta == null) {
+                ruta = request.getRequestURI().substring(request.getContextPath().length());
+            }
+            String rolRequerido = ruta.startsWith("/administrador/") ? "ADMINISTRADOR"
+                    : ruta.startsWith("/psicologo/") ? "PSICOLOGO"
+                    : ruta.startsWith("/paciente/") ? "PACIENTE" : null;
+            if (rolRequerido != null) {
+                response.setHeader("Cache-Control", "no-store");
+            }
             HttpSession sesion = request.getSession(false);
             Object idUsuario = sesion == null ? null : sesion.getAttribute("idUsuario");
             if (!(idUsuario instanceof Integer id)) {
@@ -87,13 +98,6 @@ public class accesoConfig implements WebMvcConfigurer {
                 return false;
             }
 
-            String ruta = request.getRequestURI().substring(request.getContextPath().length());
-            if (ruta.startsWith("/psicologo/") || ruta.startsWith("/administrador/")) {
-                response.setHeader("Cache-Control", "no-store");
-            }
-            String rolRequerido = ruta.startsWith("/administrador/") ? "ADMINISTRADOR"
-                    : ruta.startsWith("/psicologo/") ? "PSICOLOGO"
-                    : ruta.startsWith("/paciente/") ? "PACIENTE" : null;
             if (rolRequerido != null && !rolRequerido.equals(cuenta.getRol())) {
                 response.sendError(HttpServletResponse.SC_FORBIDDEN);
                 return false;

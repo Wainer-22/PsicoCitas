@@ -2,6 +2,7 @@ package com.psicocitas.controller;
 
 import com.psicocitas.service.reprogramacionService;
 import com.psicocitas.service.reservaService;
+import static com.psicocitas.service.reservaService.DIAS_PERIODO;
 import jakarta.servlet.http.HttpSession;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -41,7 +42,8 @@ public class reprogramacionController {
             if (fecha.isBefore(hoy)) {
                 fecha = hoy;
             }
-            if (desde == null || desde.isBefore(hoy) || fecha.isBefore(desde) || fecha.isAfter(desde.plusDays(7))) {
+            if (desde == null || desde.isBefore(hoy) || fecha.isBefore(desde)
+                    || !fecha.isBefore(desde.plusDays(DIAS_PERIODO))) {
                 desde = fecha;
             }
             var profesional = actual.getIdPsicologo();
@@ -50,8 +52,9 @@ public class reprogramacionController {
             model.addAttribute("hoy", hoy);
             model.addAttribute("fecha", fecha);
             model.addAttribute("desde", desde);
-            model.addAttribute("anterior", desde.minusDays(8).isBefore(hoy) ? hoy : desde.minusDays(8));
-            model.addAttribute("siguiente", desde.plusDays(8));
+            var anterior = desde.minusDays(DIAS_PERIODO);
+            model.addAttribute("anterior", anterior.isBefore(hoy) ? hoy : anterior);
+            model.addAttribute("siguiente", desde.plusDays(DIAS_PERIODO));
             model.addAttribute("dias", reservaService.consultarPeriodo(profesional, desde));
             model.addAttribute("horas", reservaService.consultarHoras(profesional, fecha));
             model.addAttribute("tokenReprogramar", TokenCita.emitir(sesion, "reprogramar", actual));
@@ -66,6 +69,7 @@ public class reprogramacionController {
     public String confirmarReprogramacion(@SessionAttribute Integer idUsuario, @RequestParam Integer idCita,
             @RequestParam @DateTimeFormat(iso = ISO.DATE) LocalDate fecha,
             @RequestParam @DateTimeFormat(iso = ISO.TIME) LocalTime hora,
+            @RequestParam(required = false) @DateTimeFormat(iso = ISO.DATE) LocalDate desde,
             @RequestParam(required = false) String tokenReprogramar,
             HttpSession sesion, RedirectAttributes atributos) {
         var original = TokenCita.consumir(sesion, "reprogramar", idCita, tokenReprogramar);
@@ -77,6 +81,9 @@ public class reprogramacionController {
             atributos.addFlashAttribute("error", e.getMessage());
             atributos.addAttribute("idCita", idCita);
             atributos.addAttribute("fecha", fecha.toString());
+            if (desde != null) {
+                atributos.addAttribute("desde", desde.toString());
+            }
             return "redirect:/paciente/citas/reprogramar";
         }
     }

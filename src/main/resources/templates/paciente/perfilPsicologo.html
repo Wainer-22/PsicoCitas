@@ -3,7 +3,7 @@
 <head th:replace="~{general/fragmentos :: head('Perfil profesional', 'paciente', null)}"></head>
 <body class="inicio-paciente">
     <header th:replace="~{paciente/fragmentos :: encabezado('psicologos')}"></header>
-    <main class="panel">
+    <main id="contenido" tabindex="-1" class="panel">
         <h1>Perfil profesional</h1>
         <div class="perfil-profesional">
             <section th:replace="~{paciente/fragmentos :: perfil}"></section>

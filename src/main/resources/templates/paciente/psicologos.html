@@ -3,7 +3,7 @@
 <head th:replace="~{general/fragmentos :: head('Profesionales de psicología', 'paciente', null)}"></head>
 <body class="inicio-paciente">
     <header th:replace="~{paciente/fragmentos :: encabezado('psicologos')}"></header>
-    <main class="panel">
+    <main id="contenido" tabindex="-1" class="panel">
         <h1>Profesionales de psicología</h1>
         <p>Conoce a los profesionales y consulta sus horarios de atención.</p>
         <form class="filtro-directorio" th:action="@{/paciente/psicologos}" method="get">

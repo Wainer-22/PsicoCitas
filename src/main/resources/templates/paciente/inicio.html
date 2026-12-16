@@ -3,7 +3,7 @@
 <head th:replace="~{general/fragmentos :: head('Inicio', 'paciente', null)}"></head>
 <body class="inicio-paciente">
     <header th:replace="~{paciente/fragmentos :: encabezado('inicio')}"></header>
-    <main class="panel gestion-citas">
+    <main id="contenido" tabindex="-1" class="panel gestion-citas">
         <p th:if="${mensaje}" class="alert aviso-citas" role="status" th:text="${mensaje}"></p>
         <div class="bienvenida">
             <h1 th:text="|¡Hola, ${resumen.nombre}!|"></h1>

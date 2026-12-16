@@ -152,12 +152,8 @@ public class reprogramacionService {
                     "Selecciona un horario diferente");
         }
 
-        Set<LocalTime> disponibles =
-                reservaService.consultarHoras(
-                        idPsicologo,
-                        nuevaFecha);
-
-        if (!disponibles.contains(nuevaHora)) {
+        Integer duracion = reservaService.consultarTurnos(idPsicologo, nuevaFecha).get(nuevaHora);
+        if (duracion == null) {
 
             throw new IllegalArgumentException(
                     "El nuevo horario ya no está disponible");
@@ -165,7 +161,7 @@ public class reprogramacionService {
 
         reservaService.validarSolapamientoPaciente(
                 pacienteActual.getIdPaciente(),
-                idPsicologo,
+                duracion,
                 nuevaFecha,
                 nuevaHora,
                 idCita);
@@ -181,7 +177,7 @@ public class reprogramacionService {
 
         citaActual.setFecha(nuevaFecha);
         citaActual.setHora(nuevaHora);
-        citaActual.setDuracionSesion(reservaService.obtenerDuracion(idPsicologo, nuevaFecha));
+        citaActual.setDuracionSesion(duracion);
         citaActual.setEstado("REPROGRAMADA");
 
         citaRepository.saveAndFlush(citaActual);
