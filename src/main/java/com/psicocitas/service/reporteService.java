@@ -21,6 +21,8 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class reporteService {
 
+    private final Mensajes textos;
+
     private final citaRepository citas;
     private final psicologoRepository profesionales;
 
@@ -58,19 +60,19 @@ public class reporteService {
         var inicio = filtros.getInicio();
         var fin = filtros.getFin();
         if (inicio != null && fin != null && inicio.isAfter(fin)) {
-            throw new IllegalArgumentException("La fecha inicial no puede ser posterior a la fecha final.");
+            throw new IllegalArgumentException(textos.get("mensaje.laFechaInicialNoPuedeSer"));
         }
         var id = filtros.getIdPsicologo();
-        String nombre = id == null ? "Todos los profesionales" : opciones.stream()
+        String nombre = id == null ? textos.get("administrador.todosLosProfesionales") : opciones.stream()
                 .filter(p -> p.id().equals(id)).map(ProfesionalReporte::nombre).findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("Selecciona un profesional del listado."));
+                .orElseThrow(() -> new IllegalArgumentException(textos.get("mensaje.seleccionaUnProfesionalDelListado")));
         var codigo = filtros.getEstado();
         if (codigo != null && codigo.isEmpty()) {
             codigo = null;
         }
-        String estado = codigo == null ? "Todos los estados" : ESTADOS.stream()
+        String estado = codigo == null ? textos.get("administrador.todosLosEstados") : ESTADOS.stream()
                 .filter(e -> e.codigo().equals(filtros.getEstado())).map(Estado::nombre).findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("Selecciona un estado del listado."));
+                .orElseThrow(() -> new IllegalArgumentException(textos.get("mensaje.seleccionaUnEstadoDelListado")));
 
         var filas = citas.consultarReporte(inicio, fin, id, codigo);
         var totales = new LinkedHashMap<String, Integer>();

@@ -1,31 +1,31 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <body>
 <th:block th:fragment="turno(s,completo)">
     <div th:if="${s.actual == null}" class="turno DISPONIBLE">
         <strong th:text="|${s.hora} – ${s.fin}|"></strong>
-        <span>Disponible</span>
+        <span>[[#{general.disponible}]]</span>
     </div>
     <button th:unless="${s.actual == null}" type="button" class="turno" th:classappend="${s.estado.name()}"
             data-bs-toggle="modal" th:attr="data-bs-target=|#cita${s.actual.idCita}|">
         <strong th:text="${completo ? s.hora + ' – ' + s.fin : s.hora}"></strong>
         <span th:text="${completo ? s.nombre : s.abreviado}"></span>
-        <span th:if="${completo}" th:text="${s.actual.modalidad == 'VIRTUAL' ? 'Virtual' : 'Presencial'}"></span>
-        <span th:text="${s.estado.texto}"></span>
+        <span th:if="${completo}" th:text="${s.actual.modalidad == 'VIRTUAL' ? #messages.msg('general.virtual') : #messages.msg('general.presencial')}"></span>
+        <span th:text="${@mensajes.etiqueta(s.estado.texto)}"></span>
     </button>
 </th:block>
 
 <th:block th:fragment="situacion(d)">
-    <span th:if="${d.bloqueo != null}" class="clave BLOQUEADO" th:text="|Bloqueado · ${d.bloqueo}|"></span>
-    <span th:if="${d.bloqueo == null and !d.atiende}" class="clave INACTIVO">Sin atención</span>
+    <span th:if="${d.bloqueo != null}" class="clave BLOQUEADO" th:text="#{psicologo.motivoBloqueo(${@mensajes.etiqueta(d.bloqueo)})}"></span>
+    <span th:if="${d.bloqueo == null and !d.atiende}" class="clave INACTIVO">[[#{psicologo.sinAtencion}]]</span>
 </th:block>
 
 <div th:fragment="jornada(d)" class="jornada">
     <div class="d-flex flex-wrap gap-2 align-items-center mb-2">
-        <span th:text="|Citas: ${d.sesiones.size()} · Cupos libres: ${d.libres}|"></span>
+        <span th:text="#{psicologo.citasYCupos(${d.sesiones.size()}, ${d.libres})}"></span>
         <span th:replace="~{psicologo/calendario :: situacion(${d})}"></span>
     </div>
-    <p th:if="${d.filas.isEmpty() and d.atiende and d.bloqueo == null}">Sin citas ni cupos disponibles.</p>
+    <p th:if="${d.filas.isEmpty() and d.atiende and d.bloqueo == null}">[[#{psicologo.sinCitasNiCuposDisponibles}]]</p>
     <th:block th:each="fila : ${d.filas}">
         <th:block th:each="s : ${fila.value}">
             <div th:replace="~{psicologo/calendario :: turno(${s},true)}"></div>
@@ -36,10 +36,10 @@
 <th:block th:fragment="semana">
     <table class="semanal d-none d-xl-table">
         <thead><tr>
-            <th scope="col">Hora</th>
+            <th scope="col">[[#{general.hora}]]</th>
             <th scope="col" th:each="d : ${agenda.dias}" th:classappend="${d.fecha.equals(agenda.hoy) ? 'hoy' : ''}">
                 <a th:href="@{/psicologo/agenda(vista='dia',fecha=${d.fecha})}"
-                   th:text="${#temporals.format(d.fecha,'EEE d',idioma)}"></a>
+                   th:text="${#temporals.format(d.fecha,'EEE d',#locale)}"></a>
                 <span th:replace="~{psicologo/calendario :: situacion(${d})}"></span>
             </th>
         </tr></thead>
@@ -52,23 +52,23 @@
             </td>
         </tr></tbody>
     </table>
-    <p th:if="${agenda.horas.isEmpty()}" class="d-none d-xl-block">Sin citas ni cupos disponibles esta semana.</p>
+    <p th:if="${agenda.horas.isEmpty()}" class="d-none d-xl-block">[[#{psicologo.sinCitasNiCuposDisponiblesEsta}]]</p>
     <section class="d-xl-none py-2 border-top" th:each="d : ${agenda.dias}">
         <h3 class="fs-5"><a th:href="@{/psicologo/agenda(vista='dia',fecha=${d.fecha})}"
-               th:text="${#temporals.format(d.fecha,'EEEE d MMM',idioma)}"></a></h3>
+               th:text="${#temporals.format(d.fecha,'EEEE d MMM',#locale)}"></a></h3>
         <div th:replace="~{psicologo/calendario :: jornada(${d})}"></div>
     </section>
 </th:block>
 
 <div th:fragment="mes" class="mensual">
-    <strong th:each="letra : ${ {'L','M','X','J','V','S','D'} }" th:text="${letra}"></strong>
+    <strong th:each="letra : ${#strings.arraySplit(#messages.msg('agenda.dias'), ',')}" th:text="${letra}"></strong>
     <div th:each="d : ${agenda.dias}" class="casilla" th:classappend="${d.fecha.equals(agenda.hoy) ? 'hoy' : ''}"
          th:style="|grid-column: ${d.fecha.dayOfWeek.value}|">
         <a th:href="@{/psicologo/agenda(vista='dia',fecha=${d.fecha})}"
-           th:attr="aria-label=|${d.fecha}, ${d.sesiones.size()} citas, ${d.libres} cupos libres|">
+           th:attr="aria-label=#{psicologo.resumenDia(${d.fecha}, ${d.sesiones.size()}, ${d.libres})}">
             <strong th:text="${d.fecha.dayOfMonth}"></strong>
-            <span class="compacto" th:text="|${d.sesiones.size()} C|"></span>
-            <span class="compacto" th:text="|${d.libres} L|"></span>
+            <span class="compacto" th:text="#{psicologo.citasAbreviadas(${d.sesiones.size()})}"></span>
+            <span class="compacto" th:text="#{psicologo.libresAbreviados(${d.libres})}"></span>
             <span class="compacto" th:if="${d.bloqueo != null or !d.atiende}" th:text="${d.bloqueo != null ? 'B' : '—'}"></span>
         </a>
         <div class="amplio">
@@ -77,11 +77,11 @@
                 <div th:replace="~{psicologo/calendario :: turno(${s},false)}"></div>
             </th:block>
             <a th:if="${d.sesiones.size() > 2}" th:href="@{/psicologo/agenda(vista='dia',fecha=${d.fecha})}"
-               th:text="|+${d.sesiones.size() - 2} más|"></a>
-            <small class="d-block" th:text="|${d.libres} libres|"></small>
+               th:text="#{psicologo.citasAdicionales(${d.sesiones.size() - 2})}"></a>
+            <small class="d-block" th:text="#{psicologo.cuposLibres(${d.libres})}"></small>
         </div>
     </div>
-    <p class="compacto mt-2">C = citas · L = libres · B = bloqueado · — = sin atención</p>
+    <p class="compacto mt-2">[[#{psicologo.cCitasLLibresBBloqueado}]]</p>
 </div>
 
 <div th:fragment="detalle(s)" th:with="c=${s.actual}" class="modal fade" tabindex="-1" aria-hidden="true"
@@ -90,29 +90,29 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h2 class="modal-title fs-4 text-break" th:id="|titulo${c.idCita}|" th:text="${s.nombre}"></h2>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" th:aria-label="#{general.cerrar}"></button>
             </div>
             <div class="modal-body">
-                <p th:text="|${#temporals.format(c.fecha,'EEEE d MMMM yyyy',idioma)} · ${s.hora} – ${s.fin}|"></p>
-                <p th:text="|${s.minutos} minutos · ${c.modalidad == 'VIRTUAL' ? 'Virtual' : 'Presencial'}|"></p>
-                <p><span class="clave" th:classappend="${s.estado.name()}" th:text="${s.estado.texto}"></span></p>
+                <p th:text="|${#temporals.format(c.fecha,'EEEE d MMMM yyyy',#locale)} · ${s.hora} – ${s.fin}|"></p>
+                <p th:text="#{psicologo.duracionModalidad(${s.minutos}, ${c.modalidad == 'VIRTUAL' ? #messages.msg('general.virtual') : #messages.msg('general.presencial')})}"></p>
+                <p><span class="clave" th:classappend="${s.estado.name()}" th:text="${@mensajes.etiqueta(s.estado.texto)}"></span></p>
                 <p th:if="${c.estado == 'CANCELADA' and c.motivoCancelacion != null}" class="text-break"
-                   th:text="|Motivo: ${c.motivoCancelacion}|"></p>
+                   th:text="#{psicologo.motivoCancelacion(${@mensajes.etiqueta(c.motivoCancelacion)})}"></p>
                 <a th:if="${c.estado == 'COMPLETADA'}" class="btn btn-success"
-                   th:href="@{/psicologo/notas/{id}(id=${c.idCita})}">Nota clínica</a>
+                   th:href="@{/psicologo/notas/{id}(id=${c.idCita})}">[[#{psicologo.notaClinica}]]</a>
                 <form th:if="${tokens.containsKey(c.idCita)}" method="post" th:action="@{/psicologo/estados}">
                     <input type="hidden" name="idCita" th:value="${c.idCita}">
                     <input type="hidden" name="token" th:value="${tokens.get(c.idCita)}">
                     <input type="hidden" name="vista" th:value="${agenda.vista}">
                     <input type="hidden" name="fecha" th:value="${agenda.fecha}">
                     <fieldset>
-                        <legend class="fs-5">¿Cómo terminó la cita?</legend>
-                        <label class="me-3"><input type="radio" name="resultado" value="COMPLETADA" required> Realizada</label>
-                        <label><input type="radio" name="resultado" value="INASISTENCIA" required> Inasistencia</label>
+                        <legend class="fs-5">[[#{psicologo.comoTerminoLaCita}]]</legend>
+                        <label class="me-3"><input type="radio" name="resultado" value="COMPLETADA" required> [[#{general.realizada}]]</label>
+                        <label><input type="radio" name="resultado" value="INASISTENCIA" required> [[#{general.inasistencia}]]</label>
                     </fieldset>
-                    <p class="mt-3">Una vez confirmado, el resultado no se podrá cambiar.</p>
-                    <button class="btn btn-success" type="submit">Confirmar cierre</button>
-                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Volver</button>
+                    <p class="mt-3">[[#{psicologo.unaVezConfirmadoElResultadoNo}]]</p>
+                    <button class="btn btn-success" type="submit">[[#{psicologo.confirmarCierre}]]</button>
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">[[#{general.volver}]]</button>
                 </form>
             </div>
         </div>

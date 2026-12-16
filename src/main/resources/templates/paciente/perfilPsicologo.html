@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{general/fragmentos :: head('Perfil profesional', 'paciente', null)}"></head>
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{general/fragmentos :: head(#{administrador.perfilProfesional}, 'paciente', null)}"></head>
 <body class="inicio-paciente">
     <header th:replace="~{paciente/fragmentos :: encabezado('psicologos')}"></header>
     <main id="contenido" tabindex="-1" class="panel">
-        <h1>Perfil profesional</h1>
+        <h1>[[#{administrador.perfilProfesional}]]</h1>
         <div class="perfil-profesional">
             <section th:replace="~{paciente/fragmentos :: perfil}"></section>
             <section th:replace="~{paciente/fragmentos :: jornada}"></section>

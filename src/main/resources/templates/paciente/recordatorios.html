@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{general/fragmentos :: head('Recordatorios', 'paciente', null)}"></head>
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{general/fragmentos :: head(#{paciente.recordatorios}, 'paciente', null)}"></head>
 <body class="inicio-paciente">
     <header th:replace="~{paciente/fragmentos :: encabezado('recordatorios')}"></header>
     <main id="contenido" tabindex="-1" class="panel gestion-citas">
-        <h1>Recordatorios de citas</h1>
-        <p><strong>Simulación local.</strong> Los mensajes de prueba se guardan aquí. No se envían correos ni SMS reales.</p>
+        <h1>[[#{paciente.recordatoriosDeCitas}]]</h1>
+        <p><strong>[[#{paciente.simulacionLocal}]]</strong> [[#{paciente.losMensajesDePruebaSeGuardan}]]</p>
         <p th:if="${mensaje}" class="alert aviso-citas" role="status" th:text="${mensaje}"></p>
         <p th:if="${error}" class="alert aviso-directorio" role="alert" th:text="${error}"></p>
         <section th:replace="~{paciente/fragmentos :: canalAvisos}"></section>

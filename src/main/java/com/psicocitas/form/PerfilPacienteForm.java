@@ -12,31 +12,31 @@ import lombok.Setter;
 @Setter
 public class PerfilPacienteForm {
 
-    @NotBlank(message = "Ingresa tu nombre.")
-    @Size(max = 50, message = "Usa hasta 50 caracteres.")
+    @NotBlank(message = "{validacion.ingresaTuNombre}")
+    @Size(max = 50, message = "{validacion.usaHasta50Caracteres}")
     private String nombre;
 
-    @NotBlank(message = "Ingresa tus apellidos.")
-    @Size(max = 80, message = "Usa hasta 80 caracteres.")
+    @NotBlank(message = "{validacion.ingresaTusApellidos}")
+    @Size(max = 80, message = "{validacion.usaHasta80Caracteres}")
     private String apellidos;
 
-    @NotBlank(message = "Ingresa tu correo.")
-    @Email(message = "Ingresa un correo válido.")
-    @Size(max = 120, message = "Usa hasta 120 caracteres.")
+    @NotBlank(message = "{validacion.ingresaTuCorreo}")
+    @Email(message = "{validacion.ingresaUnCorreoValido}")
+    @Size(max = 120, message = "{validacion.usaHasta120Caracteres}")
     private String correo;
 
-    @NotBlank(message = "Ingresa tu teléfono.")
-    @Size(max = 20, message = "Usa hasta 20 caracteres.")
+    @NotBlank(message = "{validacion.ingresaTuTelefono}")
+    @Size(max = 20, message = "{validacion.usaHasta20Caracteres}")
     private String telefono;
 
-    @NotBlank(message = "Selecciona un canal.")
-    @Pattern(regexp = "CORREO|SMS|AMBOS", message = "Selecciona un canal válido.")
+    @NotBlank(message = "{validacion.seleccionaUnCanal}")
+    @Pattern(regexp = "CORREO|SMS|AMBOS", message = "{validacion.seleccionaUnCanalValido}")
     private String canalRecordatorio;
 
     private String contrasenaActual = "";
 
     @Pattern(regexp = "(?:|(?=.*[A-Za-z])(?=.*[0-9]).{8,})",
-            message = "Usa al menos 8 caracteres con letras y números.")
+            message = "{acceso.usaAlMenos8CaracteresCon}")
     private String contrasena = "";
 
     private String confirmacion = "";

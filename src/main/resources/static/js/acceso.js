@@ -29,9 +29,9 @@ document.querySelectorAll(".mostrar").forEach(boton => {
     boton.hidden = false;
     function cambiarVisibilidad(mostrar) {
         campo.type = mostrar ? "text" : "password";
-        boton.textContent = mostrar ? "Ocultar" : "Ver";
-        const etiqueta = campo.labels[0]?.textContent.trim().toLowerCase() || "contraseña";
-        boton.setAttribute("aria-label", (mostrar ? "Ocultar " : "Mostrar ") + etiqueta);
+        boton.textContent = mostrar ? document.body.dataset.ocultar : document.body.dataset.ver;
+        const etiqueta = campo.labels[0]?.textContent.trim().toLowerCase() || document.body.dataset.clave.toLowerCase();
+        boton.setAttribute("aria-label", (mostrar ? document.body.dataset.ocultar + " " : document.body.dataset.mostrar + " ") + etiqueta);
     }
     boton.addEventListener("click", () => cambiarVisibilidad(campo.type === "password"));
     window.addEventListener("pagehide", () => {
@@ -49,7 +49,7 @@ if (confirmacion) {
             confirmacion.required = contrasena.value.length > 0;
         }
         const coinciden = contrasena.value === confirmacion.value;
-        confirmacion.setCustomValidity(coinciden ? "" : "Las contraseñas deben coincidir.");
+        confirmacion.setCustomValidity(coinciden ? "" : document.body.dataset.lasContrasenasDebenCoincidir);
     }
     contrasena.addEventListener("input", validarClaves);
     confirmacion.addEventListener("input", validarClaves);

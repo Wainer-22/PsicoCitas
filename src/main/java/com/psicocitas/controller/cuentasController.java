@@ -1,5 +1,6 @@
 package com.psicocitas.controller;
 
+import com.psicocitas.service.Mensajes;
 import com.psicocitas.repository.usuarioRepository.Cuenta;
 import com.psicocitas.service.administradorService;
 import jakarta.servlet.http.HttpSession;
@@ -18,6 +19,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequiredArgsConstructor
 @RequestMapping("/administrador/cuentas")
 public class cuentasController {
+
+    private final Mensajes textos;
 
     private final administradorService administracion;
     private record Confirmacion(String token, Cuenta cuenta) {}
@@ -61,8 +64,7 @@ public class cuentasController {
             if (id.equals(idUsuario)) {
                 return "redirect:/acceso/login?logout";
             }
-            avisos.addFlashAttribute("mensaje", "Cuenta de " + vista.nombre()
-                    + (vista.activo() ? " desactivada." : " activada."));
+            avisos.addFlashAttribute("mensaje", textos.get(vista.activo() ? "cuenta.desactivada" : "cuenta.activada", vista.nombre()));
         } catch (IllegalArgumentException e) {
             avisos.addFlashAttribute("error", e.getMessage());
         }

@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{general/fragmentos :: head(#{mensaje.solicitudNoAutorizada}, 'acceso', null)}"></head>
+<body>
+    <main class="tarjeta">
+        <div class="marca">
+            <span th:replace="~{general/fragmentos :: hojas}"></span>PsicoCitas
+        </div>
+        <h1>[[#{mensaje.solicitudNoAutorizada}]]</h1>
+        <p th:if="${#strings.endsWith(path, '/guardar') or #strings.endsWith(path, '/login') or #strings.endsWith(path, '/logout')}">
+            [[#{mensaje.elFormularioYaNoEsValido}]]
+        </p>
+        <a th:href="@{/}" class="btn btn-success">[[#{error.volver}]]</a>
+    </main>
+</body>
+</html>

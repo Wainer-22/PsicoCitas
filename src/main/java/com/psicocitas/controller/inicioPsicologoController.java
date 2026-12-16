@@ -15,7 +15,6 @@ public class inicioPsicologoController {
 
     @GetMapping("/psicologo/inicio")
     public String inicio(@SessionAttribute Integer idUsuario, Model model) {
-        model.addAttribute("idioma", java.util.Locale.forLanguageTag("es-CR"));
         model.addAttribute("resumen", atenciones.getResumen(idUsuario));
         return "psicologo/inicio";
     }

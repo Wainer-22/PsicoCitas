@@ -1,5 +1,7 @@
 package com.psicocitas.controller;
 
+import com.psicocitas.config.ProjectConfig;
+import org.springframework.context.i18n.LocaleContextHolder;
 import com.psicocitas.service.usuarioService;
 import com.psicocitas.service.SesionesUsuario;
 import jakarta.servlet.http.HttpServletRequest;
@@ -54,8 +56,10 @@ public class accesoController {
         if (cuenta == null) {
             return "redirect:/acceso/login?error";
         }
+        var idioma = LocaleContextHolder.getLocale();
         sesionAnterior.invalidate();
         HttpSession sesion = request.getSession(true);
+        sesion.setAttribute(ProjectConfig.IDIOMA, idioma);
         sesion.setAttribute("idUsuario", cuenta.getIdUsuario());
         sesion.setAttribute("rol", cuenta.getRol());
         sesion.setAttribute("correo", cuenta.getCorreo());
@@ -67,7 +71,8 @@ public class accesoController {
     @PostMapping("/logout")
     public String cerrarSesion(HttpSession sesion, @RequestParam(defaultValue = "") String tokenSalida) {
         TokenAcceso.SALIDA.consumir(sesion, tokenSalida);
+        boolean ingles = "en".equals(LocaleContextHolder.getLocale().getLanguage());
         sesion.invalidate();
-        return "redirect:/acceso/login?logout";
+        return "redirect:/acceso/login?logout" + (ingles ? "&lang=en" : "");
     }
 }

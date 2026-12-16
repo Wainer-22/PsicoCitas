@@ -1,5 +1,6 @@
 package com.psicocitas.controller;
 
+import com.psicocitas.service.Mensajes;
 import com.psicocitas.service.bloqueoFechaService;
 import com.psicocitas.service.bloqueoFechaService.Conflicto;
 import com.psicocitas.service.bloqueoFechaService.Formulario;
@@ -20,6 +21,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequiredArgsConstructor
 @RequestMapping("/psicologo/bloqueos")
 public class bloqueoFechaController {
+
+    private final Mensajes textos;
 
     private final bloqueoFechaService servicio;
     private static final String VOLVER = "redirect:/psicologo/bloqueos";
@@ -88,7 +91,7 @@ public class bloqueoFechaController {
             if (!conflictos.isEmpty()) {
                 return revisar(idUsuario, f, conflictos, sesion, model);
             }
-            mensajes.addFlashAttribute("mensaje", "Bloqueo guardado. La disponibilidad ya está actualizada.");
+            mensajes.addFlashAttribute("mensaje", textos.get("mensaje.bloqueoGuardadoLaDisponibilidadYaEsta"));
             return VOLVER;
         } catch (IllegalArgumentException e) {
             model.addAttribute("error", e.getMessage());
@@ -104,7 +107,7 @@ public class bloqueoFechaController {
         sesion.removeAttribute(REVISION);
         try {
             servicio.eliminar(idUsuario, idBloqueo, version);
-            mensajes.addFlashAttribute("mensaje", "Se liberaron las fechas según tu horario habitual.");
+            mensajes.addFlashAttribute("mensaje", textos.get("mensaje.seLiberaronLasFechasSegunTu"));
         } catch (IllegalArgumentException e) {
             mensajes.addFlashAttribute("error", e.getMessage());
         }
@@ -120,7 +123,7 @@ public class bloqueoFechaController {
         synchronized (sesion) {
             if (!confirmar || !(sesion.getAttribute(REVISION) instanceof Revision r)
                     || !r.clave().equals(revision)) {
-                throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Revisa los conflictos nuevamente.");
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN, textos.get("mensaje.revisaLosConflictosNuevamente"));
             }
             pendiente = r;
             sesion.removeAttribute(REVISION);
@@ -130,7 +133,7 @@ public class bloqueoFechaController {
         try {
             var restantes = servicio.cancelar(idUsuario, pendiente.formulario(), idCita, cita.horario());
             model.addAttribute("mensaje", restantes.isEmpty()
-                    ? "Cita cancelada. Ya puedes guardar el bloqueo." : "Cita cancelada. Quedan citas por revisar.");
+                    ? textos.get("mensaje.citaCanceladaYaPuedesGuardarEl") : textos.get("mensaje.citaCanceladaQuedanCitasPorRevisar"));
             return revisar(idUsuario, pendiente.formulario(), restantes, sesion, model);
         } catch (IllegalArgumentException e) {
             model.addAttribute("error", e.getMessage());

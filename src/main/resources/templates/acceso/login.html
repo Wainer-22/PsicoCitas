@@ -1,31 +1,35 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{general/fragmentos :: head('Iniciar sesión', 'acceso', 'acceso')}"></head>
-<body>
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{general/fragmentos :: head(#{acceso.iniciarSesion}, 'acceso', 'acceso')}"></head>
+<body
+      th:data-clave="#{acceso.contrasena}"
+      th:data-ocultar="#{accion.ocultar}"
+      th:data-ver="#{general.ver}"
+      th:data-mostrar="#{accion.mostrar}"
+      th:data-las-contrasenas-deben-coincidir="#{mensaje.lasContrasenasDebenCoincidir}">
     <main class="tarjeta">
         <header th:replace="~{acceso/fragmentos :: encabezado('login')}"></header>
 
         <p th:if="${mensaje != null}" class="alert aviso" role="status" th:text="${mensaje}"></p>
-        <p th:if="${param.logout != null}" class="alert aviso" role="status">La sesión se cerró correctamente.</p>
+        <p th:if="${param.logout != null}" class="alert aviso" role="status">[[#{acceso.laSesionSeCerroCorrectamente}]]</p>
 
-        <form th:action="@{/acceso/login}" method="post" aria-label="Iniciar sesión">
+        <form th:action="@{/acceso/login}" method="post" th:aria-label="#{acceso.iniciarSesion}">
             <input type="hidden" name="tokenIngreso" th:value="${session.tokenIngreso}">
             <div class="campos">
                 <div class="campo">
-                    <label for="correo">Correo electrónico</label>
+                    <label for="correo">[[#{acceso.correoElectronico}]]</label>
                     <input id="correo" name="correo" type="email" autocomplete="username" maxlength="120"
                            th:attr="aria-describedby=${errorIngreso ? 'errorIngreso' : null}"
                            th:autofocus="${errorIngreso}"
-                           placeholder="nombre@correo.com" required>
+                           th:placeholder="#{acceso.ejemploCorreo}" required>
                 </div>
-                <div th:replace="~{acceso/fragmentos :: clave('contrasena', 'Contraseña', false)}"></div>
+                <div th:replace="~{acceso/fragmentos :: clave('contrasena', #{acceso.contrasena}, false)}"></div>
             </div>
             <p th:if="${errorIngreso}" id="errorIngreso" class="alert aviso error" role="alert">
-                No pudimos iniciar sesión. Revisa tu correo y contraseña.
-                Si tu cuenta está inactiva, contacta a la clínica.
+                [[#{acceso.noPudimosIniciarSesionRevisaTu}]]
             </p>
             <button type="submit" class="btn principal">
-                <span th:text="${errorIngreso ? 'Volver a intentar' : 'Ingresar a mi espacio'}"></span>
+                <span th:text="${errorIngreso ? #messages.msg('acceso.volverAIntentar') : #messages.msg('acceso.ingresarAMiEspacio')}"></span>
                 <span aria-hidden="true">→</span>
             </button>
         </form>

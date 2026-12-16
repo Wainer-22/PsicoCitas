@@ -1,99 +1,99 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{general/fragmentos :: head(${edicion ? 'Editar usuario' : 'Crear usuario'}, 'administrador', 'usuario')}"></head>
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{general/fragmentos :: head(${edicion ? #messages.msg('administrador.editarUsuario') : #messages.msg('administrador.crearUsuario')}, 'administrador', 'usuario')}"></head>
 <body>
 <div class="container pt-4">
     <header th:replace="~{administrador/fragmentos :: encabezado('usuarios')}"></header>
 </div>
 <main id="contenido" tabindex="-1" class="container edicion pb-5">
-    <a class="d-inline-block mb-3" th:href="@{/administrador/usuarios}">Volver a usuarios</a>
+    <a class="d-inline-block mb-3" th:href="@{/administrador/usuarios}">[[#{administrador.volverAUsuarios}]]</a>
     <form class="tarjeta p-3 p-sm-5" th:action="@{/administrador/usuarios/guardar}" th:object="${usuario}" method="post">
         <input type="hidden" th:field="*{idUsuario}">
         <input type="hidden" name="tokenUsuario" th:value="${tokenUsuario}">
-        <h1 th:text="${edicion ? 'Editar usuario' : 'Crear usuario'}">Usuario</h1>
-        <p class="ayuda">El rol determina los datos del perfil. Los campos con * son obligatorios.</p>
+        <h1 th:text="${edicion ? #messages.msg('administrador.editarUsuario') : #messages.msg('administrador.crearUsuario')}">Usuario</h1>
+        <p class="ayuda">[[#{administrador.elRolDeterminaLosDatosDel}]]</p>
         <th:block th:replace="~{administrador/fragmentos :: mensajes}"></th:block>
-        <div th:if="${#fields.hasErrors('*')}" class="alert alert-danger" role="alert">Revisa los campos marcados antes de guardar.</div>
+        <div th:if="${#fields.hasErrors('*')}" class="alert alert-danger" role="alert">[[#{administrador.revisaLosCamposMarcadosAntesDe}]]</div>
         <div class="row g-3">
             <div class="col-sm-6">
-                <label class="form-label" for="nombre">Nombre *</label>
+                <label class="form-label" for="nombre">[[#{administrador.nombre}]]</label>
                 <input class="form-control" th:field="*{nombre}" th:errorclass="is-invalid"
                        maxlength="50" required>
                 <div class="invalid-feedback" th:errors="*{nombre}"></div>
             </div>
             <div class="col-sm-6">
-                <label class="form-label" for="apellidos">Apellidos *</label>
+                <label class="form-label" for="apellidos">[[#{administrador.apellidos}]]</label>
                 <input class="form-control" th:field="*{apellidos}" th:errorclass="is-invalid"
                        maxlength="80" required>
                 <div class="invalid-feedback" th:errors="*{apellidos}"></div>
             </div>
             <div class="col-sm-6">
-                <label class="form-label" for="correo">Correo *</label>
+                <label class="form-label" for="correo">[[#{administrador.correo}]]</label>
                 <input class="form-control" th:field="*{correo}" th:errorclass="is-invalid"
                        type="email" maxlength="120" required>
                 <div class="invalid-feedback" th:errors="*{correo}"></div>
             </div>
             <div class="col-sm-6">
-                <label class="form-label" for="rol">Rol *</label>
+                <label class="form-label" for="rol">[[#{administrador.rol}]]</label>
                 <select class="form-select" th:field="*{rol}" th:errorclass="is-invalid"
                        required>
-                    <option value="">Selecciona un rol</option>
-                    <option value="PACIENTE">Paciente</option>
-                    <option value="PSICOLOGO">Psicólogo</option>
-                    <option value="ADMINISTRADOR">Administrador</option>
+                    <option value="">[[#{administrador.seleccionaUnRol}]]</option>
+                    <option value="PACIENTE">[[#{general.paciente}]]</option>
+                    <option value="PSICOLOGO">[[#{general.psicologo}]]</option>
+                    <option value="ADMINISTRADOR">[[#{general.administrador}]]</option>
                 </select>
                 <div class="invalid-feedback" th:errors="*{rol}"></div>
             </div>
             <div class="col-sm-6">
-                <label class="form-label" for="contrasena">Contraseña <span th:unless="${edicion}">*</span></label>
+                <label class="form-label" for="contrasena">[[#{acceso.contrasena}]] <span th:unless="${edicion}">*</span></label>
                 <input class="form-control" name="contrasena" id="contrasena" th:classappend="${#fields.hasErrors('contrasena')} ? 'is-invalid'"
                        type="password" minlength="8" th:required="${!edicion}" autocomplete="new-password" aria-describedby="ayudaClave">
                 <div class="invalid-feedback" th:errors="*{contrasena}"></div>
-                <div class="form-text" id="ayudaClave">Mínimo 8 caracteres con letras y números.
-                    <span th:if="${edicion}">Déjala vacía para conservar la actual.</span>
+                <div class="form-text" id="ayudaClave">[[#{administrador.minimo8CaracteresConLetrasY}]]
+                    <span th:if="${edicion}">[[#{administrador.dejalaVaciaParaConservarLaActual}]]</span>
                 </div>
             </div>
             <div class="col-sm-6" th:if="${edicion}">
                 <input type="hidden" th:field="*{activo}">
-                <p class="form-label">Estado</p>
-                <span th:text="*{activo ? 'Activo' : 'Inactivo'}"></span>
-                <a class="ms-2" th:href="@{/administrador/cuentas}">Ir a Cuentas</a>
+                <p class="form-label">[[#{general.estado}]]</p>
+                <span th:text="*{activo ? #messages.msg('general.activo') : #messages.msg('general.inactivo')}"></span>
+                <a class="ms-2" th:href="@{/administrador/cuentas}">[[#{administrador.irACuentas}]]</a>
             </div>
             <div class="col-sm-6" th:unless="${edicion}">
-                <label class="form-label" for="activo">Estado *</label>
+                <label class="form-label" for="activo">[[#{administrador.estado}]]</label>
                 <select class="form-select" th:field="*{activo}" th:errorclass="is-invalid"
                        required>
-                    <option value="true">Activo</option>
-                    <option value="false">Inactivo</option>
+                    <option value="true">[[#{general.activo}]]</option>
+                    <option value="false">[[#{general.inactivo}]]</option>
                 </select>
                 <div class="invalid-feedback" th:errors="*{activo}"></div>
             </div>
         </div>
         <fieldset class="mt-4" data-rol="PACIENTE" th:hidden="*{rol != 'PACIENTE'}" th:disabled="*{rol != 'PACIENTE'}">
-            <legend>Perfil del paciente</legend>
+            <legend>[[#{administrador.perfilDelPaciente}]]</legend>
             <div class="col-sm-6">
-                <label class="form-label" for="telefono">Teléfono *</label>
+                <label class="form-label" for="telefono">[[#{administrador.telefono}]]</label>
                 <input class="form-control" th:field="*{telefono}" th:errorclass="is-invalid"
                        type="tel" maxlength="20" data-obligatorio>
                 <div class="invalid-feedback" th:errors="*{telefono}"></div>
             </div>
         </fieldset>
         <fieldset class="mt-4" data-rol="PSICOLOGO" th:hidden="*{rol != 'PSICOLOGO'}" th:disabled="*{rol != 'PSICOLOGO'}">
-            <legend>Perfil profesional</legend>
+            <legend>[[#{administrador.perfilProfesional}]]</legend>
             <div class="row g-3">
             <div class="col-12">
-                <label class="form-label" for="idEspecialidad">Especialidad principal *</label>
+                <label class="form-label" for="idEspecialidad">[[#{administrador.especialidadPrincipal}]]</label>
                 <select class="form-select" th:field="*{idEspecialidad}" th:errorclass="is-invalid"
                        data-obligatorio>
-                    <option value="">Selecciona una especialidad</option>
+                    <option value="">[[#{administrador.seleccionaUnaEspecialidad}]]</option>
                     <option th:each="e : ${especialidades}" th:value="${e.idEspecialidad}" th:text="${e.nombre}"></option>
                 </select>
                 <div class="invalid-feedback" th:errors="*{idEspecialidad}"></div>
             </div>
             <div class="col-12">
                 <fieldset class="opciones-especialidad">
-                    <legend>Especialidades adicionales</legend>
-                    <p class="ayuda">Selecciona las que quieras mostrar junto a la principal en el directorio.</p>
+                    <legend>[[#{administrador.especialidadesAdicionales}]]</legend>
+                    <p class="ayuda">[[#{administrador.seleccionaLasQueQuierasMostrarJunto}]]</p>
                     <div class="opciones-extra">
                         <label th:each="e : ${especialidades}">
                             <input type="checkbox" class="form-check-input" th:field="*{adicionales}" th:value="${e.idEspecialidad}">
@@ -104,19 +104,19 @@
                 </fieldset>
             </div>
             <div class="col-sm-6">
-                <label class="form-label" for="numeroColegiado">Número de colegiado</label>
+                <label class="form-label" for="numeroColegiado">[[#{administrador.numeroDeColegiado}]]</label>
                 <input class="form-control" th:field="*{numeroColegiado}" th:errorclass="is-invalid"
                        maxlength="30">
                 <div class="invalid-feedback" th:errors="*{numeroColegiado}"></div>
             </div>
             <div class="col-sm-6">
-                <label class="form-label" for="telefonoProfesional">Teléfono profesional</label>
+                <label class="form-label" for="telefonoProfesional">[[#{administrador.telefonoProfesional}]]</label>
                 <input class="form-control" th:field="*{telefonoProfesional}" th:errorclass="is-invalid"
                        type="tel" maxlength="20">
                 <div class="invalid-feedback" th:errors="*{telefonoProfesional}"></div>
             </div>
             <div class="col-12">
-                <label class="form-label" for="descripcion">Descripción profesional</label>
+                <label class="form-label" for="descripcion">[[#{administrador.descripcionProfesional}]]</label>
                 <textarea class="form-control" th:field="*{descripcion}" th:errorclass="is-invalid"
                        rows="3" maxlength="500"></textarea>
                 <div class="invalid-feedback" th:errors="*{descripcion}"></div>
@@ -124,8 +124,8 @@
             </div>
         </fieldset>
         <div class="acciones d-flex flex-wrap justify-content-end gap-2 mt-4">
-            <a class="btn btn-outline-secondary" th:href="@{/administrador/usuarios}">Cancelar</a>
-            <button class="btn btn-success" type="submit">Guardar usuario</button>
+            <a class="btn btn-outline-secondary" th:href="@{/administrador/usuarios}">[[#{general.cancelar}]]</a>
+            <button class="btn btn-success" type="submit">[[#{administrador.guardarUsuario}]]</button>
         </div>
     </form>
 </main>

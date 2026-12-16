@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{general/fragmentos :: head('Inicio', 'paciente', null)}"></head>
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{general/fragmentos :: head(#{general.inicio}, 'paciente', null)}"></head>
 <body class="inicio-paciente">
     <header th:replace="~{paciente/fragmentos :: encabezado('inicio')}"></header>
     <main id="contenido" tabindex="-1" class="panel gestion-citas">
         <p th:if="${mensaje}" class="alert aviso-citas" role="status" th:text="${mensaje}"></p>
         <div class="bienvenida">
-            <h1 th:text="|¡Hola, ${resumen.nombre}!|"></h1>
-            <p>Este es el resumen de tus citas.</p>
+            <h1 th:text="#{paciente.saludo(${resumen.nombre})}"></h1>
+            <p>[[#{paciente.esteEsElResumenDeTus}]]</p>
         </div>
         <section th:replace="~{paciente/fragmentos :: indicadores}"></section>
         <div class="panel-detalles">

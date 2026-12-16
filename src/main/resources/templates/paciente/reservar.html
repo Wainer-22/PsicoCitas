@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{general/fragmentos :: head('Reservar una cita', 'paciente', 'reservar')}"></head>
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{general/fragmentos :: head(#{paciente.reservarUnaCita}, 'paciente', 'reservar')}"></head>
 <body class="inicio-paciente">
     <header th:replace="~{paciente/fragmentos :: encabezado('reservar')}"></header>
     <main id="contenido" tabindex="-1" class="panel reserva">
-        <h1 th:text="${paso == 3 ? 'Confirmar reserva' : 'Reservar una cita'}"></h1>
-        <ol class="pasos-reserva" aria-label="Progreso de la reserva">
+        <h1 th:text="${paso == 3 ? #messages.msg('paciente.confirmarReserva') : #messages.msg('paciente.reservarUnaCita')}"></h1>
+        <ol class="pasos-reserva" th:aria-label="#{paciente.progresoDeLaReserva}">
             <li th:each="nombre, iter : ${pasos}" th:classappend="${iter.count <= paso ? 'activo' : ''}"
                 th:attr="aria-current=${iter.count == paso ? 'step' : null}">
                 <span th:text="${iter.count < paso ? '✓' : iter.count}"></span>

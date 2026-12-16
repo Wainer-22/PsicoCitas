@@ -1,18 +1,19 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <body>
     <header th:fragment="encabezado(pagina)">
         <div class="marca">
             <span th:replace="~{general/fragmentos :: hojas}"></span>
             PsicoCitas
         </div>
-        <h1>Un espacio para ti</h1>
-        <p>Reserva y consulta tus citas de psicología.</p>
-        <nav aria-label="Acceso">
+        <div th:replace="~{general/fragmentos :: idioma}"></div>
+        <h1>[[#{acceso.unEspacioParaTi}]]</h1>
+        <p>[[#{acceso.reservaYConsultaTusCitasDe}]]</p>
+        <nav th:aria-label="#{acceso.acceso}">
             <a th:href="@{/acceso/login}"
-               th:attr="aria-current=${pagina == 'login' ? 'page' : null}">Iniciar sesión</a>
+               th:attr="aria-current=${pagina == 'login' ? 'page' : null}">[[#{acceso.iniciarSesion}]]</a>
             <a th:href="@{/paciente/registro}"
-               th:attr="aria-current=${pagina == 'registro' ? 'page' : null}">Crear cuenta</a>
+               th:attr="aria-current=${pagina == 'registro' ? 'page' : null}">[[#{acceso.crearCuenta}]]</a>
         </nav>
     </header>
 
@@ -23,10 +24,10 @@
                    th:autocomplete="${registro ? 'new-password' : 'current-password'}"
                    th:minlength="${registro ? 8 : null}"
                    th:pattern="${registro ? '(?=.*[A-Za-z])(?=.*[0-9]).{8,}' : null}"
-                   th:title="${registro ? 'Usa al menos 8 caracteres con letras y números.' : null}"
+                   th:title="${registro ? #messages.msg('acceso.usaAlMenos8CaracteresCon') : null}"
                    th:attr="aria-describedby=${registro ? 'requisitos' : null}">
             <button type="button" class="mostrar" hidden
-                    th:attr="aria-controls=${campo}, aria-label=${campo == 'confirmacion' ? 'Mostrar confirmación de contraseña' : 'Mostrar contraseña'}">Ver</button>
+                    th:attr="aria-controls=${campo}, aria-label=${campo == 'confirmacion' ? #messages.msg('acceso.mostrarConfirmacionDeContrasena') : #messages.msg('acceso.mostrarContrasena')}">[[#{general.ver}]]</button>
         </div>
     </div>
 

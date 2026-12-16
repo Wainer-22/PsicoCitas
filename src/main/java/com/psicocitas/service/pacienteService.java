@@ -23,6 +23,8 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class pacienteService {
 
+    private final Mensajes textos;
+
     private final pacienteRepository pacienteRepository;
     private final citaRepository citaRepository;
     private final psicologoService psicologoService;
@@ -68,12 +70,12 @@ public class pacienteService {
         boolean nuevaClave = !perfil.getContrasena().isEmpty();
         if (nuevaClave || !correo.equalsIgnoreCase(cuenta.getCorreo())) {
             if (!usuarioService.validarClave(cuenta, perfil.getContrasenaActual())) {
-                throw new ErrorPerfil("contrasenaActual", "Ingresa tu contraseña actual correcta.");
+                throw new ErrorPerfil("contrasenaActual", textos.get("mensaje.ingresaTuContrasenaActualCorrecta"));
             }
         }
         if (usuarioService.correoEnUso(correo, idUsuario)
                 || pacienteRepository.existsByCorreoIgnoreCaseAndIdPacienteNot(correo, actual.getIdPaciente())) {
-            throw new ErrorPerfil("correo", "El correo ya se encuentra registrado.");
+            throw new ErrorPerfil("correo", textos.get("mensaje.elCorreoYaSeEncuentraRegistrado"));
         }
 
         cuenta.setNombre(perfil.getNombre().strip());
@@ -111,7 +113,7 @@ public class pacienteService {
     public List<cita> getHistorial(Integer idUsuario, LocalDate inicio, LocalDate fin) {
         var actual = reservaService.obtenerPaciente(idUsuario);
         if (inicio != null && fin != null && inicio.isAfter(fin)) {
-            throw new IllegalArgumentException("La fecha final debe ser igual o posterior a la inicial.");
+            throw new IllegalArgumentException(textos.get("mensaje.laFechaFinalDebeSerIgual"));
         }
         return citaRepository.consultarHistorial(actual.getIdPaciente(), inicio, fin);
     }
@@ -173,7 +175,7 @@ public class pacienteService {
         if (pacienteRepository.existsByCorreo(
                 paciente.getCorreo())) {
             throw new IllegalArgumentException(
-                    "El correo ya se encuentra registrado");
+                    textos.get("mensaje.elCorreoYaSeEncuentraRegistradoDetalle"));
         }
 
         pacienteRepository.save(paciente);

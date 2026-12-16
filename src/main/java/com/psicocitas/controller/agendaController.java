@@ -5,7 +5,6 @@ import com.psicocitas.service.agendaService.Estado;
 import jakarta.servlet.http.HttpSession;
 import java.time.LocalDate;
 import java.util.HashMap;
-import java.util.Locale;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
@@ -38,7 +37,6 @@ public class agendaController {
         model.addAttribute("agenda", agenda);
         model.addAttribute("tokens", tokens);
         model.addAttribute("estados", Estado.values());
-        model.addAttribute("idioma", Locale.forLanguageTag("es-CR"));
         return "psicologo/agenda";
     }
 }

@@ -7,7 +7,6 @@ import jakarta.servlet.http.HttpSession;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneId;
-import java.util.Locale;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.format.annotation.DateTimeFormat.ISO;
@@ -48,7 +47,6 @@ public class reprogramacionController {
             }
             var profesional = actual.getIdPsicologo();
             model.addAttribute("cita", actual);
-            model.addAttribute("idioma", Locale.forLanguageTag("es-CR"));
             model.addAttribute("hoy", hoy);
             model.addAttribute("fecha", fecha);
             model.addAttribute("desde", desde);

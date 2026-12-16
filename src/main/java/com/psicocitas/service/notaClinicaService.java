@@ -20,6 +20,8 @@ import org.springframework.web.server.ResponseStatusException;
 @Transactional(readOnly = true)
 public class notaClinicaService {
 
+    private final Mensajes textos;
+
     private final atencionService atenciones;
     private final citaRepository citas;
     private final notaClinicaRepository notas;
@@ -52,11 +54,11 @@ public class notaClinicaService {
         var nota = notas.findBySesion_IdCitaAndSesion_IdPsicologo(idCita, profesional).orElse(null);
         if (!sesion.getFecha().atTime(sesion.getHora()).equals(horario)
                 || version != (nota == null ? -1L : nota.getVersion())) {
-            throw new OptimisticLockingFailureException("La sesión o la nota cambió.");
+            throw new OptimisticLockingFailureException(textos.get("mensaje.laSesionOLaNotaCambio"));
         }
         String texto = contenido == null ? "" : contenido.replace("\r\n", "\n").replace('\r', '\n');
         if (texto.isBlank() || texto.length() > 5000) {
-            throw new IllegalArgumentException("Escribe una nota de entre 1 y 5000 caracteres.");
+            throw new IllegalArgumentException(textos.get("mensaje.escribeUnaNotaDeEntre1"));
         }
 
         var ahora = LocalDateTime.now(ZoneId.of("America/Costa_Rica"));

@@ -668,6 +668,8 @@
     }
     .lista-historial td[data-etiqueta]::before {
         content: attr(data-etiqueta);
+        white-space: normal;
+        text-align: left;
         color: var(--texto);
         font-weight: 400;
     }

@@ -1,5 +1,6 @@
 package com.psicocitas.controller;
 
+import com.psicocitas.service.Mensajes;
 import com.psicocitas.service.psicologoService;
 import com.psicocitas.service.reservaService;
 import static com.psicocitas.service.reservaService.DIAS_PERIODO;
@@ -8,7 +9,6 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneId;
 import java.util.List;
-import java.util.Locale;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -30,6 +30,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequestMapping("/paciente/reservar")
 public class disponibilidadPacienteController {
 
+    private final Mensajes textos;
+
     private final reservaService reservaService;
     private final psicologoService psicologoService;
 
@@ -43,8 +45,7 @@ public class disponibilidadPacienteController {
     public void preparar(@SessionAttribute Integer idUsuario, Model model) {
         var paciente = reservaService.obtenerPaciente(idUsuario);
         model.addAttribute("idPaciente", paciente.getIdPaciente());
-        model.addAttribute("idioma", Locale.forLanguageTag("es-CR"));
-        model.addAttribute("pasos", List.of("Fecha", "Horario", "Revisión", "Confirmación"));
+        model.addAttribute("pasos", List.of(textos.get("general.fecha"), textos.get("mensaje.horario"), textos.get("mensaje.revision"), textos.get("mensaje.confirmacion")));
     }
 
     @GetMapping
@@ -107,10 +108,10 @@ public class disponibilidadPacienteController {
         var duracion = reservaService.consultarTurnos(idPsicologo, fecha).get(hora);
         if (duracion == null) {
             return volverAHorarios(atributos, idPsicologo, fecha, modalidad,
-                    "Ese horario ya no está disponible. Elige otra hora o cambia la fecha.");
+                    textos.get("mensaje.eseHorarioYaNoEstaDisponible"));
         }
         if (!"VIRTUAL".equals(modalidad) && !"PRESENCIAL".equals(modalidad)) {
-            return volverAHorarios(atributos, idPsicologo, fecha, modalidad, "Elige una modalidad válida.");
+            return volverAHorarios(atributos, idPsicologo, fecha, modalidad, textos.get("mensaje.eligeUnaModalidadValida"));
         }
         var revision = new Revision(idPsicologo, fecha, hora, modalidad, duracion);
         synchronized (sesion) {
@@ -142,7 +143,7 @@ public class disponibilidadPacienteController {
             if (tokenReserva == null || !tokenReserva.equals(sesion.getAttribute("tokenReserva"))
                     || !(sesion.getAttribute("revisionReserva") instanceof Revision revision)
                     || !revision.equals(new Revision(idPsicologo, fecha, hora, modalidad, revision.duracion()))) {
-                throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Solicitud no autorizada");
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN, textos.get("mensaje.solicitudNoAutorizada"));
             }
             duracion = revision.duracion();
             sesion.removeAttribute("revisionReserva");
@@ -173,7 +174,7 @@ public class disponibilidadPacienteController {
     }
 
     private String profesionalInactivo(RedirectAttributes atributos) {
-        atributos.addFlashAttribute("error", "El profesional solicitado no está disponible.");
+        atributos.addFlashAttribute("error", textos.get("mensaje.elProfesionalSolicitadoNoEstaDisponible"));
         return "redirect:/paciente/psicologos";
     }
 

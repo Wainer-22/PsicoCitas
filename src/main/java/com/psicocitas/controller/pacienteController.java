@@ -1,5 +1,6 @@
 package com.psicocitas.controller;
 
+import com.psicocitas.service.Mensajes;
 import com.psicocitas.form.RegistroPacienteForm;
 import com.psicocitas.form.PerfilPacienteForm;
 import java.util.UUID;
@@ -14,7 +15,6 @@ import com.psicocitas.service.usuarioService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
-import java.util.Locale;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Controller;
@@ -31,6 +31,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequestMapping("/paciente")
 public class pacienteController {
 
+    private final Mensajes textos;
+
     private final usuarioService usuarioService;
     private final pacienteService pacienteService;
     private final psicologoService psicologoService;
@@ -46,7 +48,7 @@ public class pacienteController {
                 .anyMatch(e -> e.getIdEspecialidad().equals(idEspecialidad));
         Integer filtro = disponible ? idEspecialidad : null;
         if (!disponible && !model.containsAttribute("error")) {
-            model.addAttribute("error", "La especialidad seleccionada ya no está disponible. Se muestran todos los profesionales.");
+            model.addAttribute("error", textos.get("mensaje.laEspecialidadSeleccionadaYaNoEsta"));
         }
         model.addAttribute("especialidades", especialidades);
         model.addAttribute("filtro", filtro);
@@ -65,7 +67,7 @@ public class pacienteController {
             if (idEspecialidad != null) {
                 redirectAttributes.addAttribute("idEspecialidad", idEspecialidad);
             }
-            redirectAttributes.addFlashAttribute("error", "El profesional solicitado no está disponible.");
+            redirectAttributes.addFlashAttribute("error", textos.get("mensaje.elProfesionalSolicitadoNoEstaDisponible"));
             return "redirect:/paciente/psicologos";
         }
         model.addAttribute("filtro", idEspecialidad);
@@ -78,7 +80,6 @@ public class pacienteController {
     public String inicio(HttpSession sesion, Model model) {
         var resumen = pacienteService.getResumen((Integer) sesion.getAttribute("idUsuario"));
         model.addAttribute("resumen", resumen);
-        model.addAttribute("idioma", Locale.forLanguageTag("es-CR"));
         return "paciente/inicio";
     }
 
@@ -109,7 +110,7 @@ public class pacienteController {
             sesion.removeAttribute("tokenPerfil");
         }
         if (!perfil.getContrasena().equals(perfil.getConfirmacion())) {
-            errores.rejectValue("confirmacion", "distintas", "Las contraseñas deben coincidir.");
+            errores.rejectValue("confirmacion", "distintas", textos.get("mensaje.lasContrasenasDebenCoincidir"));
         }
         if (!errores.hasErrors()) {
             try {
@@ -117,7 +118,7 @@ public class pacienteController {
             } catch (pacienteService.ErrorPerfil e) {
                 errores.rejectValue(e.campo, "perfil", e.getMessage());
             } catch (DataIntegrityViolationException e) {
-                errores.rejectValue("correo", "duplicado", "El correo ya se encuentra registrado.");
+                errores.rejectValue("correo", "duplicado", textos.get("mensaje.elCorreoYaSeEncuentraRegistrado"));
             }
         }
         if (errores.hasErrors()) {
@@ -131,7 +132,7 @@ public class pacienteController {
             request.changeSessionId();
         }
         sesion.setAttribute("correo", perfil.getCorreo());
-        redirectAttributes.addFlashAttribute("mensaje", "Tu perfil se actualizó correctamente.");
+        redirectAttributes.addFlashAttribute("mensaje", textos.get("mensaje.tuPerfilSeActualizoCorrectamente"));
         return "redirect:/paciente/inicio";
     }
 
@@ -164,13 +165,13 @@ public class pacienteController {
 
         if (!contrasena.matches("(?=.*[A-Za-z])(?=.*[0-9]).{8,}")) {
             model.addAttribute("campoError", "contrasena");
-            model.addAttribute("error", "Usa al menos 8 caracteres con letras y números.");
+            model.addAttribute("error", textos.get("acceso.usaAlMenos8CaracteresCon"));
             return formularioRegistro(sesion);
         }
 
         if (!contrasena.equals(confirmacion)) {
             model.addAttribute("campoError", "confirmacion");
-            model.addAttribute("error", "Las contraseñas deben coincidir.");
+            model.addAttribute("error", textos.get("mensaje.lasContrasenasDebenCoincidir"));
             return formularioRegistro(sesion);
         }
 
@@ -178,11 +179,11 @@ public class pacienteController {
             usuarioService.registrarPaciente(paciente.getNombre(), paciente.getApellidos(),
                     paciente.getCorreo(), paciente.getTelefono(), contrasena);
         } catch (IllegalArgumentException | DataIntegrityViolationException e) {
-            bindingResult.rejectValue("correo", "duplicado", "El correo ya se encuentra registrado.");
+            bindingResult.rejectValue("correo", "duplicado", textos.get("mensaje.elCorreoYaSeEncuentraRegistrado"));
             return formularioRegistro(sesion);
         }
 
-        redirectAttributes.addFlashAttribute("mensaje", "Cuenta creada. Ya puedes iniciar sesión.");
+        redirectAttributes.addFlashAttribute("mensaje", textos.get("mensaje.cuentaCreadaYaPuedesIniciarSesion"));
         return "redirect:/acceso/login";
     }
 }

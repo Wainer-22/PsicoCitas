@@ -40,6 +40,8 @@ import org.springframework.web.server.ResponseStatusException;
 @RequiredArgsConstructor
 public class reservaService {
 
+    private final Mensajes textos;
+
     public static final int DIAS_PERIODO = 14;
 
     private final bloqueoFechaRepository bloqueos;
@@ -77,7 +79,7 @@ public class reservaService {
 
             throw new ResponseStatusException(
                     HttpStatus.UNAUTHORIZED,
-                    "Debes iniciar sesion");
+                    textos.get("mensaje.debesIniciarSesion"));
         }
 
         return pacienteRepository
@@ -90,7 +92,7 @@ public class reservaService {
                 .orElseThrow(() ->
                         new ResponseStatusException(
                                 HttpStatus.FORBIDDEN,
-                                "Acceso exclusivo para pacientes"));
+                                textos.get("mensaje.accesoExclusivoParaPacientes")));
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
@@ -103,7 +105,7 @@ public class reservaService {
                 .orElseThrow(() ->
                         new ResponseStatusException(
                                 HttpStatus.FORBIDDEN,
-                                "Paciente no disponible"));
+                                textos.get("mensaje.pacienteNoDisponible")));
 
         entityManager.refresh(bloqueado);
 
@@ -117,7 +119,7 @@ public class reservaService {
 
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN,
-                    "Acceso exclusivo para pacientes");
+                    textos.get("mensaje.accesoExclusivoParaPacientes"));
         }
 
         return bloqueado;
@@ -313,8 +315,7 @@ public class reservaService {
             if (solapamiento) {
 
                 throw new IllegalArgumentException(
-                        "Ya tienes otra cita que coincide "
-                        + "con el horario seleccionado");
+                        textos.get("mensaje.yaTienesOtraCitaQueCoincide"));
             }
         }
     }
@@ -341,7 +342,7 @@ public class reservaService {
                 || modalidad == null) {
 
             throw new IllegalArgumentException(
-                    "Completa todos los datos de la cita");
+                    textos.get("mensaje.completaTodosLosDatosDeLa"));
         }
 
         modalidad = modalidad.trim()
@@ -350,21 +351,21 @@ public class reservaService {
         if (!MODALIDADES.contains(modalidad)) {
 
             throw new IllegalArgumentException(
-                    "La modalidad seleccionada no es válida");
+                    textos.get("mensaje.laModalidadSeleccionadaNoEsValida"));
         }
 
         if (!fecha.atTime(hora).isAfter(
                 LocalDateTime.now(ZONA))) {
 
             throw new IllegalArgumentException(
-                    "No puedes reservar una cita en el pasado");
+                    textos.get("mensaje.noPuedesReservarUnaCitaEn"));
         }
 
         psicologo profesional = psicologoRepository
                 .buscarConBloqueo(idPsicologo)
                 .orElseThrow(() ->
                         new IllegalArgumentException(
-                                "El profesional no existe"));
+                                textos.get("mensaje.elProfesionalNoExiste")));
 
         if (!profesional.isActivo()
                 || profesional.getUsuario() == null
@@ -373,18 +374,18 @@ public class reservaService {
                         profesional.getUsuario().getRol())) {
 
             throw new IllegalArgumentException(
-                    "El profesional no está disponible");
+                    textos.get("mensaje.elProfesionalNoEstaDisponible"));
         }
 
         Integer duracion = consultarTurnos(idPsicologo, fecha).get(hora);
         if (duracion == null) {
 
             throw new IllegalArgumentException(
-                    "El horario seleccionado ya no está disponible");
+                    textos.get("mensaje.elHorarioSeleccionadoYaNoEsta"));
         }
 
         if (duracionRevisada != null && !duracionRevisada.equals(duracion)) {
-            throw new IllegalArgumentException("La duración de la sesión cambió. Revisa el horario nuevamente.");
+            throw new IllegalArgumentException(textos.get("mensaje.laDuracionDeLaSesionCambio"));
         }
         validarSolapamientoPaciente(
                 pacienteActual.getIdPaciente(),
@@ -429,10 +430,10 @@ public class reservaService {
     public void cancelar(Integer idUsuario, Integer idCita, LocalDateTime original,
             String motivo, String comentario) {
         if (motivo == null || !MOTIVOS.contains(motivo)) {
-            throw new IllegalArgumentException("Selecciona un motivo de cancelación válido.");
+            throw new IllegalArgumentException(textos.get("mensaje.seleccionaUnMotivoDeCancelacionValido"));
         }
         if (comentario != null && comentario.length() > 300) {
-            throw new IllegalArgumentException("El comentario no puede superar los 300 caracteres.");
+            throw new IllegalArgumentException(textos.get("mensaje.elComentarioNoPuedeSuperarLos"));
         }
 
         paciente pacienteActual =
@@ -445,7 +446,7 @@ public class reservaService {
                 .orElseThrow(() ->
                         new ResponseStatusException(
                                 HttpStatus.NOT_FOUND,
-                                "La cita no existe"));
+                                textos.get("mensaje.laCitaNoExiste")));
 
         Integer idPsicologo =
                 citaActual.getIdPsicologo();
@@ -454,7 +455,7 @@ public class reservaService {
                 .buscarConBloqueo(idPsicologo)
                 .orElseThrow(() ->
                         new IllegalArgumentException(
-                                "El profesional no existe"));
+                                textos.get("mensaje.elProfesionalNoExiste")));
 
         entityManager.refresh(citaActual);
 
@@ -463,21 +464,21 @@ public class reservaService {
 
             throw new ResponseStatusException(
                     HttpStatus.NOT_FOUND,
-                    "La cita no existe");
+                    textos.get("mensaje.laCitaNoExiste"));
         }
 
         if (!idPsicologo.equals(
                 citaActual.getIdPsicologo())) {
 
             throw new IllegalArgumentException(
-                    "La cita ha cambiado. Intenta nuevamente");
+                    textos.get("mensaje.laCitaHaCambiadoIntentaNuevamente"));
         }
 
         if (!ESTADOS_ACTIVOS.contains(
                 citaActual.getEstado())) {
 
             throw new IllegalArgumentException(
-                    "Esta cita no se puede cancelar");
+                    textos.get("mensaje.estaCitaNoSePuedeCancelar"));
         }
 
         LocalDateTime fechaHora =
@@ -488,11 +489,11 @@ public class reservaService {
                 LocalDateTime.now(ZONA))) {
 
             throw new IllegalArgumentException(
-                    "No puedes cancelar una cita pasada");
+                    textos.get("mensaje.noPuedesCancelarUnaCitaPasada"));
         }
 
         if (!fechaHora.equals(original)) {
-            throw new IllegalArgumentException("El horario de la cita cambió. Revisa los datos antes de cancelar.");
+            throw new IllegalArgumentException(textos.get("mensaje.elHorarioDeLaCitaCambio"));
         }
         registrarCancelacion(idUsuario, pacienteActual, citaActual, motivo, comentario);
     }

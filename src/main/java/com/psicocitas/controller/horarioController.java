@@ -1,5 +1,6 @@
 package com.psicocitas.controller;
 
+import com.psicocitas.service.Mensajes;
 import com.psicocitas.domain.psicologo;
 import com.psicocitas.repository.psicologoRepository;
 import com.psicocitas.service.horarioService;
@@ -24,6 +25,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequiredArgsConstructor
 @RequestMapping("/psicologo/disponibilidad")
 public class horarioController {
+
+    private final Mensajes textos;
 
     private final horarioService horarios;
     private final psicologoRepository profesionales;
@@ -85,7 +88,7 @@ public class horarioController {
             if (dias.size() != inicios.size() || dias.size() != finales.size()
                     || !dias.containsAll(horarioService.DIAS) || !horarioService.DIAS.containsAll(dias)
                     || (activos != null && activos.stream().anyMatch(i -> i == null || i < 0 || i >= 7))) {
-                throw new IllegalArgumentException("Revisa los siete días de la semana.");
+                throw new IllegalArgumentException(textos.get("mensaje.revisaLosSieteDiasDeLa"));
             }
             var franjas = new ArrayList<Franja>();
             for (int i = 0; i < dias.size(); i++) {
@@ -96,7 +99,7 @@ public class horarioController {
             semana = new Semana(duracion, franjas);
             var revision = horarios.guardarHorarios(idUsuario, semana, null);
             if (revision.conflictos().isEmpty()) {
-                mensajes.addFlashAttribute("mensaje", "Horario semanal guardado correctamente.");
+                mensajes.addFlashAttribute("mensaje", textos.get("mensaje.horarioSemanalGuardadoCorrectamente"));
                 return VOLVER;
             }
             String clave = UUID.randomUUID().toString();
@@ -104,7 +107,7 @@ public class horarioController {
             model.addAttribute("revision", clave);
             model.addAttribute("conflictos", revision.conflictos());
         } catch (DateTimeParseException e) {
-            model.addAttribute("error", "Indica las horas de inicio y fin en formato de 24 horas.");
+            model.addAttribute("error", textos.get("mensaje.indicaLasHorasDeInicioY"));
         } catch (IllegalArgumentException e) {
             model.addAttribute("error", e.getMessage());
         }
@@ -119,19 +122,19 @@ public class horarioController {
         Revision aprobada;
         synchronized (sesion) {
             if (!(sesion.getAttribute(PENDIENTE) instanceof Pendiente p) || !p.clave().equals(revision)) {
-                mensajes.addFlashAttribute("error", "La revisión ya no está disponible. Vuelve a revisar tu horario.");
+                mensajes.addFlashAttribute("error", textos.get("mensaje.laRevisionYaNoEstaDisponible"));
                 return VOLVER;
             }
             aprobada = p.revision();
             sesion.removeAttribute(PENDIENTE);
         }
         if (!"confirmar".equals(decision)) {
-            mensajes.addFlashAttribute("mensaje", "Se conservaron el horario y las citas originales.");
+            mensajes.addFlashAttribute("mensaje", textos.get("mensaje.seConservaronElHorarioYLas"));
             return VOLVER;
         }
         try {
             horarios.guardarHorarios(idUsuario, aprobada.propuesta(), aprobada);
-            mensajes.addFlashAttribute("mensaje", "Horario guardado. Citas canceladas: " + aprobada.conflictos().size());
+            mensajes.addFlashAttribute("mensaje", textos.get("horario.canceladas", aprobada.conflictos().size()));
         } catch (IllegalArgumentException e) {
             mensajes.addFlashAttribute("error", e.getMessage());
         }

@@ -13,42 +13,42 @@ public class UsuarioForm {
 
     private Integer idUsuario;
 
-    @NotBlank(message = "Ingresa el nombre.")
-    @Size(max = 50, message = "Usa hasta 50 caracteres.")
+    @NotBlank(message = "{validacion.ingresaElNombre}")
+    @Size(max = 50, message = "{validacion.usaHasta50Caracteres}")
     private String nombre;
 
-    @NotBlank(message = "Ingresa los apellidos.")
-    @Size(max = 80, message = "Usa hasta 80 caracteres.")
+    @NotBlank(message = "{validacion.ingresaLosApellidos}")
+    @Size(max = 80, message = "{validacion.usaHasta80Caracteres}")
     private String apellidos;
 
-    @NotBlank(message = "Ingresa el correo.")
-    @Email(message = "Ingresa un correo válido.")
-    @Size(max = 120, message = "Usa hasta 120 caracteres.")
+    @NotBlank(message = "{validacion.ingresaElCorreo}")
+    @Email(message = "{validacion.ingresaUnCorreoValido}")
+    @Size(max = 120, message = "{validacion.usaHasta120Caracteres}")
     private String correo;
 
-    @NotBlank(message = "Selecciona un rol.")
-    @Pattern(regexp = "PACIENTE|PSICOLOGO|ADMINISTRADOR", message = "Selecciona un rol válido.")
+    @NotBlank(message = "{validacion.seleccionaUnRol}")
+    @Pattern(regexp = "PACIENTE|PSICOLOGO|ADMINISTRADOR", message = "{validacion.seleccionaUnRolValido}")
     private String rol;
 
     private boolean activo = true;
 
     @Pattern(regexp = "(?:|(?=.*[\\p{L}])(?=.*[0-9]).{8,})",
-            message = "Usa al menos 8 caracteres con letras y números.")
+            message = "{acceso.usaAlMenos8CaracteresCon}")
     private String contrasena = "";
 
-    @Size(max = 20, message = "Usa hasta 20 caracteres.")
+    @Size(max = 20, message = "{validacion.usaHasta20Caracteres}")
     private String telefono;
 
     private Integer idEspecialidad;
     private Set<Integer> adicionales = new LinkedHashSet<>();
 
-    @Size(max = 20, message = "Usa hasta 20 caracteres.")
+    @Size(max = 20, message = "{validacion.usaHasta20Caracteres}")
     private String telefonoProfesional;
 
-    @Size(max = 30, message = "Usa hasta 30 caracteres.")
+    @Size(max = 30, message = "{validacion.usaHasta30Caracteres}")
     private String numeroColegiado;
 
-    @Size(max = 500, message = "Usa hasta 500 caracteres.")
+    @Size(max = 500, message = "{validacion.usaHasta500Caracteres}")
     private String descripcion;
 
     public void setCorreo(String correo) {

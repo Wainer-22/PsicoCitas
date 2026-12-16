@@ -19,6 +19,8 @@ import org.springframework.web.server.ResponseStatusException;
 @RequiredArgsConstructor
 public class atencionService {
 
+    private final Mensajes textos;
+
     private static final ZoneId ZONA = ZoneId.of("America/Costa_Rica");
     private static final Set<String> ACTIVAS = Set.of("PROGRAMADA", "CONFIRMADA", "REPROGRAMADA");
     private static final Set<String> RESULTADOS = Set.of("COMPLETADA", "INASISTENCIA");
@@ -84,19 +86,19 @@ public class atencionService {
     @Transactional
     public void cerrar(Integer idUsuario, Integer idCita, LocalDateTime horario, String resultado) {
         if (!RESULTADOS.contains(resultado)) {
-            throw new IllegalArgumentException("Selecciona Realizada o Inasistencia.");
+            throw new IllegalArgumentException(textos.get("mensaje.seleccionaRealizadaOInasistencia"));
         }
         var actual = citas.findByIdCitaAndIdPsicologo(idCita, profesional(idUsuario).getIdPsicologo())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         if (!actual.getFecha().atTime(actual.getHora()).equals(horario)) {
-            throw new IllegalArgumentException("La cita cambió de horario. Revisa la lista actualizada.");
+            throw new IllegalArgumentException(textos.get("mensaje.laCitaCambioDeHorarioRevisa"));
         }
         var sesion = evaluar(actual, LocalDateTime.now(ZONA));
         if (!sesion.pendiente()) {
-            throw new IllegalArgumentException("La cita está cancelada o ya tiene un resultado.");
+            throw new IllegalArgumentException(textos.get("mensaje.laCitaEstaCanceladaOYa"));
         }
         if (!sesion.permiteCierre()) {
-            throw new IllegalArgumentException("Espera hasta que termine la sesión.");
+            throw new IllegalArgumentException(textos.get("mensaje.esperaHastaQueTermineLaSesion"));
         }
 
         String anterior = actual.getEstado();

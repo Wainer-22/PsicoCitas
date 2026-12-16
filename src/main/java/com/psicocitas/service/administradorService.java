@@ -22,6 +22,8 @@ import org.springframework.web.server.ResponseStatusException;
 @RequiredArgsConstructor
 public class administradorService {
 
+    private final Mensajes textos;
+
     private final ApplicationEventPublisher eventos;
     private final EntityManager entidades;
     private final usuarioService cuentas;
@@ -87,7 +89,7 @@ public class administradorService {
 
     private usuario bloquearCuenta(Integer id) {
         var cuenta = usuarios.findConBloqueoByIdUsuario(id)
-                .orElseThrow(() -> new IllegalArgumentException("La cuenta ya no existe."));
+                .orElseThrow(() -> new IllegalArgumentException(textos.get("mensaje.laCuentaYaNoExiste")));
         // El interceptor pudo cargar al administrador antes de esperar el bloqueo.
         entidades.refresh(cuenta);
         return cuenta;
@@ -95,7 +97,7 @@ public class administradorService {
 
     private void protegerUltimo(List<Integer> activos, Integer id) {
         if (activos.size() == 1 && activos.contains(id)) {
-            throw new IllegalArgumentException("Debe quedar al menos un administrador activo. Activa otro antes de continuar.");
+            throw new IllegalArgumentException(textos.get("mensaje.debeQuedarAlMenosUnAdministrador"));
         }
     }
 
@@ -107,7 +109,7 @@ public class administradorService {
         if (cuenta.isActivo() != vista.activo() || !cuenta.getRol().equals(vista.rol())
                 || !cuenta.getCorreo().equals(vista.correo())
                 || !(cuenta.getNombre() + " " + cuenta.getApellidos()).equals(vista.nombre())) {
-            throw new IllegalArgumentException("La cuenta cambió. Revisa sus datos antes de confirmar.");
+            throw new IllegalArgumentException(textos.get("mensaje.laCuentaCambioRevisaSusDatos"));
         }
         boolean activar = !vista.activo();
         if (!activar) {
@@ -118,7 +120,7 @@ public class administradorService {
         boolean esPaciente = "PACIENTE".equals(cuenta.getRol());
         boolean esProfesional = "PSICOLOGO".equals(cuenta.getRol());
         if (activar && ((esPaciente && pacienteActual == null) || (esProfesional && profesional == null))) {
-            throw new IllegalArgumentException("Completa el perfil desde Usuarios antes de activar la cuenta.");
+            throw new IllegalArgumentException(textos.get("mensaje.completaElPerfilDesdeUsuariosAntes"));
         }
         if (!activar) {
             comprobarCitas(pacienteActual, profesional);
@@ -150,7 +152,7 @@ public class administradorService {
         Integer id = datos.getIdUsuario();
         var cuenta = id == null ? new usuario() : bloquearCuenta(id);
         if (id != null && datos.isActivo() != cuenta.isActivo()) {
-            throw new IllegalArgumentException("El estado se modifica desde Cuentas. Vuelve a abrir el formulario.");
+            throw new IllegalArgumentException(textos.get("mensaje.elEstadoSeModificaDesdeCuentas"));
         }
         var pacienteActual = id == null ? null : pacientes.findConBloqueoByUsuario_IdUsuario(id).orElse(null);
         var profesional = id == null ? null : profesionales.findConBloqueoByUsuario_IdUsuario(id).orElse(null);
@@ -167,7 +169,7 @@ public class administradorService {
             pacienteActual = new paciente();
         }
         if (esProfesional && profesional != null && !Seleccion.de(profesional).equals(anterior)) {
-            throw new IllegalStateException("Las especialidades cambiaron. Vuelve a abrir el perfil antes de guardar.");
+            throw new IllegalStateException(textos.get("mensaje.lasEspecialidadesCambiaronVuelveAAbrir"));
         }
         if (esProfesional && profesional == null) {
             profesional = new psicologo();
@@ -175,26 +177,26 @@ public class administradorService {
         if (pacienteActual != null) {
             var otro = pacientes.findByCorreoIgnoreCase(datos.getCorreo()).orElse(null);
             if (otro != null && !otro.getIdPaciente().equals(pacienteActual.getIdPaciente())) {
-                throw new IllegalArgumentException("El correo ya pertenece a otro paciente.");
+                throw new IllegalArgumentException(textos.get("mensaje.elCorreoYaPerteneceAOtro"));
             }
         }
         if (esProfesional) {
             var principal = especialidades.findById(datos.getIdEspecialidad()).filter(especialidad::isActivo)
-                    .orElseThrow(() -> new IllegalArgumentException("Selecciona una especialidad activa."));
+                    .orElseThrow(() -> new IllegalArgumentException(textos.get("mensaje.seleccionaUnaEspecialidadActiva")));
             String numero = opcional(datos.getNumeroColegiado());
             if (numero != null) {
                 var otro = profesionales.findByNumeroColegiadoIgnoreCase(numero).orElse(null);
                 if (otro != null && !otro.getIdPsicologo().equals(profesional.getIdPsicologo())) {
-                    throw new IllegalArgumentException("El número de colegiado ya está registrado.");
+                    throw new IllegalArgumentException(textos.get("mensaje.elNumeroDeColegiadoYaEsta"));
                 }
             }
             var ids = datos.getAdicionales();
             if (ids == null || ids.contains(null) || ids.contains(datos.getIdEspecialidad())) {
-                throw new IllegalArgumentException("La especialidad principal no se puede repetir como adicional.");
+                throw new IllegalArgumentException(textos.get("mensaje.laEspecialidadPrincipalNoSePuede"));
             }
             var adicionales = especialidades.findAllById(ids);
             if (adicionales.size() != ids.size() || adicionales.stream().anyMatch(e -> !e.isActivo())) {
-                throw new IllegalArgumentException("Selecciona únicamente especialidades adicionales activas.");
+                throw new IllegalArgumentException(textos.get("mensaje.seleccionaUnicamenteEspecialidadesAdicionalesActivas"));
             }
             profesional.getAdicionales().clear();
             profesional.getAdicionales().addAll(adicionales);
@@ -247,7 +249,7 @@ public class administradorService {
         for (var registro : registros) {
             var sesion = atencion.evaluar(registro, ahora);
             if (sesion.pendiente() && !sesion.permiteCierre()) {
-                throw new IllegalArgumentException("Resuelve las citas futuras o en curso antes de cambiar el rol o desactivar la cuenta.");
+                throw new IllegalArgumentException(textos.get("mensaje.resuelveLasCitasFuturasOEn"));
             }
         }
     }

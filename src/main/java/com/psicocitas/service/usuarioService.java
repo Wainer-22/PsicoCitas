@@ -14,6 +14,8 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class usuarioService {
 
+    private final Mensajes textos;
+
     private final usuarioRepository usuarioRepository;
     private final pacienteRepository pacienteRepository;
     private final psicologoRepository psicologoRepository;
@@ -27,7 +29,7 @@ public class usuarioService {
     public usuario getUsuario(Integer id) {
         return usuarioRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException(
-                        "La cuenta seleccionada no existe"));
+                        textos.get("mensaje.laCuentaSeleccionadaNoExiste")));
     }
 
     @Transactional
@@ -40,7 +42,7 @@ public class usuarioService {
                 .contains(cuenta.getRol())) {
 
             throw new IllegalArgumentException(
-                    "Seleccione un rol válido");
+                    textos.get("mensaje.seleccioneUnRolValido"));
         }
 
         boolean correoDuplicado = cuenta.getIdUsuario() == null
@@ -52,14 +54,14 @@ public class usuarioService {
 
         if (correoDuplicado) {
             throw new IllegalArgumentException(
-                    "El correo ya se encuentra registrado");
+                    textos.get("mensaje.elCorreoYaSeEncuentraRegistradoDetalle"));
         }
 
         if (contrasenaNueva != null && !contrasenaNueva.isBlank()) {
 
             if (contrasenaNueva.length() < 8) {
                 throw new IllegalArgumentException(
-                        "La contraseña debe tener al menos 8 caracteres");
+                        textos.get("mensaje.laContrasenaDebeTenerAlMenos"));
             }
 
             cuenta.setContrasena(hashContrasena(contrasenaNueva));
@@ -67,7 +69,7 @@ public class usuarioService {
         } else if (cuenta.getIdUsuario() == null) {
 
             throw new IllegalArgumentException(
-                    "La contraseña es obligatoria para una cuenta nueva");
+                    textos.get("mensaje.laContrasenaEsObligatoriaParaUna"));
         }
 
         usuarioRepository.save(cuenta);
@@ -85,7 +87,7 @@ public class usuarioService {
 
         if (usuarioRepository.existsByCorreoIgnoreCase(normalizado)) {
             throw new IllegalArgumentException(
-                    "El correo ya se encuentra registrado");
+                    textos.get("mensaje.elCorreoYaSeEncuentraRegistradoDetalle"));
         }
 
         // Crear la cuenta de usuario.
@@ -187,7 +189,7 @@ public class usuarioService {
         } catch (java.security.GeneralSecurityException e) {
 
             throw new IllegalStateException(
-                    "No fue posible proteger la contraseña", e);
+                    textos.get("mensaje.noFuePosibleProtegerLaContrasena"), e);
         }
     }
 

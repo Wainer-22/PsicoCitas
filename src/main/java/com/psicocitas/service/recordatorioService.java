@@ -23,6 +23,8 @@ import org.springframework.web.server.ResponseStatusException;
 @RequiredArgsConstructor
 public class recordatorioService {
 
+    private final Mensajes textos;
+
     private final recordatorioRepository recordatorios;
     private final pacienteRepository pacientes;
     private final citaRepository citas;
@@ -43,7 +45,7 @@ public class recordatorioService {
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public void guardarCanal(Integer idPaciente, String canal) {
         if (canal == null || !CANALES.contains(canal)) {
-            throw new IllegalArgumentException("Selecciona un canal válido.");
+            throw new IllegalArgumentException(textos.get("validacion.seleccionaUnCanalValido"));
         }
         var actual = bloquear(idPaciente);
         actual.setCanalRecordatorio(canal);
@@ -128,7 +130,7 @@ public class recordatorioService {
                 || !aviso.getFechaCita().equals(sesion.getFecha().atTime(sesion.getHora()))
                 || !("AMBOS".equals(actual.getCanalRecordatorio())
                     || aviso.getCanal().equals(actual.getCanalRecordatorio()))) {
-            throw new IllegalArgumentException("Este recordatorio ya no admite esa acción.");
+            throw new IllegalArgumentException(textos.get("mensaje.esteRecordatorioYaNoAdmiteEsa"));
         }
         simular(aviso, ahora, fallo);
     }

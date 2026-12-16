@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head th:fragment="head(titulo, estilo, script)">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -13,5 +13,11 @@
 </head>
 <body>
     <span th:fragment="hojas" class="hojas" aria-hidden="true"><span></span></span>
+    <div th:fragment="idioma" class="idioma" role="group"
+         th:with="urlEs=${@enlacesIdioma.cambiar('es')}, urlEn=${@enlacesIdioma.cambiar('en')}"
+         th:aria-label="#{plantilla.idioma}">
+        <a lang="es" hreflang="es" th:href="${urlEs}" th:attr="aria-current=${#locale.language == 'es'}">Español</a>
+        <a lang="en" hreflang="en" th:href="${urlEn}" th:attr="aria-current=${#locale.language == 'en'}">English</a>
+    </div>
 </body>
 </html>

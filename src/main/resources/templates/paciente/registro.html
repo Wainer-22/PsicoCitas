@@ -1,45 +1,50 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{general/fragmentos :: head('Crear cuenta de paciente', 'acceso', 'acceso')}"></head>
-<body>
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{general/fragmentos :: head(#{paciente.crearCuentaDePaciente}, 'acceso', 'acceso')}"></head>
+<body
+      th:data-clave="#{acceso.contrasena}"
+      th:data-ocultar="#{accion.ocultar}"
+      th:data-ver="#{general.ver}"
+      th:data-mostrar="#{accion.mostrar}"
+      th:data-las-contrasenas-deben-coincidir="#{mensaje.lasContrasenasDebenCoincidir}">
     <main class="tarjeta registro">
         <header th:replace="~{acceso/fragmentos :: encabezado('registro')}"></header>
 
         <form th:action="@{/paciente/guardar}" th:object="${paciente}" method="post"
-              aria-label="Crear cuenta de paciente">
+              th:aria-label="#{paciente.crearCuentaDePaciente}">
             <input type="hidden" name="tokenRegistro" th:value="${session.tokenRegistro}">
             <div class="campos">
                 <div class="campo">
-                    <label for="nombre">Nombre</label>
+                    <label for="nombre">[[#{general.nombre}]]</label>
                     <input type="text" th:field="*{nombre}" autocomplete="given-name" maxlength="50" required>
                     <span class="error-campo" th:errors="*{nombre}"></span>
                 </div>
                 <div class="campo">
-                    <label for="apellidos">Apellidos</label>
+                    <label for="apellidos">[[#{paciente.apellidos}]]</label>
                     <input type="text" th:field="*{apellidos}" autocomplete="family-name" maxlength="80" required>
                     <span class="error-campo" th:errors="*{apellidos}"></span>
                 </div>
                 <div class="campo">
-                    <label for="correo">Correo electrónico</label>
+                    <label for="correo">[[#{acceso.correoElectronico}]]</label>
                     <input type="email" th:field="*{correo}" autocomplete="email" maxlength="120" required>
                     <span class="error-campo" th:errors="*{correo}"></span>
                 </div>
                 <div class="campo">
-                    <label for="telefono">Teléfono</label>
+                    <label for="telefono">[[#{paciente.telefono}]]</label>
                     <input type="tel" th:field="*{telefono}" autocomplete="tel" maxlength="20"
                            pattern="\+?[0-9](?:[ \-]?[0-9]){7,14}" placeholder="8888-8888"
                            aria-describedby="ayudaTelefono" required>
-                    <small id="ayudaTelefono">De 8 a 15 dígitos. Ejemplo +506 8888 8888.</small>
+                    <small id="ayudaTelefono">[[#{paciente.de8A15DigitosEjemplo}]]</small>
                     <span class="error-campo" th:errors="*{telefono}"></span>
                 </div>
-                <div th:replace="~{acceso/fragmentos :: clave('contrasena', 'Contraseña', true)}"></div>
-                <div th:replace="~{acceso/fragmentos :: clave('confirmacion', 'Confirmar contraseña', true)}"></div>
+                <div th:replace="~{acceso/fragmentos :: clave('contrasena', #{acceso.contrasena}, true)}"></div>
+                <div th:replace="~{acceso/fragmentos :: clave('confirmacion', #{paciente.confirmarContrasena}, true)}"></div>
             </div>
-            <p id="requisitos">Usa al menos 8 caracteres con letras y números.</p>
+            <p id="requisitos">[[#{acceso.usaAlMenos8CaracteresCon}]]</p>
             <p th:if="${error != null}" id="errorClave" class="alert aviso error" role="alert"
                th:attr="data-campo=${campoError}" th:text="${error}"></p>
             <button type="submit" class="btn principal">
-                Crear cuenta de paciente <span aria-hidden="true">→</span>
+                [[#{paciente.crearCuentaDePaciente}]] <span aria-hidden="true">→</span>
             </button>
         </form>
     </main>

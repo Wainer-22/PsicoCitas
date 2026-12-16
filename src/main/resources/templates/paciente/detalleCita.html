@@ -1,17 +1,17 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{general/fragmentos :: head('Detalle de la cita', 'paciente', 'misCitas')}"></head>
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{general/fragmentos :: head(#{paciente.detalleDeLaCita}, 'paciente', 'misCitas')}"></head>
 <body class="inicio-paciente">
     <header th:replace="~{paciente/fragmentos :: encabezado(${desdeHistorial ? 'historial' : 'citas'})}"></header>
     <main id="contenido" tabindex="-1" class="panel gestion-citas">
-        <h1>Detalle de la cita</h1>
+        <h1>[[#{paciente.detalleDeLaCita}]]</h1>
         <p th:if="${error}" class="alert aviso-directorio" role="alert" th:text="${error}"></p>
         <div class="detalle-cita">
             <article th:replace="~{paciente/fragmentos :: tarjetaCita(${cita}, false)}"></article>
             <div class="enlaces-cita">
-                <a th:href="@{/paciente/citas}">Volver a mis citas</a>
-                <a th:if="${desdeHistorial}" th:href="@{/paciente/citas/historial(inicio=${inicio},fin=${fin})}">Volver al historial</a>
-                <a th:unless="${desdeHistorial}" th:href="@{/paciente/citas/historial}">Ver historial</a>
+                <a th:href="@{/paciente/citas}">[[#{paciente.volverAMisCitas}]]</a>
+                <a th:if="${desdeHistorial}" th:href="@{/paciente/citas/historial(inicio=${inicio},fin=${fin})}">[[#{paciente.volverAlHistorial}]]</a>
+                <a th:unless="${desdeHistorial}" th:href="@{/paciente/citas/historial}">[[#{paciente.verHistorial}]]</a>
             </div>
         </div>
     </main>

@@ -1,5 +1,6 @@
 package com.psicocitas.controller;
 
+import com.psicocitas.service.Mensajes;
 import com.psicocitas.service.recordatorioService;
 import com.psicocitas.service.reservaService;
 import jakarta.servlet.http.HttpSession;
@@ -21,6 +22,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequiredArgsConstructor
 @RequestMapping("/paciente/recordatorios")
 public class recordatorioController {
+
+    private final Mensajes textos;
 
     private final reservaService reservas;
     private final recordatorioService servicio;
@@ -48,7 +51,7 @@ public class recordatorioController {
         var actual = reservas.obtenerPaciente(idUsuario);
         try {
             servicio.guardarCanal(actual.getIdPaciente(), canal);
-            atributos.addFlashAttribute("mensaje", "Se guardó tu canal de recordatorios.");
+            atributos.addFlashAttribute("mensaje", textos.get("mensaje.seGuardoTuCanalDeRecordatorios"));
         } catch (IllegalArgumentException e) {
             atributos.addFlashAttribute("error", e.getMessage());
         }
@@ -64,13 +67,13 @@ public class recordatorioController {
         try {
             boolean fallo = "fallo".equals(accion);
             if (!fallo && !"enviar".equals(accion) && !"reintentar".equals(accion)) {
-                throw new IllegalArgumentException("Acción no válida.");
+                throw new IllegalArgumentException(textos.get("mensaje.accionNoValida"));
             }
             servicio.enviar(actual.getIdPaciente(), idRecordatorio, "reintentar".equals(accion), fallo);
             if (fallo) {
-                atributos.addFlashAttribute("error", "Fallo simulado. Puedes reintentar el envío desde la bitácora.");
+                atributos.addFlashAttribute("error", textos.get("mensaje.falloSimuladoPuedesReintentarElEnvio"));
             } else {
-                atributos.addFlashAttribute("mensaje", "Envío simulado correctamente. Puedes revisar el mensaje en la bitácora.");
+                atributos.addFlashAttribute("mensaje", textos.get("mensaje.envioSimuladoCorrectamentePuedesRevisarEl"));
             }
         } catch (IllegalArgumentException e) {
             atributos.addFlashAttribute("error", e.getMessage());

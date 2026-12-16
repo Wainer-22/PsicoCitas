@@ -1,46 +1,47 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <body>
-<a th:fragment="marca" class="marca" th:href="@{/psicologo/inicio}" aria-label="PsicoCitas, volver a Inicio">
+<a th:fragment="marca" class="marca" th:href="@{/psicologo/inicio}" th:aria-label="#{general.psicocitasVolverAInicio}">
     <span th:replace="~{general/fragmentos :: hojas}"></span>
-    <span>PsicoCitas<small>Psicología</small></span>
+    <span>PsicoCitas<small>[[#{psicologo.psicologia}]]</small></span>
 </a>
 
 <th:block th:fragment="menu(pagina)">
-    <a class="salto visually-hidden-focusable" href="#contenido">Saltar al contenido</a>
+    <a class="salto visually-hidden-focusable" href="#contenido">[[#{general.saltarAlContenido}]]</a>
     <div class="barra-movil d-lg-none">
         <a th:replace="~{psicologo/fragmentos :: marca}"></a>
         <button class="btn btn-outline-success" type="button" data-bs-toggle="offcanvas"
-                data-bs-target="#navegacion" aria-controls="navegacion" aria-haspopup="dialog">Menú</button>
+                data-bs-target="#navegacion" aria-controls="navegacion" aria-haspopup="dialog">[[#{general.menu}]]</button>
     </div>
     <aside class="menu-profesional offcanvas-lg offcanvas-start" tabindex="-1" id="navegacion"
-           aria-label="Menú de Psicología">
+           th:aria-label="#{psicologo.menuDePsicologia}">
         <div class="offcanvas-header">
-            <strong>Psicología</strong>
+            <strong>[[#{psicologo.psicologia}]]</strong>
             <button type="button" class="btn-close" data-bs-dismiss="offcanvas"
-                    data-bs-target="#navegacion" aria-label="Cerrar menú"></button>
+                    data-bs-target="#navegacion" th:aria-label="#{general.cerrarMenu}"></button>
         </div>
         <div class="offcanvas-body">
             <div class="d-none d-lg-block">
                 <a th:replace="~{psicologo/fragmentos :: marca}"></a>
             </div>
-            <nav class="menu" aria-label="Psicología">
+            <nav class="menu" th:aria-label="#{psicologo.psicologia}">
                 <a th:href="@{/psicologo/inicio}" th:classappend="${pagina == 'inicio' ? 'activo' : ''}"
-                   th:attr="aria-current=${pagina == 'inicio' ? 'page' : null}">Inicio</a>
+                   th:attr="aria-current=${pagina == 'inicio' ? 'page' : null}">[[#{general.inicio}]]</a>
                 <a th:href="@{/psicologo/agenda}" th:classappend="${pagina == 'agenda' ? 'activo' : ''}"
-                   th:attr="aria-current=${pagina == 'agenda' ? 'page' : null}">Mi agenda</a>
+                   th:attr="aria-current=${pagina == 'agenda' ? 'page' : null}">[[#{psicologo.miAgenda}]]</a>
                 <a th:href="@{/psicologo/estados}" th:classappend="${pagina == 'estados' ? 'activo' : ''}"
-                   th:attr="aria-current=${pagina == 'estados' ? 'page' : null}">Estados de citas</a>
+                   th:attr="aria-current=${pagina == 'estados' ? 'page' : null}">[[#{psicologo.estadosDeCitas}]]</a>
                 <a th:href="@{/psicologo/notas}" th:classappend="${pagina == 'notas' ? 'activo' : ''}"
-                   th:attr="aria-current=${pagina == 'notas' ? 'page' : null}">Notas clínicas</a>
+                   th:attr="aria-current=${pagina == 'notas' ? 'page' : null}">[[#{psicologo.notasClinicas}]]</a>
                 <a th:href="@{/psicologo/disponibilidad}" th:classappend="${pagina == 'disponibilidad' ? 'activo' : ''}"
-                   th:attr="aria-current=${pagina == 'disponibilidad' ? 'page' : null}">Disponibilidad</a>
+                   th:attr="aria-current=${pagina == 'disponibilidad' ? 'page' : null}">[[#{psicologo.disponibilidad}]]</a>
                 <a th:href="@{/psicologo/bloqueos}" th:classappend="${pagina == 'bloqueos' ? 'activo' : ''}"
-                   th:attr="aria-current=${pagina == 'bloqueos' ? 'page' : null}">Bloquear fechas</a>
+                   th:attr="aria-current=${pagina == 'bloqueos' ? 'page' : null}">[[#{psicologo.bloquearFechas}]]</a>
             </nav>
+            <div th:replace="~{general/fragmentos :: idioma}"></div>
             <form class="mt-3" method="post" th:action="@{/acceso/logout}">
                 <input type="hidden" name="tokenSalida" th:value="${session.tokenSalida}">
-                <button type="submit" class="btn btn-sm btn-outline-success">Cerrar sesión</button>
+                <button type="submit" class="btn btn-sm btn-outline-success">[[#{general.cerrarSesion}]]</button>
             </form>
         </div>
     </aside>
@@ -57,6 +58,6 @@
 </th:block>
 
 <span th:fragment="estado(c)" class="estado" th:classappend="${c.estado}"
-      th:text="${c.estado == 'COMPLETADA' ? 'Realizada' : #strings.capitalize(#strings.toLowerCase(c.estado))}"></span>
+      th:text="${@mensajes.etiqueta(c.estado)}"></span>
 </body>
 </html>

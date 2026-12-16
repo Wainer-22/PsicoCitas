@@ -1,71 +1,71 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{general/fragmentos :: head('Especialidades', 'administrador', 'especialidades')}"></head>
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{general/fragmentos :: head(#{administrador.especialidades}, 'administrador', 'especialidades')}"></head>
 <body>
 <div class="container py-4">
     <header th:replace="~{administrador/fragmentos :: encabezado('especialidades')}"></header>
     <main id="contenido" tabindex="-1" class="catalogo" th:with="edicion=${especialidad.idEspecialidad != null}">
-        <p class="seccion-admin mb-1">Administración</p>
-        <h1 class="mb-4">Especialidades</h1>
+        <p class="seccion-admin mb-1">[[#{administrador.administracion}]]</p>
+        <h1 class="mb-4">[[#{administrador.especialidades}]]</h1>
         <th:block th:replace="~{administrador/fragmentos :: mensajes}"></th:block>
         <section class="tarjeta p-3 p-md-4 mb-4">
-            <h2 th:text="${edicion ? 'Modificar especialidad' : 'Registrar nueva especialidad'}"></h2>
+            <h2 th:text="${edicion ? #messages.msg('administrador.modificarEspecialidad') : #messages.msg('administrador.registrarNuevaEspecialidad')}"></h2>
             <form th:action="@{/administrador/especialidades/guardar}" th:object="${especialidad}" method="post">
                 <input type="hidden" th:field="*{idEspecialidad}">
                 <input type="hidden" name="token" th:value="${tokenGuardar}">
                 <div class="row g-3">
                     <div class="col-md-5">
-                        <label for="nombre" class="form-label">Nombre *</label>
+                        <label for="nombre" class="form-label">[[#{administrador.nombre}]]</label>
                         <input class="form-control" th:field="*{nombre}" th:errorclass="is-invalid"
                                maxlength="100" required aria-describedby="errorNombre">
                         <div id="errorNombre" class="invalid-feedback" role="alert" th:errors="*{nombre}"></div>
                     </div>
                     <div class="col-md-7">
-                        <label for="descripcion" class="form-label">Descripción *</label>
+                        <label for="descripcion" class="form-label">[[#{administrador.descripcion}]]</label>
                         <textarea class="form-control" th:field="*{descripcion}" th:errorclass="is-invalid"
                                   rows="2" maxlength="500" required aria-describedby="errorDescripcion"></textarea>
                         <div id="errorDescripcion" class="invalid-feedback" role="alert" th:errors="*{descripcion}"></div>
                     </div>
                 </div>
                 <div class="acciones d-flex flex-wrap justify-content-end gap-2 mt-3">
-                    <a class="btn btn-outline-secondary" th:href="@{/administrador/especialidades}">Cancelar</a>
-                    <button type="submit" class="btn btn-success" th:text="${edicion ? 'Guardar cambios' : 'Guardar especialidad'}"></button>
+                    <a class="btn btn-outline-secondary" th:href="@{/administrador/especialidades}">[[#{general.cancelar}]]</a>
+                    <button type="submit" class="btn btn-success" th:text="${edicion ? #messages.msg('general.guardarCambios') : #messages.msg('administrador.guardarEspecialidad')}"></button>
                 </div>
             </form>
         </section>
         <section class="tarjeta p-3 p-md-4">
-            <h2 id="listado">Especialidades registradas&nbsp;<span class="total" th:text="${especialidades.size()}"></span></h2>
-            <p th:if="${especialidades.isEmpty()}" class="ayuda mb-0">Aún no hay especialidades registradas.</p>
+            <h2 id="listado">[[#{administrador.especialidadesRegistradasNbsp}]] <span class="total" th:text="${especialidades.size()}"></span></h2>
+            <p th:if="${especialidades.isEmpty()}" class="ayuda mb-0">[[#{administrador.aunNoHayEspecialidadesRegistradas}]]</p>
             <div th:unless="${especialidades.isEmpty()}">
-                <p class="ayuda">Si una especialidad tiene psicólogos asociados, aunque estén inactivos, no se puede eliminar.</p>
+                <p class="ayuda">[[#{administrador.siUnaEspecialidadTienePsicologosAsociados}]]</p>
                 <table class="table cuentas align-middle mb-0" aria-labelledby="listado">
-                    <thead><tr><th>Especialidad y descripción</th><th>Psicólogos asociados</th><th>Acciones</th></tr></thead>
+                    <thead><tr><th>[[#{administrador.especialidadYDescripcion}]]</th><th>[[#{administrador.psicologosAsociados}]]</th><th>[[#{general.acciones}]]</th></tr></thead>
                     <tbody>
                     <tr th:each="fila : ${especialidades}" th:with="e=${fila.datos}">
                         <th scope="row">
                             <span th:text="${e.nombre}"></span>
-                            <small th:unless="${e.activo}" class="badge text-bg-secondary">Inactiva</small>
-                            <div class="ayuda fw-normal descripcion" th:text="${#strings.isEmpty(e.descripcion) ? 'Sin descripción' : e.descripcion}"></div>
+                            <small th:unless="${e.activo}" class="badge text-bg-secondary">[[#{administrador.inactiva}]]</small>
+                            <div class="ayuda fw-normal descripcion" th:text="${#strings.isEmpty(e.descripcion) ? #messages.msg('administrador.sinDescripcion') : e.descripcion}"></div>
                         </th>
                         <td>
-                            <span class="d-lg-none ayuda">Psicólogos asociados</span>
-                            <div class="ayuda" th:if="${fila.asociados.isEmpty()}">Ninguno</div>
+                            <span class="d-lg-none ayuda">[[#{administrador.psicologosAsociados}]]</span>
+                            <div class="ayuda" th:if="${fila.asociados.isEmpty()}">[[#{administrador.ninguno}]]</div>
                             <div th:each="p : ${fila.asociados}">
                                 <span th:text="${p.nombre}"></span>
-                                <small class="ayuda" th:text="${p.principal ? ' · Principal' : ' · Adicional'}"></small>
-                                <small class="ayuda" th:unless="${p.activo}">(inactivo)</small>
+                                <small class="ayuda" th:text="${p.principal ? ' ' + #messages.msg('administrador.principal') : ' · Adicional'}"></small>
+                                <small class="ayuda" th:unless="${p.activo}">[[#{administrador.inactivo}]]</small>
                             </div>
                         </td>
                         <td>
                             <div class="d-flex flex-wrap gap-2">
                                 <a class="btn btn-outline-success" th:href="@{/administrador/especialidades/{id}/editar(id=${e.id})}"
-                                   th:attr="aria-label=|Modificar ${e.nombre}|">Modificar</a>
+                                   th:attr="aria-label=#{administrador.modificarNombre(${e.nombre})}">[[#{general.modificar}]]</a>
                                 <a class="btn btn-success" th:if="${e.activo}" th:id="|asignar-${e.id}|"
                                    th:href="@{/administrador/especialidades/{id}/asignar(id=${e.id})}"
-                                   th:attr="aria-label=|Asignar ${e.nombre}|">Asignar</a>
+                                   th:attr="aria-label=#{administrador.asignarNombre(${e.nombre})}">[[#{administrador.asignar}]]</a>
                                 <button type="button" class="btn btn-outline-danger" th:if="${fila.asociados.isEmpty()}"
                                         data-bs-toggle="modal" data-bs-target="#eliminarEspecialidad"
-                                        th:attr="data-id=${e.id},data-nombre=${e.nombre},data-token=${tokensEliminar[e.id]},aria-label=|Eliminar ${e.nombre}|">Eliminar</button>
+                                        th:attr="data-id=${e.id},data-nombre=${e.nombre},data-token=${tokensEliminar[e.id]},aria-label=#{administrador.eliminarNombre(${e.nombre})}">[[#{general.eliminar}]]</button>
                             </div>
                         </td>
                     </tr>
@@ -80,11 +80,11 @@
         <form class="modal-content rounded-4 p-4" method="post" th:action="@{/administrador/especialidades/eliminar}">
             <input type="hidden" name="idEspecialidad">
             <input type="hidden" name="token">
-            <h2 class="h4" id="tituloEliminar">¿Eliminar especialidad?</h2>
-            <p id="detalleEliminar" class="text-break">Se eliminará <strong></strong> del catálogo. Esta acción no se puede deshacer.</p>
+            <h2 class="h4" id="tituloEliminar">[[#{administrador.eliminarEspecialidad}]]</h2>
+            <p id="detalleEliminar" class="text-break">[[#{administrador.seEliminara}]] <strong></strong> [[#{administrador.delCatalogoEstaAccionNoSe}]]</p>
             <div class="acciones d-flex flex-wrap justify-content-end gap-2">
-                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
-                <button type="submit" class="btn btn-danger">Sí, eliminar</button>
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">[[#{general.cancelar}]]</button>
+                <button type="submit" class="btn btn-danger">[[#{administrador.siEliminar}]]</button>
             </div>
         </form>
     </div>
@@ -96,24 +96,24 @@
               th:action="@{/administrador/especialidades/{id}/asignar(id=${asignacion.especialidad.id})}">
             <input type="hidden" name="token" th:value="${tokenAsignar}">
             <div class="modal-header">
-                <h2 id="tituloAsignacion" class="h4 text-break mb-0" th:text="|Asignar ${asignacion.especialidad.nombre}|"></h2>
+                <h2 id="tituloAsignacion" class="h4 text-break mb-0" th:text="#{administrador.asignarNombre(${asignacion.especialidad.nombre})}"></h2>
             </div>
             <div class="modal-body opciones-especialidad">
-                <p>Marca los perfiles que ofrecerán esta especialidad adicional. Desmarca un perfil para retirarla.</p>
-                <p class="ayuda">Para sustituir la principal, edita el perfil en Usuarios. Los perfiles inactivos conservan sus asignaciones.</p>
-                <p th:if="${asignacion.opciones.isEmpty()}">Aún no hay perfiles profesionales.</p>
+                <p>[[#{administrador.marcaLosPerfilesQueOfreceranEsta}]]</p>
+                <p class="ayuda">[[#{administrador.paraSustituirLaPrincipalEditaEl}]]</p>
+                <p th:if="${asignacion.opciones.isEmpty()}">[[#{administrador.aunNoHayPerfilesProfesionales}]]</p>
                 <label th:each="p : ${asignacion.opciones}">
                     <input type="checkbox" name="psicologos" class="form-check-input" th:value="${p.id}"
                            th:checked="${p.principal or p.adicional}" th:disabled="${p.principal or !p.activo}">
                     <span><span th:text="${p.nombre}"></span>
-                        <small th:if="${p.principal}" class="ayuda"> · Principal</small>
-                        <small th:unless="${p.activo}" class="ayuda"> · Inactivo</small>
+                        <small th:if="${p.principal}" class="ayuda"> [[#{administrador.principal}]]</small>
+                        <small th:unless="${p.activo}" class="ayuda"> [[#{administrador.inactivoDetalle}]]</small>
                     </span>
                 </label>
             </div>
             <div class="modal-footer acciones">
-                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
-                <button type="submit" class="btn btn-success" th:disabled="${asignacion.opciones.isEmpty()}">Guardar asignación</button>
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">[[#{general.cancelar}]]</button>
+                <button type="submit" class="btn btn-success" th:disabled="${asignacion.opciones.isEmpty()}">[[#{administrador.guardarAsignacion}]]</button>
             </div>
         </form>
     </div>

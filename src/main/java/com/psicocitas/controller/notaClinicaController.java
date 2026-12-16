@@ -1,5 +1,6 @@
 package com.psicocitas.controller;
 
+import com.psicocitas.service.Mensajes;
 import com.psicocitas.service.notaClinicaService;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
@@ -17,6 +18,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequiredArgsConstructor
 @RequestMapping("/psicologo/notas")
 public class notaClinicaController {
+
+    private final Mensajes textos;
 
     private final notaClinicaService notas;
 
@@ -69,14 +72,13 @@ public class notaClinicaController {
             if (e.getStatusCode() != HttpStatus.FORBIDDEN) {
                 throw e;
             }
-            model.addAttribute("error", "El formulario ya se utilizó o dejó de ser válido. "
-                    + "No se guardaron los cambios. Vuelve a abrir la sesión desde Notas clínicas.");
+            model.addAttribute("error", textos.get("mensaje.elFormularioYaSeUtilizoO"));
             respuesta.setStatus(HttpServletResponse.SC_FORBIDDEN);
             return "psicologo/notas";
         }
         try {
             notas.guardar(idUsuario, idCita, horario, version, contenido);
-            mensajes.addFlashAttribute("mensaje", "Nota guardada correctamente.");
+            mensajes.addFlashAttribute("mensaje", textos.get("mensaje.notaGuardadaCorrectamente"));
         } catch (IllegalArgumentException e) {
             var detalle = notas.consultar(idUsuario, idCita);
             if (detalle.version() == version) {
@@ -84,9 +86,9 @@ public class notaClinicaController {
                 model.addAttribute("contenido", contenido);
                 return mostrar(detalle, true, sesion, model);
             }
-            mensajes.addFlashAttribute("error", "La nota cambió. Revisa la versión guardada.");
+            mensajes.addFlashAttribute("error", textos.get("mensaje.laNotaCambioRevisaLaVersion"));
         } catch (OptimisticLockingFailureException e) {
-            mensajes.addFlashAttribute("error", "La nota cambió. Revisa la versión guardada antes de editar.");
+            mensajes.addFlashAttribute("error", textos.get("mensaje.laNotaCambioRevisaLaVersionDetalle"));
         }
         return "redirect:/psicologo/notas/" + idCita;
     }

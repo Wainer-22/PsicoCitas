@@ -1,5 +1,6 @@
 package com.psicocitas.controller;
 
+import com.psicocitas.service.Mensajes;
 import com.psicocitas.form.EspecialidadForm;
 import com.psicocitas.service.especialidadService;
 import com.psicocitas.service.especialidadService.Datos;
@@ -24,6 +25,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequiredArgsConstructor
 @RequestMapping("/administrador/especialidades")
 public class especialidadController {
+
+    private final Mensajes textos;
 
     private final especialidadService servicio;
     private static final String VOLVER = "redirect:/administrador/especialidades";
@@ -109,7 +112,7 @@ public class especialidadController {
         }
         try {
             servicio.asignar(idUsuario, anterior, psicologos == null ? Set.of() : psicologos);
-            avisos.addFlashAttribute("mensaje", "Asignaciones guardadas para " + anterior.especialidad().nombre() + ".");
+            avisos.addFlashAttribute("mensaje", textos.get("especialidad.asignada", anterior.especialidad().nombre()));
         } catch (IllegalArgumentException | IllegalStateException e) {
             avisos.addFlashAttribute("error", e.getMessage());
         }
@@ -124,12 +127,12 @@ public class especialidadController {
         if (!errores.hasErrors()) {
             try {
                 servicio.guardar(idUsuario, datos, anterior);
-                avisos.addFlashAttribute("mensaje", anterior == null ? "Especialidad registrada." : "Especialidad actualizada.");
+                avisos.addFlashAttribute("mensaje", anterior == null ? textos.get("mensaje.especialidadRegistrada") : textos.get("mensaje.especialidadActualizada"));
                 return VOLVER;
             } catch (IllegalArgumentException e) {
                 errores.rejectValue("nombre", "duplicado", e.getMessage());
             } catch (DataIntegrityViolationException e) {
-                errores.rejectValue("nombre", "duplicado", "Ya existe una especialidad con ese nombre.");
+                errores.rejectValue("nombre", "duplicado", textos.get("mensaje.yaExisteUnaEspecialidadConEse"));
             } catch (IllegalStateException e) {
                 avisos.addFlashAttribute("error", e.getMessage());
                 return VOLVER;
@@ -144,11 +147,11 @@ public class especialidadController {
         var anterior = consumir(sesion, "eliminarEspecialidad:" + idEspecialidad, token);
         try {
             servicio.eliminar(idUsuario, anterior);
-            avisos.addFlashAttribute("mensaje", "Especialidad eliminada.");
+            avisos.addFlashAttribute("mensaje", textos.get("mensaje.especialidadEliminada"));
         } catch (IllegalStateException e) {
             avisos.addFlashAttribute("error", e.getMessage());
         } catch (DataIntegrityViolationException e) {
-            avisos.addFlashAttribute("error", "La especialidad sigue vinculada a un profesional.");
+            avisos.addFlashAttribute("error", textos.get("mensaje.laEspecialidadSigueVinculadaAUn"));
         }
         return VOLVER;
     }

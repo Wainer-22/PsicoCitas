@@ -1,15 +1,15 @@
 <!DOCTYPE html>
-<html lang="es"
+<html lang="es" th:lang="${#locale.language}"
       xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{general/fragmentos :: head('Disponibilidad', 'disponibilidad', 'disponibilidad')}"></head>
+<head th:replace="~{general/fragmentos :: head(#{psicologo.disponibilidad}, 'disponibilidad', 'disponibilidad')}"></head>
 <body>
 <div class="app">
     <aside th:replace="~{psicologo/fragmentos :: menu('disponibilidad')}"></aside>
     <main id="contenido" tabindex="-1" class="panel-profesional mx-auto w-100">
         <header class="cabecera">
             <p class="especialidad mb-1" th:text="|${nombrePsicologo} · ${especialidadPsicologo}|"></p>
-            <h1>Disponibilidad</h1>
-            <p class="fecha">Define los horarios en los que tus pacientes pueden reservar.</p>
+            <h1>[[#{psicologo.disponibilidad}]]</h1>
+            <p class="fecha">[[#{psicologo.defineLosHorariosEnLosQue}]]</p>
         </header>
         <div th:replace="~{psicologo/fragmentos :: avisos}"></div>
         <form th:action="@{/psicologo/disponibilidad/guardar}" method="post" id="horario">
@@ -17,54 +17,54 @@
             <div class="columnas">
                 <section class="tarjeta horarios">
                     <div class="tarjeta-titulo">
-                        <h2>Horario semanal</h2>
-                        <p>Activa los días de atención y añade intervalos para separar turnos.</p>
+                        <h2>[[#{psicologo.horarioSemanal}]]</h2>
+                        <p>[[#{psicologo.activaLosDiasDeAtencionY}]]</p>
                     </div>
                     <div class="fila-horario" th:each="dia, estado : ${dias}"
-                         th:with="franjas=${semana.delDia(dia)}">
+                         th:with="franjas=${semana.delDia(dia)}, nombreDia=${@mensajes.etiqueta(dia)}">
                         <div class="dia">
                             <input type="checkbox" role="switch" name="activo" th:id="|activo-${estado.index}|"
                                    th:value="${estado.index}" th:checked="${franjas[0].activo}">
-                            <label th:for="|activo-${estado.index}|" th:text="${dia}"></label>
+                            <label th:for="|activo-${estado.index}|" th:text="${nombreDia}"></label>
                         </div>
                         <div class="intervalos">
                             <div class="horas" th:each="f : ${franjas}">
                                 <input type="hidden" name="diaSemana" th:value="${dia}">
-                                <label>Inicio
+                                <label>[[#{horario.inicio}]]
                                     <input type="time" class="form-control" name="horaInicio" required
-                                           th:attr="aria-label=|Inicio del turno de ${dia}|"
+                                           th:attr="aria-label=#{psicologo.inicioTurno(${nombreDia})}"
                                            th:value="${#temporals.format(f.inicio,'HH:mm')}">
                                 </label>
-                                <label>Fin
+                                <label>[[#{psicologo.fin}]]
                                     <input type="time" class="form-control" name="horaFin" required
-                                           th:attr="aria-label=|Fin del turno de ${dia}|"
+                                           th:attr="aria-label=#{psicologo.finTurno(${nombreDia})}"
                                            th:value="${#temporals.format(f.fin,'HH:mm')}">
                                 </label>
                                 <button type="button" class="quitar btn btn-sm btn-outline-danger"
-                                        th:hidden="${franjas.size() == 1}">Quitar</button>
+                                        th:hidden="${franjas.size() == 1}">[[#{psicologo.quitar}]]</button>
                             </div>
-                            <button type="button" class="agregar btn btn-sm btn-link">+ Agregar intervalo</button>
-                            <span class="sin-atencion">Sin atención este día</span>
+                            <button type="button" class="agregar btn btn-sm btn-link">[[#{psicologo.agregarIntervalo}]]</button>
+                            <span class="sin-atencion">[[#{psicologo.sinAtencionEsteDia}]]</span>
                         </div>
                     </div>
                     <div class="pie-tarjeta">
-                        <a th:href="@{/psicologo/disponibilidad}" class="btn btn-outline-success">Descartar</a>
-                        <button type="submit" class="btn btn-success">Guardar cambios</button>
+                        <a th:href="@{/psicologo/disponibilidad}" class="btn btn-outline-success">[[#{paciente.descartar}]]</a>
+                        <button type="submit" class="btn btn-success">[[#{general.guardarCambios}]]</button>
                     </div>
                 </section>
                 <div class="columna-derecha">
                     <section class="tarjeta configuracion">
-                        <label for="duracion" class="fs-5">Duración de sesión</label>
+                        <label for="duracion" class="fs-5">[[#{psicologo.duracionDeSesion}]]</label>
                         <select name="duracionSesion" id="duracion" class="form-select" required>
                             <option th:each="min : ${ {30,45,50,60} }" th:value="${min}"
-                                    th:selected="${duracionSesion == min}" th:text="|${min} minutos|"></option>
+                                    th:selected="${duracionSesion == min}" th:text="#{general.duracionMinutos(${min})}"></option>
                         </select>
-                        <p class="nota">Se reservan 10 minutos de descanso entre sesiones.</p>
+                        <p class="nota">[[#{psicologo.seReservan10MinutosDeDescanso}]]</p>
                     </section>
                     <section class="consejo">
-                        <strong>Antes de guardar</strong>
-                        <p>Si cambias la duración, se revisarán todas las citas futuras. Podrás ver las citas afectadas antes de confirmar una cancelación.</p>
-                        <a th:href="@{/psicologo/bloqueos}">Bloquear fechas</a>
+                        <strong>[[#{psicologo.antesDeGuardar}]]</strong>
+                        <p>[[#{psicologo.siCambiasLaDuracionSeRevisaran}]]</p>
+                        <a th:href="@{/psicologo/bloqueos}">[[#{psicologo.bloquearFechas}]]</a>
                     </section>
                 </div>
             </div>
@@ -76,20 +76,20 @@
                     <input type="hidden" name="token" th:value="${tokenHorario}">
                     <input type="hidden" name="revision" th:value="${revision}">
                     <div class="modal-body p-4">
-                        <h2 id="tituloAviso">El cambio afecta citas reservadas</h2>
-                        <p th:text="|Citas que se cancelarán al confirmar: ${conflictos.size()}|"></p>
+                        <h2 id="tituloAviso">[[#{psicologo.elCambioAfectaCitasReservadas}]]</h2>
+                        <p th:text="#{psicologo.citasQueSeCancelaranAlConfirmar(${conflictos.size()})}"></p>
                         <ul class="list-unstyled">
                             <li class="border-top py-2" th:each="c : ${conflictos}">
                                 <strong th:text="${c.paciente}"></strong>
                                 <div th:text="${#temporals.format(c.inicio,'dd/MM/yyyy · HH:mm')}"></div>
-                                <small th:text="${c.motivo}"></small>
+                                <small th:text="${@mensajes.etiqueta(c.motivo)}"></small>
                             </li>
                         </ul>
-                        <p class="mb-0">¿Confirmas la cancelación de estas citas y el nuevo horario? Las demás citas se conservarán.</p>
+                        <p class="mb-0">[[#{psicologo.confirmasLaCancelacionDeEstasCitas}]]</p>
                     </div>
                     <div class="modal-footer">
-                        <button class="btn btn-outline-secondary" type="submit" name="decision" value="descartar">No guardar</button>
-                        <button class="btn btn-danger" type="submit" name="decision" value="confirmar">Cancelar citas y guardar</button>
+                        <button class="btn btn-outline-secondary" type="submit" name="decision" value="descartar">[[#{psicologo.noGuardar}]]</button>
+                        <button class="btn btn-danger" type="submit" name="decision" value="confirmar">[[#{psicologo.cancelarCitasYGuardar}]]</button>
                     </div>
                 </form>
             </div>
