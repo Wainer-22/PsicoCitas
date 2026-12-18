@@ -25,6 +25,8 @@ import org.springframework.web.server.ResponseStatusException;
 @Transactional(readOnly = true)
 public class bloqueoFechaService {
 
+    private final Mensajes textos;
+
     public static final ZoneId ZONA = ZoneId.of("America/Costa_Rica");
     public static final List<String> MOTIVOS = List.of("Vacaciones", "Permiso", "Día feriado", "Ausencia personal");
     private final bloqueoFechaRepository bloqueos;
@@ -53,7 +55,7 @@ public class bloqueoFechaService {
     public Formulario editar(Integer idUsuario, Integer id) {
         var b = propio(id, atenciones.profesional(idUsuario).getIdPsicologo());
         if (b.getFechaFin().isBefore(LocalDate.now(ZONA))) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "El bloqueo ya finalizó.");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, textos.get("mensaje.elBloqueoYaFinalizo"));
         }
         return new Formulario(id, b.getVersion(), b.getFechaInicio(), b.getFechaFin(), b.getMotivo(), b.getDetalle());
     }
@@ -67,10 +69,10 @@ public class bloqueoFechaService {
     private bloqueoFecha modificable(Integer id, Integer profesional, Long version, LocalDate hoy) {
         var b = propio(id, profesional);
         if (b.getFechaFin().isBefore(hoy)) {
-            throw new IllegalArgumentException("Los bloqueos finalizados son de solo consulta.");
+            throw new IllegalArgumentException(textos.get("mensaje.losBloqueosFinalizadosSonDeSolo"));
         }
         if (!Objects.equals(version, b.getVersion())) {
-            throw new IllegalArgumentException("El bloqueo cambió. Vuelve a abrirlo antes de continuar.");
+            throw new IllegalArgumentException(textos.get("mensaje.elBloqueoCambioVuelveAAbrirlo"));
         }
         return b;
     }
@@ -79,24 +81,24 @@ public class bloqueoFechaService {
         var b = f.idBloqueo() == null ? new bloqueoFecha()
                 : modificable(f.idBloqueo(), profesional, f.version(), hoy);
         if (f.inicio() == null || f.fin() == null || f.fin().isBefore(f.inicio())) {
-            throw new IllegalArgumentException("Indica ambas fechas en orden cronológico.");
+            throw new IllegalArgumentException(textos.get("mensaje.indicaAmbasFechasEnOrdenCronologico"));
         }
         boolean iniciado = b.getFechaInicio() != null && !b.getFechaInicio().isAfter(hoy);
         if (iniciado && !b.getFechaInicio().equals(f.inicio())) {
-            throw new IllegalArgumentException("Un bloqueo activo debe conservar la fecha de inicio.");
+            throw new IllegalArgumentException(textos.get("mensaje.unBloqueoActivoDebeConservarLa"));
         }
         if ((!iniciado && f.inicio().isBefore(hoy)) || f.fin().isBefore(hoy) || f.fin().getYear() > 9999) {
-            throw new IllegalArgumentException("Selecciona fechas válidas desde hoy en adelante.");
+            throw new IllegalArgumentException(textos.get("mensaje.seleccionaFechasValidasDesdeHoyEn"));
         }
         if (f.motivo() == null || !MOTIVOS.contains(f.motivo())) {
-            throw new IllegalArgumentException("Selecciona un motivo válido.");
+            throw new IllegalArgumentException(textos.get("mensaje.seleccionaUnMotivoValido"));
         }
         if (f.detalle() != null && f.detalle().length() > 300) {
-            throw new IllegalArgumentException("El detalle admite hasta 300 caracteres.");
+            throw new IllegalArgumentException(textos.get("mensaje.elDetalleAdmiteHasta300Caracteres"));
         }
         if (bloqueos.enPeriodo(profesional, f.inicio(), f.fin()).stream()
                 .anyMatch(otro -> !otro.getIdBloqueo().equals(f.idBloqueo()))) {
-            throw new IllegalArgumentException("El período coincide con otro bloqueo. Revisa las fechas.");
+            throw new IllegalArgumentException(textos.get("mensaje.elPeriodoCoincideConOtroBloqueo"));
         }
         return b;
     }
@@ -163,7 +165,7 @@ public class bloqueoFechaService {
                 || !original.equals(actual.getFecha().atTime(actual.getHora()))
                 || actual.getFecha().isBefore(f.inicio()) || actual.getFecha().isAfter(f.fin())
                 || !original.isAfter(ahora) || !atenciones.evaluar(actual, ahora).pendiente()) {
-            throw new IllegalArgumentException("La cita cambió o ya comenzó. Vuelve a revisar los conflictos.");
+            throw new IllegalArgumentException(textos.get("mensaje.laCitaCambioOYaComenzo"));
         }
         reservas.registrarCancelacion(idUsuario, paciente, actual,
                 "Cancelación por indisponibilidad del profesional", null);

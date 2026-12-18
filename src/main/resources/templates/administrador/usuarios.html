@@ -1,22 +1,22 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{general/fragmentos :: head('Administrar usuarios', 'administrador', null)}"></head>
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{general/fragmentos :: head(#{administrador.administrarUsuarios}, 'administrador', null)}"></head>
 <body>
 <div class="container py-4">
     <header th:replace="~{administrador/fragmentos :: encabezado('usuarios')}"></header>
     <main id="contenido" tabindex="-1">
-        <p class="seccion-admin mb-1">Administración</p>
+        <p class="seccion-admin mb-1">[[#{administrador.administracion}]]</p>
         <div class="d-flex flex-wrap gap-3 justify-content-between align-items-center mb-4">
-            <h1>Usuarios</h1>
-            <a class="btn btn-success" th:href="@{/administrador/usuarios/nuevo}">Crear usuario</a>
+            <h1>[[#{administrador.usuarios}]]</h1>
+            <a class="btn btn-success" th:href="@{/administrador/usuarios/nuevo}">[[#{administrador.crearUsuario}]]</a>
         </div>
         <th:block th:replace="~{administrador/fragmentos :: mensajes}"></th:block>
         <div class="tarjeta p-3 p-md-4">
-            <table class="table align-middle cuentas personas mb-0"><thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Estado</th><th>Acciones</th></tr></thead>
-                <tbody><tr th:each="cuenta : ${usuarios}"><td data-label="Nombre" th:text="${cuenta.nombre + ' ' + cuenta.apellidos}"></td><td data-label="Correo" th:text="${cuenta.correo}"></td>
-                    <td data-label="Rol" th:text="${cuenta.rol == 'PSICOLOGO' ? 'Psicólogo' : (cuenta.rol == 'PACIENTE' ? 'Paciente' : 'Administrador')}"></td><td data-label="Estado"><span th:text="${cuenta.activo ? 'Activo' : 'Inactivo'}" th:class="${cuenta.activo ? 'badge rounded-pill text-bg-success' : 'badge rounded-pill text-bg-secondary'}"></span></td>
-                    <td><a class="btn btn-outline-success btn-sm" th:href="@{/administrador/usuarios/{id}/editar(id=${cuenta.idUsuario})}">Editar</a></td></tr>
-                    <tr th:if="${#lists.isEmpty(usuarios)}"><td colspan="5" class="text-center text-muted">Todavía no hay usuarios registrados.</td></tr></tbody>
+            <table class="table align-middle cuentas personas mb-0"><thead><tr><th>[[#{general.nombre}]]</th><th>[[#{general.correo}]]</th><th>[[#{general.rol}]]</th><th>[[#{general.estado}]]</th><th>[[#{general.acciones}]]</th></tr></thead>
+                <tbody><tr th:each="cuenta : ${usuarios}"><td th:data-label="#{general.nombre}" th:text="${cuenta.nombre + ' ' + cuenta.apellidos}"></td><td th:data-label="#{general.correo}" th:text="${cuenta.correo}"></td>
+                    <td th:data-label="#{general.rol}" th:text="${cuenta.rol == 'PSICOLOGO' ? #messages.msg('general.psicologo') : (cuenta.rol == 'PACIENTE' ? #messages.msg('general.paciente') : #messages.msg('general.administrador'))}"></td><td th:data-label="#{general.estado}"><span th:text="${cuenta.activo ? #messages.msg('general.activo') : #messages.msg('general.inactivo')}" th:class="${cuenta.activo ? 'badge rounded-pill text-bg-success' : 'badge rounded-pill text-bg-secondary'}"></span></td>
+                    <td><a class="btn btn-outline-success btn-sm" th:href="@{/administrador/usuarios/{id}/editar(id=${cuenta.idUsuario})}">[[#{general.editar}]]</a></td></tr>
+                    <tr th:if="${#lists.isEmpty(usuarios)}"><td colspan="5" class="text-center text-muted">[[#{administrador.todaviaNoHayUsuariosRegistrados}]]</td></tr></tbody>
             </table>
         </div>
     </main>

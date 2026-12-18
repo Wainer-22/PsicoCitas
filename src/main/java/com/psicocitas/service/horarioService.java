@@ -25,6 +25,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(readOnly = true)
 public class horarioService {
 
+    private final Mensajes textos;
+
     public static final List<String> DIAS = List.of("Lunes", "Martes", "Miércoles",
             "Jueves", "Viernes", "Sábado", "Domingo");
     private static final ZoneId ZONA = ZoneId.of("America/Costa_Rica");
@@ -88,34 +90,34 @@ public class horarioService {
     private void validar(Semana semana) {
         if (!Set.of(30, 45, 50, 60).contains(semana.duracion())
                 || semana.franjas().stream().anyMatch(f -> !DIAS.contains(f.dia()))) {
-            throw new IllegalArgumentException("Revisa los días y la duración de la sesión.");
+            throw new IllegalArgumentException(textos.get("mensaje.revisaLosDiasYLaDuracion"));
         }
         for (String dia : DIAS) {
             var franjas = semana.delDia(dia);
             if (franjas.isEmpty()) {
-                throw new IllegalArgumentException("Falta el horario del día " + dia + ".");
+                throw new IllegalArgumentException(textos.get("mensaje.faltaElHorarioDelDia") + " " + textos.etiqueta(dia) + ".");
             }
             int finAnterior = -1;
             int siguienteInicio = 0;
             for (var f : franjas) {
                 if (f.activo() != franjas.getFirst().activo() || f.inicio().getSecond() != 0
                         || f.fin().getSecond() != 0 || f.inicio().getNano() != 0 || f.fin().getNano() != 0) {
-                    throw new IllegalArgumentException(dia + " · Revisa los intervalos del día.");
+                    throw new IllegalArgumentException(textos.etiqueta(dia) + " " + textos.get("mensaje.revisaLosIntervalosDelDia"));
                 }
                 int inicio = f.inicio().toSecondOfDay() / 60;
                 int fin = f.fin().toSecondOfDay() / 60;
                 if (inicio >= fin) {
-                    throw new IllegalArgumentException(dia + " · La hora de fin debe ser posterior al inicio.");
+                    throw new IllegalArgumentException(textos.etiqueta(dia) + " " + textos.get("mensaje.laHoraDeFinDebeSer"));
                 }
                 if (inicio < finAnterior) {
-                    throw new IllegalArgumentException(dia + " · Los intervalos se superponen.");
+                    throw new IllegalArgumentException(textos.etiqueta(dia) + " " + textos.get("mensaje.losIntervalosSeSuperponen"));
                 }
                 if (f.activo()) {
                     if (fin - inicio < semana.duracion()) {
-                        throw new IllegalArgumentException(dia + " · El intervalo debe admitir una sesión completa.");
+                        throw new IllegalArgumentException(textos.etiqueta(dia) + " " + textos.get("mensaje.elIntervaloDebeAdmitirUnaSesion"));
                     }
                     if (inicio < siguienteInicio) {
-                        throw new IllegalArgumentException(dia + " · Deja 10 minutos entre sesiones.");
+                        throw new IllegalArgumentException(textos.etiqueta(dia) + " " + textos.get("mensaje.deja10MinutosEntreSesiones"));
                     }
                     int paso = semana.duracion() + 10;
                     int sesiones = (fin - inicio + 10) / paso;
@@ -153,7 +155,7 @@ public class horarioService {
         var id = atenciones.profesional(idUsuario).getIdPsicologo();
         if (aprobada != null) {
             if (!id.equals(aprobada.profesional()) || !propuesta.equals(aprobada.propuesta())) {
-                throw new IllegalArgumentException("La propuesta cambió. Vuelve a revisar el horario.");
+                throw new IllegalArgumentException(textos.get("mensaje.laPropuestaCambioVuelveARevisar"));
             }
             // Mismo orden que en reservas y bloqueos. Orden estable para varios pacientes.
             aprobada.conflictos().stream().map(Conflicto::idPaciente).distinct().sorted()
@@ -184,12 +186,11 @@ public class horarioService {
             return revision;
         }
         if (aprobada != null && !aprobada.equals(revision)) {
-            throw new IllegalArgumentException("El horario o las citas cambiaron. No se canceló ninguna cita. "
-                    + "Revisa los datos y vuelve a guardar.");
+            throw new IllegalArgumentException(textos.get("mensaje.elHorarioOLasCitasCambiaron"));
         }
         for (var c : afectadas) {
             if (!pacienteService.esProxima(c, LocalDateTime.now(ZONA))) {
-                throw new IllegalArgumentException("Una sesión ya comenzó. No se aplicaron los cambios.");
+                throw new IllegalArgumentException(textos.get("mensaje.unaSesionYaComenzoNoSe"));
             }
             reservas.registrarCancelacion(idUsuario, c.getPaciente(), c,
                     "Cancelación por cambio de horario del profesional", null);

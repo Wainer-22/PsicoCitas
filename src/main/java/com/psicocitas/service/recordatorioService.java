@@ -23,6 +23,8 @@ import org.springframework.web.server.ResponseStatusException;
 @RequiredArgsConstructor
 public class recordatorioService {
 
+    private final Mensajes textos;
+
     private final recordatorioRepository recordatorios;
     private final pacienteRepository pacientes;
     private final citaRepository citas;
@@ -43,7 +45,7 @@ public class recordatorioService {
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public void guardarCanal(Integer idPaciente, String canal) {
         if (canal == null || !CANALES.contains(canal)) {
-            throw new IllegalArgumentException("Selecciona un canal válido.");
+            throw new IllegalArgumentException(textos.get("validacion.seleccionaUnCanalValido"));
         }
         var actual = bloquear(idPaciente);
         actual.setCanalRecordatorio(canal);
@@ -67,10 +69,8 @@ public class recordatorioService {
         for (var sesion : futuras) {
             sincronizar(actual, sesion, ahora, automatico);
         }
-        for (var aviso : recordatorios.findByCita_IdPacienteOrderByFechaCitaDescCanalAsc(actual.getIdPaciente())) {
-            if (modificable(aviso) && !aviso.getFechaCita().isAfter(ahora)) {
-                aviso.setEstado("CANCELADO");
-            }
+        for (var aviso : recordatorios.buscarVencidos(actual.getIdPaciente(), ahora)) {
+            aviso.setEstado("CANCELADO");
         }
     }
 
@@ -109,7 +109,8 @@ public class recordatorioService {
                         return recordatorios.save(nuevo);
                     });
             if ("CANCELADO".equals(aviso.getEstado())) {
-                aviso.setEstado("PENDIENTE");
+                // Solo se cancelan avisos pendientes o fallidos. Un fallo requiere reintento manual.
+                aviso.setEstado(aviso.getIntentos() == 0 ? "PENDIENTE" : "ERROR");
             }
             if (automatico && "PENDIENTE".equals(aviso.getEstado()) && !ahora.isBefore(aviso.getProgramado())) {
                 simular(aviso, ahora, false);
@@ -129,7 +130,7 @@ public class recordatorioService {
                 || !aviso.getFechaCita().equals(sesion.getFecha().atTime(sesion.getHora()))
                 || !("AMBOS".equals(actual.getCanalRecordatorio())
                     || aviso.getCanal().equals(actual.getCanalRecordatorio()))) {
-            throw new IllegalArgumentException("Este recordatorio ya no admite esa acción.");
+            throw new IllegalArgumentException(textos.get("mensaje.esteRecordatorioYaNoAdmiteEsa"));
         }
         simular(aviso, ahora, fallo);
     }

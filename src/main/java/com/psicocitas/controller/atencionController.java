@@ -1,5 +1,6 @@
 package com.psicocitas.controller;
 
+import com.psicocitas.service.Mensajes;
 import com.psicocitas.service.atencionService;
 import jakarta.servlet.http.HttpSession;
 import java.time.LocalDate;
@@ -20,6 +21,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequiredArgsConstructor
 @RequestMapping("/psicologo/estados")
 public class atencionController {
+
+    private final Mensajes textos;
 
     private final atencionService atenciones;
 
@@ -48,7 +51,7 @@ public class atencionController {
         try {
             atenciones.cerrar(idUsuario, idCita, horario, resultado);
             mensajes.addFlashAttribute("mensaje", "COMPLETADA".equals(resultado)
-                    ? "Cita marcada como realizada." : "Inasistencia registrada.");
+                    ? textos.get("mensaje.citaMarcadaComoRealizada") : textos.get("mensaje.inasistenciaRegistrada"));
         } catch (IllegalArgumentException e) {
             mensajes.addFlashAttribute("error", e.getMessage());
         }

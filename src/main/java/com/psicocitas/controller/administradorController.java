@@ -1,5 +1,6 @@
 package com.psicocitas.controller;
 
+import com.psicocitas.service.Mensajes;
 import com.psicocitas.form.UsuarioForm;
 import com.psicocitas.service.administradorService;
 import com.psicocitas.service.usuarioService;
@@ -21,6 +22,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequiredArgsConstructor
 @RequestMapping("/administrador/usuarios")
 public class administradorController {
+
+    private final Mensajes textos;
 
     private final usuarioService usuarioService;
     private final administradorService administracion;
@@ -72,14 +75,14 @@ public class administradorController {
         }
         boolean edicion = datos.getIdUsuario() != null;
         if (!edicion && datos.getContrasena().isEmpty()) {
-            errores.rejectValue("contrasena", "obligatoria", "Ingresa la contraseña de la cuenta nueva.");
+            errores.rejectValue("contrasena", "obligatoria", textos.get("mensaje.ingresaLaContrasenaDeLaCuenta"));
         }
         if ("PACIENTE".equals(datos.getRol()) && (datos.getTelefono() == null || datos.getTelefono().isBlank())) {
-            errores.rejectValue("telefono", "obligatorio", "Ingresa el teléfono del paciente.");
+            errores.rejectValue("telefono", "obligatorio", textos.get("mensaje.ingresaElTelefonoDelPaciente"));
         }
         if ("PSICOLOGO".equals(datos.getRol()) && datos.getIdEspecialidad() == null
                 && !errores.hasFieldErrors("idEspecialidad")) {
-            errores.rejectValue("idEspecialidad", "obligatoria", "Selecciona la especialidad principal.");
+            errores.rejectValue("idEspecialidad", "obligatoria", textos.get("mensaje.seleccionaLaEspecialidadPrincipal"));
         }
         if (!errores.hasErrors()) {
             try {
@@ -88,7 +91,7 @@ public class administradorController {
                 if (actor.equals(datos.getIdUsuario()) && !"ADMINISTRADOR".equals(datos.getRol())) {
                     return "redirect:/acceso/login?logout";
                 }
-                atributos.addFlashAttribute("mensaje", edicion ? "Cuenta actualizada correctamente." : "Cuenta creada correctamente.");
+                atributos.addFlashAttribute("mensaje", edicion ? textos.get("mensaje.cuentaActualizadaCorrectamente") : textos.get("mensaje.cuentaCreadaCorrectamente"));
                 return "redirect:/administrador/usuarios";
             } catch (IllegalStateException e) {
                 atributos.addFlashAttribute("error", e.getMessage());
@@ -96,7 +99,7 @@ public class administradorController {
             } catch (IllegalArgumentException e) {
                 model.addAttribute("error", e.getMessage());
             } catch (DataIntegrityViolationException e) {
-                model.addAttribute("error", "No se pudo guardar. Revisa el correo y el número de colegiado.");
+                model.addAttribute("error", textos.get("mensaje.noSePudoGuardarRevisaEl"));
             }
         }
         datos.setContrasena("");

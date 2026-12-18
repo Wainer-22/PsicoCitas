@@ -15,12 +15,15 @@ import java.util.Set;
 import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
 public class pacienteService {
+
+    private final Mensajes textos;
 
     private final pacienteRepository pacienteRepository;
     private final citaRepository citaRepository;
@@ -29,6 +32,7 @@ public class pacienteService {
     private final usuarioService usuarioService;
     private final recordatorioService recordatorioService;
     private final EntityManager entityManager;
+    private final ApplicationEventPublisher eventos;
 
     @Transactional(readOnly = true)
     public PerfilPacienteForm getPerfil(Integer idUsuario) {
@@ -53,7 +57,7 @@ public class pacienteService {
     }
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
-    public void actualizarPerfil(Integer idUsuario, PerfilPacienteForm perfil) {
+    public void actualizarPerfil(Integer idUsuario, PerfilPacienteForm perfil, String sesionActual) {
         var actual = reservaService.bloquearPaciente(idUsuario);
         var cuenta = actual.getUsuario();
         // La cuenta puede estar en la caché de la petición desde el control de acceso.
@@ -66,12 +70,12 @@ public class pacienteService {
         boolean nuevaClave = !perfil.getContrasena().isEmpty();
         if (nuevaClave || !correo.equalsIgnoreCase(cuenta.getCorreo())) {
             if (!usuarioService.validarClave(cuenta, perfil.getContrasenaActual())) {
-                throw new ErrorPerfil("contrasenaActual", "Ingresa tu contraseña actual correcta.");
+                throw new ErrorPerfil("contrasenaActual", textos.get("mensaje.ingresaTuContrasenaActualCorrecta"));
             }
         }
         if (usuarioService.correoEnUso(correo, idUsuario)
                 || pacienteRepository.existsByCorreoIgnoreCaseAndIdPacienteNot(correo, actual.getIdPaciente())) {
-            throw new ErrorPerfil("correo", "El correo ya se encuentra registrado.");
+            throw new ErrorPerfil("correo", textos.get("mensaje.elCorreoYaSeEncuentraRegistrado"));
         }
 
         cuenta.setNombre(perfil.getNombre().strip());
@@ -79,6 +83,7 @@ public class pacienteService {
         cuenta.setCorreo(correo);
         if (nuevaClave) {
             usuarioService.cambiarClave(cuenta, perfil.getContrasena());
+            eventos.publishEvent(new SesionesUsuario.AccesoModificado(idUsuario, sesionActual));
         }
         actual.setNombre(cuenta.getNombre());
         actual.setApellidos(cuenta.getApellidos());
@@ -97,10 +102,18 @@ public class pacienteService {
     }
 
     @Transactional(readOnly = true)
+    public List<cita> getProximas(Integer idUsuario) {
+        var actual = reservaService.obtenerPaciente(idUsuario);
+        var ahora = LocalDateTime.now(ZoneId.of("America/Costa_Rica"));
+        return citaRepository.consultarProximas(actual.getIdPaciente(), ESTADOS_ACTIVOS,
+                ahora.toLocalDate(), ahora.toLocalTime().withNano(0));
+    }
+
+    @Transactional(readOnly = true)
     public List<cita> getHistorial(Integer idUsuario, LocalDate inicio, LocalDate fin) {
         var actual = reservaService.obtenerPaciente(idUsuario);
         if (inicio != null && fin != null && inicio.isAfter(fin)) {
-            throw new IllegalArgumentException("La fecha final debe ser igual o posterior a la inicial.");
+            throw new IllegalArgumentException(textos.get("mensaje.laFechaFinalDebeSerIgual"));
         }
         return citaRepository.consultarHistorial(actual.getIdPaciente(), inicio, fin);
     }
@@ -132,7 +145,7 @@ public class pacienteService {
             }
         }
 
-        long profesionales = psicologoService.getPsicologosActivos().size();
+        long profesionales = psicologoService.contarProfesionalesActivos();
         String profesional = null;
         if (proxima != null) {
             var cuenta = proxima.getPsicologo().getUsuario();
@@ -162,7 +175,7 @@ public class pacienteService {
         if (pacienteRepository.existsByCorreo(
                 paciente.getCorreo())) {
             throw new IllegalArgumentException(
-                    "El correo ya se encuentra registrado");
+                    textos.get("mensaje.elCorreoYaSeEncuentraRegistradoDetalle"));
         }
 
         pacienteRepository.save(paciente);

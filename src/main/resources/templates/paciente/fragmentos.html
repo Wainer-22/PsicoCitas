@@ -1,67 +1,71 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <body>
     <header th:fragment="encabezado(pagina)" class="cabecera-paciente">
+        <script defer th:src="@{/js/sesionPaciente.js}"></script>
+        <a class="saltar-contenido visually-hidden-focusable" href="#contenido">[[#{general.saltarAlContenido}]]</a>
         <div class="barra-paciente">
             <a class="marca-paciente" th:href="@{/paciente/inicio}">
                 <span th:replace="~{general/fragmentos :: hojas}"></span>PsicoCitas
             </a>
-            <nav aria-label="Menú del paciente">
-                <a th:href="@{/paciente/inicio}" th:attr="aria-current=${pagina == 'inicio' ? 'page' : null}">Inicio</a>
-                <a th:href="@{/paciente/psicologos}" th:attr="aria-current=${pagina == 'psicologos' ? 'page' : null}">Psicólogos</a>
-                <a th:href="@{/paciente/reservar}" th:attr="aria-current=${pagina == 'reservar' ? 'page' : null}">Reservar</a>
-                <a th:href="@{/paciente/citas}" th:attr="aria-current=${pagina == 'citas' ? 'page' : null}">Mis citas</a>
-                <a th:href="@{/paciente/citas/historial}" th:attr="aria-current=${pagina == 'historial' ? 'page' : null}">Historial</a>
-                <a th:href="@{/paciente/recordatorios}" th:attr="aria-current=${pagina == 'recordatorios' ? 'page' : null}">Recordatorios</a>
-                <a th:href="@{/paciente/perfil}" th:attr="aria-current=${pagina == 'perfil' ? 'page' : null}">Perfil</a>
+            <nav th:aria-label="#{paciente.menuDelPaciente}">
+                <a th:href="@{/paciente/inicio}" th:attr="aria-current=${pagina == 'inicio' ? 'page' : null}">[[#{general.inicio}]]</a>
+                <a th:href="@{/paciente/psicologos}" th:attr="aria-current=${pagina == 'psicologos' ? 'page' : null}">[[#{administrador.psicologos}]]</a>
+                <a th:href="@{/paciente/reservar}" th:attr="aria-current=${pagina == 'reservar' ? 'page' : null}">[[#{paciente.reservar}]]</a>
+                <a th:href="@{/paciente/citas}" th:attr="aria-current=${pagina == 'citas' ? 'page' : null}">[[#{paciente.misCitas}]]</a>
+                <a th:href="@{/paciente/citas/historial}" th:attr="aria-current=${pagina == 'historial' ? 'page' : null}">[[#{paciente.historial}]]</a>
+                <a th:href="@{/paciente/recordatorios}" th:attr="aria-current=${pagina == 'recordatorios' ? 'page' : null}">[[#{paciente.recordatorios}]]</a>
+                <a th:href="@{/paciente/perfil}" th:attr="aria-current=${pagina == 'perfil' ? 'page' : null}">[[#{paciente.perfil}]]</a>
             </nav>
+            <div th:replace="~{general/fragmentos :: idioma}"></div>
             <form th:action="@{/acceso/logout}" method="post">
-                <button type="submit">Cerrar sesión</button>
+                <input type="hidden" name="tokenSalida" th:value="${session.tokenSalida}">
+                <button type="submit">[[#{general.cerrarSesion}]]</button>
             </form>
         </div>
     </header>
 
-    <section th:fragment="indicadores" class="indicadores" aria-label="Resumen">
+    <section th:fragment="indicadores" class="indicadores" th:aria-label="#{paciente.resumen}">
         <article>
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5h2m4 0h2"/></svg>
-            <strong th:text="${resumen.proximas}"></strong> Citas próximas
+            <strong th:text="${resumen.proximas}"></strong> [[#{paciente.citasProximas}]]
         </article>
         <article>
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>
-            <strong th:text="${resumen.realizadas}"></strong> Realizadas
+            <strong th:text="${resumen.realizadas}"></strong> [[#{administrador.realizadas}]]
         </article>
         <article>
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></svg>
-            <strong th:text="${resumen.canceladas}"></strong> Canceladas
+            <strong th:text="${resumen.canceladas}"></strong> [[#{administrador.canceladas}]]
         </article>
         <article>
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 20v-1a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1M16 4a4 4 0 0 1 0 8m2 2a5 5 0 0 1 4 5v1"/></svg>
-            <strong th:text="${resumen.profesionales}"></strong> Profesionales
+            <strong th:text="${resumen.profesionales}"></strong> [[#{paciente.profesionales}]]
         </article>
     </section>
 
     <section th:fragment="proximaCita" class="proxima" th:with="cita=${resumen.proxima}">
-        <h2>Próxima cita</h2>
-        <p th:if="${cita == null}">No tienes citas programadas.</p>
+        <h2>[[#{paciente.proximaCita}]]</h2>
+        <p th:if="${cita == null}">[[#{paciente.noTienesCitasProgramadas}]]</p>
         <div th:if="${cita != null}" class="ficha">
             <div class="fecha">
                 <strong th:text="${#temporals.format(cita.fecha, 'dd')}"></strong>
-                <span th:text="${#temporals.format(cita.fecha, 'MMM', idioma)}"></span>
+                <span th:text="${#temporals.format(cita.fecha, 'MMM', #locale)}"></span>
             </div>
             <div>
                 <h3 th:text="${resumen.profesional}"></h3>
-                <p th:text="|${#temporals.format(cita.fecha, 'dd/MM/yyyy')} · ${#temporals.format(cita.hora, 'HH:mm')} · ${cita.modalidad}|"></p>
-                <span class="estado-cita" th:text="${#strings.capitalize(#strings.toLowerCase(cita.estado))}"></span>
+                <p th:text="|${#temporals.format(cita.fecha, 'dd/MM/yyyy')} · ${#temporals.format(cita.hora, 'HH:mm')} · ${@mensajes.etiqueta(cita.modalidad)}|"></p>
+                <span class="estado-cita" th:text="${@mensajes.etiqueta(cita.estado)}"></span>
             </div>
         </div>
-        <a class="enlace-citas" th:href="@{/paciente/citas}">Ver mis citas <span aria-hidden="true">→</span></a>
+        <a class="enlace-citas" th:href="@{/paciente/citas}">[[#{paciente.verMisCitas}]] <span aria-hidden="true">→</span></a>
     </section>
 
     <section th:fragment="accesos" class="accesos">
-        <h2>Accesos rápidos</h2>
-        <a th:href="@{/paciente/reservar}">Reservar una cita</a>
-        <a th:href="@{/paciente/psicologos}">Ver profesionales</a>
-        <a th:href="@{/paciente/citas/historial}">Ver historial</a>
+        <h2>[[#{administrador.accesosRapidos}]]</h2>
+        <a th:href="@{/paciente/reservar}">[[#{paciente.reservarUnaCita}]]</a>
+        <a th:href="@{/paciente/psicologos}">[[#{paciente.verProfesionales}]]</a>
+        <a th:href="@{/paciente/citas/historial}">[[#{paciente.verHistorial}]]</a>
     </section>
 
     <div th:fragment="identidad(p)" class="identidad" th:with="cuenta=${p.usuario}">
@@ -76,18 +80,21 @@
         </div>
     </div>
 
-    <section th:fragment="directorio" th:with="mostrarAdicionales=true" aria-label="Directorio">
+    <section th:fragment="directorio" th:with="mostrarAdicionales=true" th:aria-label="#{paciente.directorio}">
         <p th:if="${error}" class="alert aviso-directorio" role="alert" th:text="${error}"></p>
         <p th:if="${#lists.isEmpty(psicologos)}" class="sin-profesionales">
-            <span th:text="${filtro == null ? 'En este momento no hay profesionales disponibles.' : 'No hay profesionales disponibles para esta especialidad.'}"></span>
+            <span th:text="${filtro == null ? #messages.msg('paciente.enEsteMomentoNoHayProfesionales') : #messages.msg('paciente.noHayProfesionalesDisponiblesParaEsta')}"></span>
         </p>
         <div class="directorio">
             <article class="tarjeta-profesional" th:each="p : ${psicologos}">
                 <div th:replace="~{paciente/fragmentos :: identidad(${p})}"></div>
-                <p th:text="${#strings.isEmpty(p.descripcion) ? 'Descripción pendiente de publicación.' : p.descripcion}"></p>
+                <p th:text="${#strings.isEmpty(p.descripcion) ? #messages.msg('paciente.descripcionPendienteDePublicacion') : p.descripcion}"></p>
                 <div class="acciones-profesional">
-                    <a th:href="@{/paciente/psicologos/perfil(idPsicologo=${p.idPsicologo})}">Ver perfil</a>
-                    <a class="btn principal" th:href="@{/paciente/reservar(idPsicologo=${p.idPsicologo})}">Ver horarios</a>
+                    <a th:attr="aria-label=#{paciente.verPerfilProfesional(${p.usuario.nombre}, ${p.usuario.apellidos})}"
+                       th:href="${filtro == null} ? @{/paciente/psicologos/perfil(idPsicologo=${p.idPsicologo})}
+                       : @{/paciente/psicologos/perfil(idPsicologo=${p.idPsicologo},idEspecialidad=${filtro})}">[[#{paciente.verPerfil}]]</a>
+                    <a class="btn principal" th:attr="aria-label=#{paciente.verHorariosProfesional(${p.usuario.nombre}, ${p.usuario.apellidos})}"
+                       th:href="@{/paciente/reservar(idPsicologo=${p.idPsicologo})}">[[#{paciente.verHorarios}]]</a>
                 </div>
             </article>
         </div>
@@ -95,30 +102,30 @@
 
     <section th:fragment="perfil" th:with="mostrarAdicionales=true" class="tarjeta-profesional">
         <div th:replace="~{paciente/fragmentos :: identidad(${profesional})}"></div>
-        <p th:text="${#strings.isEmpty(profesional.descripcion) ? 'Descripción pendiente de publicación.' : profesional.descripcion}"></p>
+        <p th:text="${#strings.isEmpty(profesional.descripcion) ? #messages.msg('paciente.descripcionPendienteDePublicacion') : profesional.descripcion}"></p>
         <div class="acciones-profesional">
-            <a class="principal" th:href="@{/paciente/reservar(idPsicologo=${profesional.idPsicologo})}">Consultar horarios y reservar</a>
-            <a th:href="@{/paciente/psicologos}">Volver al directorio</a>
+            <a class="principal" th:href="@{/paciente/reservar(idPsicologo=${profesional.idPsicologo})}">[[#{paciente.consultarHorariosYReservar}]]</a>
+            <a th:href="${filtro == null} ? @{/paciente/psicologos} : @{/paciente/psicologos(idEspecialidad=${filtro})}">[[#{paciente.volverAlDirectorio}]]</a>
         </div>
     </section>
 
     <section th:fragment="jornada" class="tarjeta-profesional jornada">
-        <h2>Horario de atención</h2>
-        <p th:if="${#lists.isEmpty(horarios)}">Este profesional aún no tiene horarios publicados.</p>
+        <h2>[[#{paciente.horarioDeAtencion}]]</h2>
+        <p th:if="${#lists.isEmpty(horarios)}">[[#{paciente.esteProfesionalAunNoTieneHorarios}]]</p>
         <dl th:unless="${#lists.isEmpty(horarios)}">
             <div th:each="h : ${horarios}">
-                <dt th:text="${#strings.capitalize(#strings.toLowerCase(h.diaSemana))}"></dt>
+                <dt th:text="${@mensajes.etiqueta(h.diaSemana)}"></dt>
                 <dd th:text="|${#temporals.format(h.horaInicio,'HH:mm')} – ${#temporals.format(h.horaFin,'HH:mm')}|"></dd>
             </div>
         </dl>
-        <p>Al reservar puedes consultar las horas disponibles para cada fecha y elegir entre una sesión virtual o presencial.</p>
+        <p>[[#{paciente.alReservarPuedesConsultarLasHoras}]]</p>
     </section>
 
     <section th:fragment="fechasReserva" class="bloque-reserva">
-        <p th:if="${profesional == null}">En este momento no hay profesionales disponibles.</p>
+        <p th:if="${profesional == null}">[[#{paciente.enEsteMomentoNoHayProfesionales}]]</p>
         <th:block th:if="${profesional != null}">
             <form class="consulta-reserva" th:action="@{/paciente/reservar}" method="get">
-                <label>Psicólogo o psicóloga
+                <label>[[#{paciente.psicologoOPsicologa}]]
                     <select name="idPsicologo" required>
                         <option th:each="p : ${psicologos}" th:value="${p.idPsicologo}"
                                 th:selected="${p.idPsicologo == profesional.idPsicologo}"
@@ -127,63 +134,64 @@
                     </select>
                     <span class="especialidad-reserva" th:text="${profesional.especialidad.nombre}"></span>
                 </label>
-                <label>Consultar desde
+                <label>[[#{paciente.consultarDesde}]]
                     <input type="date" name="fecha" th:min="${hoy}" th:value="${fecha}" required>
                 </label>
-                <button class="accion-reserva" type="submit">Consultar</button>
+                <button class="accion-reserva" type="submit">[[#{paciente.consultar}]]</button>
             </form>
             <div class="periodo">
-                <h2>Elige una fecha</h2>
+                <h2>[[#{paciente.eligeUnaFecha}]]</h2>
                 <div>
-                    <a th:if="${fecha.isAfter(hoy)}" th:href="@{/paciente/reservar(idPsicologo=${profesional.idPsicologo},fecha=${anterior})}">← Anterior</a>
-                    <a th:href="@{/paciente/reservar(idPsicologo=${profesional.idPsicologo},fecha=${siguiente})}">Siguiente →</a>
+                    <a th:if="${fecha.isAfter(hoy)}" th:href="@{/paciente/reservar(idPsicologo=${profesional.idPsicologo},fecha=${anterior})}">[[#{paciente.anterior}]]</a>
+                    <a th:href="@{/paciente/reservar(idPsicologo=${profesional.idPsicologo},fecha=${siguiente})}">[[#{paciente.siguiente}]]</a>
                 </div>
             </div>
             <form class="dias-reserva" th:action="@{/paciente/reservar/horarios}" method="get">
                 <input type="hidden" name="idPsicologo" th:value="${profesional.idPsicologo}">
                 <th:block th:replace="~{paciente/fragmentos :: diasDisponibles(${null})}"></th:block>
             </form>
-            <p th:if="${#lists.isEmpty(dias.?[cupos > 0])}">No hay horarios disponibles en estas fechas. Prueba otro período o profesional.</p>
+            <p th:if="${#lists.isEmpty(dias.?[cupos > 0])}">[[#{paciente.noHayHorariosDisponiblesEnEstas}]]</p>
         </th:block>
     </section>
 
     <section th:fragment="horasReserva" class="bloque-reserva">
         <h2 th:text="|${profesional.usuario.nombre} ${profesional.usuario.apellidos}|"></h2>
-        <p th:text="${#strings.capitalize(#temporals.format(fecha, 'EEEE d MMMM yyyy', idioma))}"></p>
+        <p th:text="${#strings.capitalize(#temporals.format(fecha, 'EEEE d MMMM yyyy', #locale))}"></p>
         <form th:action="@{/paciente/reservar/resumen}" method="get" class="seleccion-reserva">
             <input type="hidden" name="idPsicologo" th:value="${profesional.idPsicologo}">
             <input type="hidden" name="fecha" th:value="${fecha}">
-            <p th:if="${horas.isEmpty()}">No quedan horas disponibles para esta fecha.</p>
+            <p th:if="${horas.isEmpty()}">[[#{paciente.noQuedanHorasDisponiblesParaEsta}]]</p>
             <th:block th:unless="${horas.isEmpty()}">
                 <fieldset>
-                    <legend>Elige un horario disponible</legend>
+                    <legend>[[#{paciente.eligeUnHorarioDisponible}]]</legend>
                     <div th:replace="~{paciente/fragmentos :: horasDisponibles}"></div>
                 </fieldset>
                 <fieldset>
-                    <legend>Modalidad de la sesión</legend>
+                    <legend>[[#{paciente.modalidadDeLaSesion}]]</legend>
                     <div class="opciones-reserva modalidades-reserva">
-                        <label><input type="radio" name="modalidad" value="VIRTUAL" th:checked="${modalidad == 'VIRTUAL'}" required><span>Virtual</span></label>
-                        <label><input type="radio" name="modalidad" value="PRESENCIAL" th:checked="${modalidad == 'PRESENCIAL'}" required><span>Presencial</span></label>
+                        <label><input type="radio" name="modalidad" value="VIRTUAL" th:checked="${modalidad == 'VIRTUAL'}" required><span>[[#{general.virtual}]]</span></label>
+                        <label><input type="radio" name="modalidad" value="PRESENCIAL" th:checked="${modalidad == 'PRESENCIAL'}" required><span>[[#{general.presencial}]]</span></label>
                     </div>
                 </fieldset>
             </th:block>
             <div class="botones-reserva">
-                <a th:href="@{/paciente/reservar(idPsicologo=${profesional.idPsicologo},fecha=${fecha})}">Cambiar fecha</a>
-                <button th:unless="${horas.isEmpty()}" class="accion-reserva" type="submit">Continuar</button>
+                <a th:href="@{/paciente/reservar(idPsicologo=${profesional.idPsicologo},fecha=${fecha})}">[[#{paciente.cambiarFecha}]]</a>
+                <button th:unless="${horas.isEmpty()}" class="accion-reserva" type="submit">[[#{paciente.continuar}]]</button>
             </div>
         </form>
     </section>
 
     <dl th:fragment="datosReserva" class="datos-reserva">
-        <div><dt>Profesional</dt><dd th:text="|${profesional.usuario.nombre} ${profesional.usuario.apellidos}|"></dd></div>
-        <div><dt>Especialidad</dt><dd th:text="${profesional.especialidad.nombre}"></dd></div>
-        <div><dt>Fecha</dt><dd th:text="${#temporals.format(fecha,'dd/MM/yyyy')}"></dd></div>
-        <div><dt>Hora</dt><dd th:text="${#temporals.format(hora,'HH:mm')}"></dd></div>
-        <div><dt>Modalidad</dt><dd th:text="${modalidad == 'VIRTUAL' ? 'Virtual' : 'Presencial'}"></dd></div>
+        <div><dt>[[#{paciente.profesional}]]</dt><dd th:text="|${profesional.usuario.nombre} ${profesional.usuario.apellidos}|"></dd></div>
+        <div><dt>[[#{paciente.especialidad}]]</dt><dd th:text="${profesional.especialidad.nombre}"></dd></div>
+        <div><dt>[[#{general.fecha}]]</dt><dd th:text="${#temporals.format(fecha,'dd/MM/yyyy')}"></dd></div>
+        <div><dt>[[#{general.hora}]]</dt><dd th:text="${#temporals.format(hora,'HH:mm')}"></dd></div>
+        <div th:if="${duracion != null}"><dt>[[#{paciente.duracion}]]</dt><dd th:text="#{general.duracionMinutos(${duracion})}"></dd></div>
+        <div><dt>[[#{paciente.modalidad}]]</dt><dd th:text="${modalidad == 'VIRTUAL' ? #messages.msg('general.virtual') : #messages.msg('general.presencial')}"></dd></div>
     </dl>
 
     <section th:fragment="revisionReserva" class="bloque-reserva revision-reserva">
-        <h2>Revisa los datos de tu cita</h2>
+        <h2>[[#{paciente.revisaLosDatosDeTuCita}]]</h2>
         <dl th:replace="~{paciente/fragmentos :: datosReserva}"></dl>
         <form class="botones-reserva" method="post" th:action="@{/paciente/reservar/confirmar}">
             <input type="hidden" name="idPsicologo" th:value="${profesional.idPsicologo}">
@@ -191,29 +199,30 @@
             <input type="hidden" name="hora" th:value="${hora}">
             <input type="hidden" name="modalidad" th:value="${modalidad}">
             <input type="hidden" name="tokenReserva" th:value="${tokenReserva}">
-            <a th:href="@{/paciente/reservar/horarios(idPsicologo=${profesional.idPsicologo},fecha=${fecha},hora=${hora},modalidad=${modalidad})}">Cambiar horario</a>
-            <button class="accion-reserva" type="submit">Confirmar reserva</button>
+            <a th:href="@{/paciente/reservar/horarios(idPsicologo=${profesional.idPsicologo},fecha=${fecha},hora=${hora},modalidad=${modalidad})}">[[#{paciente.cambiarHorario}]]</a>
+            <button class="accion-reserva" type="submit">[[#{paciente.confirmarReserva}]]</button>
         </form>
     </section>
 
     <dialog th:fragment="resultadoReserva" class="bloque-reserva resultado-reserva" open aria-labelledby="tituloResultado">
         <span aria-hidden="true">✓</span>
-        <h2 id="tituloResultado">¡Reserva confirmada!</h2>
-        <p>Tu cita se agregó a tus próximas citas.</p>
+        <h2 id="tituloResultado">[[#{paciente.reservaConfirmada}]]</h2>
+        <p>[[#{paciente.tuCitaSeAgregoATus}]]</p>
         <dl th:replace="~{paciente/fragmentos :: datosReserva}"></dl>
         <div class="botones-reserva">
-            <a th:href="@{/paciente/inicio}">Ir al inicio</a>
-            <a class="accion-reserva" th:href="@{/paciente/citas}">Ver mis citas</a>
+            <a th:href="@{/paciente/inicio}">[[#{paciente.irAlInicio}]]</a>
+            <a class="accion-reserva" th:href="@{/paciente/citas}">[[#{paciente.verMisCitas}]]</a>
         </div>
     </dialog>
 
     <th:block th:fragment="diasDisponibles(elegida)">
         <button th:each="dia : ${dias}" type="submit" name="fecha" th:value="${dia.fecha}"
+                th:aria-label="|${#temporals.format(dia.fecha, 'EEEE d MMMM yyyy', #locale)}, ${dia.cupos == 1 ? #messages.msg('paciente.unHorarioDisponible') : dia.cupos + ' ' + #messages.msg('paciente.horariosDisponibles')}|"
                 th:attr="aria-pressed=${elegida == null ? null : dia.fecha.equals(elegida)}"
                 th:disabled="${dia.cupos == 0}">
-            <span th:text="${#strings.capitalize(#temporals.format(dia.fecha, 'EEEE', idioma))}"></span>
-            <strong th:text="${#temporals.format(dia.fecha, 'd MMM', idioma)}"></strong>
-            <small th:text="${dia.cupos == 0 ? 'Sin cupo' : (dia.cupos == 1 ? '1 libre' : dia.cupos + ' libres')}"></small>
+            <span th:text="${#strings.capitalize(#temporals.format(dia.fecha, 'EEEE', #locale))}"></span>
+            <strong th:text="${#temporals.format(dia.fecha, 'd MMM', #locale)}"></strong>
+            <small th:text="${dia.cupos == 0 ? #messages.msg('paciente.sinCupo') : (dia.cupos == 1 ? #messages.msg('paciente.unCupoLibre') : dia.cupos + ' ' + #messages.msg('paciente.libres'))}"></small>
         </button>
     </th:block>
 
@@ -225,12 +234,13 @@
     </div>
 
     <span th:fragment="estadoCita(c)" class="estado-cita" th:attr="data-estado=${c.estado}"
-          th:text="${c.estado == 'COMPLETADA' ? 'Realizada' : #strings.capitalize(#strings.toLowerCase(c.estado))}"></span>
+          th:text="${@mensajes.etiqueta(c.estado)}"></span>
 
     <dl th:fragment="infoCita(c)" class="datos-reserva info-cita">
-        <div><dt>Fecha</dt><dd th:text="${#temporals.format(c.fecha,'dd/MM/yyyy')}"></dd></div>
-        <div><dt>Hora</dt><dd th:text="${#temporals.format(c.hora,'HH:mm')}"></dd></div>
-        <div><dt>Modalidad</dt><dd th:text="${#strings.capitalize(#strings.toLowerCase(c.modalidad))}"></dd></div>
+        <div><dt>[[#{general.fecha}]]</dt><dd th:text="${#temporals.format(c.fecha,'dd/MM/yyyy')}"></dd></div>
+        <div><dt>[[#{general.hora}]]</dt><dd th:text="${#temporals.format(c.hora,'HH:mm')}"></dd></div>
+        <div th:if="${c.duracionSesion != null}"><dt>[[#{paciente.duracion}]]</dt><dd th:text="#{general.duracionMinutos(${c.duracionSesion})}"></dd></div>
+        <div><dt>[[#{paciente.modalidad}]]</dt><dd th:text="${@mensajes.etiqueta(c.modalidad)}"></dd></div>
     </dl>
 
     <article th:fragment="tarjetaCita(c, listado)" class="bloque-reserva tarjeta-cita">
@@ -240,34 +250,35 @@
         </div>
         <dl th:replace="~{paciente/fragmentos :: infoCita(${c})}"></dl>
         <p th:if="${c.estado == 'CANCELADA' && c.motivoCancelacion != null}">
-            <strong>Motivo de cancelación</strong><br>
-            <span th:text="${c.motivoCancelacion}"></span>
+            <strong>[[#{paciente.motivoDeCancelacion}]]</strong><br>
+            <span th:text="${@mensajes.etiqueta(c.motivoCancelacion)}"></span>
         </p>
-        <div class="acciones-profesional" th:if="${listado || editable == true}">
-            <a th:if="${listado}" th:href="@{/paciente/citas/detalle(idCita=${c.idCita})}">Ver detalle</a>
-            <a class="principal" th:href="@{/paciente/citas/reprogramar(idCita=${c.idCita})}">Reprogramar</a>
-            <a class="cancelar" th:href="@{/paciente/citas/cancelar(idCita=${c.idCita})}">Cancelar cita</a>
+        <div class="acciones-profesional" th:if="${listado || editable == true}" role="group"
+             th:attr="aria-label=#{paciente.fechaHoraCita(${#temporals.format(c.fecha,'dd/MM/yyyy')}, ${#temporals.format(c.hora,'HH:mm')})}">
+            <a th:if="${listado}" th:href="@{/paciente/citas/detalle(idCita=${c.idCita})}">[[#{paciente.verDetalle}]]</a>
+            <a class="principal" th:href="@{/paciente/citas/reprogramar(idCita=${c.idCita})}">[[#{paciente.reprogramar}]]</a>
+            <a class="cancelar" th:href="@{/paciente/citas/cancelar(idCita=${c.idCita})}">[[#{paciente.cancelarCita}]]</a>
         </div>
     </article>
 
     <section th:fragment="citaActual" class="bloque-reserva actual-cita">
-        <h2>Cita actual</h2>
+        <h2>[[#{paciente.citaActual}]]</h2>
         <div th:replace="~{paciente/fragmentos :: identidad(${cita.psicologo})}"></div>
         <dl th:replace="~{paciente/fragmentos :: infoCita(${cita})}"></dl>
     </section>
 
     <section th:fragment="nuevaFecha" class="bloque-reserva nueva-fecha">
-        <h2>Nueva fecha</h2>
+        <h2>[[#{paciente.nuevaFecha}]]</h2>
         <form th:action="@{/paciente/citas/reprogramar}" method="get" class="consulta-reserva">
             <input type="hidden" name="idCita" th:value="${cita.idCita}">
-            <label>Consultar desde
+            <label>[[#{paciente.consultarDesde}]]
                 <input type="date" name="desde" th:min="${hoy}" th:value="${desde}" required>
             </label>
-            <button class="accion-reserva" type="submit">Consultar</button>
+            <button class="accion-reserva" type="submit">[[#{paciente.consultar}]]</button>
         </form>
         <div class="periodo">
-            <a th:if="${desde.isAfter(hoy)}" th:href="@{/paciente/citas/reprogramar(idCita=${cita.idCita},desde=${anterior})}">← Anterior</a>
-            <a th:href="@{/paciente/citas/reprogramar(idCita=${cita.idCita},desde=${siguiente})}">Siguiente →</a>
+            <a th:if="${desde.isAfter(hoy)}" th:href="@{/paciente/citas/reprogramar(idCita=${cita.idCita},desde=${anterior})}">[[#{paciente.anterior}]]</a>
+            <a th:href="@{/paciente/citas/reprogramar(idCita=${cita.idCita},desde=${siguiente})}">[[#{paciente.siguiente}]]</a>
         </div>
         <form class="dias-reserva" method="get" th:action="@{/paciente/citas/reprogramar}">
             <input type="hidden" name="idCita" th:value="${cita.idCita}">
@@ -279,72 +290,73 @@
     <form th:fragment="nuevaHora" class="bloque-reserva seleccion-reserva nueva-hora" method="post"
           th:action="@{/paciente/citas/reprogramar/confirmar}">
         <input type="hidden" name="tokenReprogramar" th:value="${tokenReprogramar}">
+        <input type="hidden" name="desde" th:value="${desde}">
         <input type="hidden" name="idCita" th:value="${cita.idCita}">
         <input type="hidden" name="fecha" th:value="${fecha}">
-        <h2>Nueva hora</h2>
-        <p th:text="${#strings.capitalize(#temporals.format(fecha, 'EEEE d MMMM yyyy', idioma))}"></p>
-        <p th:if="${horas.isEmpty()}">No hay horas libres para esta fecha. Elige otro día.</p>
+        <h2>[[#{paciente.nuevaHora}]]</h2>
+        <p th:text="${#strings.capitalize(#temporals.format(fecha, 'EEEE d MMMM yyyy', #locale))}"></p>
+        <p th:if="${horas.isEmpty()}">[[#{paciente.noHayHorasLibresParaEsta}]]</p>
         <fieldset th:unless="${horas.isEmpty()}">
-            <legend>Horarios disponibles</legend>
+            <legend>[[#{paciente.horariosDisponiblesDetalle}]]</legend>
             <div th:replace="~{paciente/fragmentos :: horasDisponibles}"></div>
         </fieldset>
         <div class="botones-reserva">
-            <a th:href="@{/paciente/citas}">Volver a mis citas</a>
-            <button type="submit" class="accion-reserva" th:disabled="${horas.isEmpty()}">Confirmar cambio</button>
+            <a th:href="@{/paciente/citas}">[[#{paciente.volverAMisCitas}]]</a>
+            <button type="submit" class="accion-reserva" th:disabled="${horas.isEmpty()}">[[#{paciente.confirmarCambio}]]</button>
         </div>
     </form>
 
     <dialog th:fragment="cambioConfirmado" open class="bloque-reserva resultado-reserva" aria-labelledby="tituloCambio">
         <span aria-hidden="true">✓</span>
-        <h2 id="tituloCambio">¡Cita reprogramada!</h2>
-        <p>Tu cita se ha actualizado correctamente.</p>
-        <th:block th:with="profesional=${cita.psicologo}, fecha=${cita.fecha}, hora=${cita.hora}, modalidad=${cita.modalidad}">
+        <h2 id="tituloCambio">[[#{paciente.citaReprogramada}]]</h2>
+        <p>[[#{paciente.tuCitaSeHaActualizadoCorrectamente}]]</p>
+        <th:block th:with="profesional=${cita.psicologo}, fecha=${cita.fecha}, hora=${cita.hora}, modalidad=${cita.modalidad}, duracion=${cita.duracionSesion}">
             <dl th:replace="~{paciente/fragmentos :: datosReserva}"></dl>
         </th:block>
         <div class="botones-reserva">
-            <a th:href="@{/paciente/inicio}">Ir al inicio</a>
-            <a class="accion-reserva" th:href="@{/paciente/citas}">Ver mis citas</a>
+            <a th:href="@{/paciente/inicio}">[[#{paciente.irAlInicio}]]</a>
+            <a class="accion-reserva" th:href="@{/paciente/citas}">[[#{paciente.verMisCitas}]]</a>
         </div>
     </dialog>
 
     <section th:fragment="filtroHistorial" class="bloque-reserva filtro-historial">
-        <h2>Filtrar por fecha</h2>
+        <h2>[[#{paciente.filtrarPorFecha}]]</h2>
         <form th:action="@{/paciente/citas/historial}" method="get">
-            <label>Fecha inicial
+            <label>[[#{administrador.fechaInicial}]]
                 <input type="date" name="inicio" th:value="${inicio}">
             </label>
-            <label>Fecha final
+            <label>[[#{administrador.fechaFinal}]]
                 <input type="date" name="fin" th:value="${fin}">
             </label>
-            <button class="accion-reserva" type="submit">Aplicar filtro</button>
-            <a th:href="@{/paciente/citas/historial}">Limpiar</a>
+            <button class="accion-reserva" type="submit">[[#{paciente.aplicarFiltro}]]</button>
+            <a th:href="@{/paciente/citas/historial}">[[#{general.limpiar}]]</a>
         </form>
         <p th:if="${error}" class="alert aviso-directorio" role="alert" th:text="${error}"></p>
     </section>
 
     <section th:fragment="listadoHistorial" class="bloque-reserva lista-historial" aria-labelledby="tituloListado">
-        <h2 id="tituloListado">Citas del historial <span class="contador-citas" th:text="${historial.size()}"></span></h2>
+        <h2 id="tituloListado">[[#{paciente.citasDelHistorial}]] <span class="contador-citas" th:text="${historial.size()}"></span></h2>
         <p th:if="${historial.isEmpty()}" role="status"
-           th:text="${inicio.isEmpty() && fin.isEmpty() ? 'Todavía no tienes citas en tu historial.' : 'No hay citas en el rango seleccionado.'}"></p>
+           th:text="${inicio.isEmpty() && fin.isEmpty() ? #messages.msg('paciente.todaviaNoTienesCitasEnTu') : #messages.msg('paciente.noHayCitasEnElRango')}"></p>
         <table th:unless="${historial.isEmpty()}" aria-labelledby="tituloListado">
             <thead>
                 <tr>
-                    <th scope="col">Fecha</th>
-                    <th scope="col">Hora</th>
-                    <th scope="col">Profesional</th>
-                    <th scope="col">Estado</th>
-                    <th scope="col">Acción</th>
+                    <th scope="col">[[#{general.fecha}]]</th>
+                    <th scope="col">[[#{general.hora}]]</th>
+                    <th scope="col">[[#{paciente.profesional}]]</th>
+                    <th scope="col">[[#{general.estado}]]</th>
+                    <th scope="col">[[#{general.accion}]]</th>
                 </tr>
             </thead>
             <tbody>
                 <tr th:each="c : ${historial}" th:with="cuenta=${c.psicologo.usuario}">
-                    <td data-etiqueta="Fecha" th:text="${#temporals.format(c.fecha,'dd/MM/yyyy')}"></td>
-                    <td data-etiqueta="Hora" th:text="${#temporals.format(c.hora,'HH:mm')}"></td>
-                    <td data-etiqueta="Profesional" th:text="|${cuenta.nombre} ${cuenta.apellidos}|"></td>
-                    <td data-etiqueta="Estado"><span th:replace="~{paciente/fragmentos :: estadoCita(${c})}"></span></td>
+                    <td th:data-etiqueta="#{general.fecha}" th:text="${#temporals.format(c.fecha,'dd/MM/yyyy')}"></td>
+                    <td th:data-etiqueta="#{general.hora}" th:text="${#temporals.format(c.hora,'HH:mm')}"></td>
+                    <td th:data-etiqueta="#{paciente.profesional}" th:text="|${cuenta.nombre} ${cuenta.apellidos}|"></td>
+                    <td th:data-etiqueta="#{general.estado}"><span th:replace="~{paciente/fragmentos :: estadoCita(${c})}"></span></td>
                     <td>
                         <a th:href="@{/paciente/citas/detalle(idCita=${c.idCita},desdeHistorial=true,inicio=${inicio},fin=${fin})}"
-                           th:attr="aria-label=|Ver detalle de la cita del ${#temporals.format(c.fecha,'dd/MM/yyyy')} a las ${#temporals.format(c.hora,'HH:mm')}|">Ver detalle</a>
+                           th:attr="aria-label=#{paciente.detalleFechaHora(${#temporals.format(c.fecha,'dd/MM/yyyy')}, ${#temporals.format(c.hora,'HH:mm')})}">[[#{paciente.verDetalle}]]</a>
                     </td>
                 </tr>
             </tbody>
@@ -352,70 +364,75 @@
     </section>
 
     <section th:fragment="canalAvisos" class="bloque-reserva canal-avisos">
-        <h2>Canal de notificación</h2>
+        <h2>[[#{paciente.canalDeNotificacion}]]</h2>
         <form method="post" th:action="@{/paciente/recordatorios/guardar}">
             <input type="hidden" name="tokenAvisos" th:value="${tokenAvisos}">
-            <label>¿Por dónde quieres recibir tus recordatorios?
+            <label>[[#{paciente.porDondeQuieresRecibirTusRecordatorios}]]
                 <select name="canal" required>
-                    <option value="CORREO" th:selected="${canal == 'CORREO'}">Correo electrónico</option>
+                    <option value="CORREO" th:selected="${canal == 'CORREO'}">[[#{acceso.correoElectronico}]]</option>
                     <option value="SMS" th:selected="${canal == 'SMS'}">SMS</option>
-                    <option value="AMBOS" th:selected="${canal == 'AMBOS'}">Ambos</option>
+                    <option value="AMBOS" th:selected="${canal == 'AMBOS'}">[[#{paciente.ambos}]]</option>
                 </select>
             </label>
-            <button type="submit" class="accion-reserva">Guardar canal</button>
+            <button type="submit" class="accion-reserva">[[#{paciente.guardarCanal}]]</button>
         </form>
-        <p>Los avisos se programan 24 horas antes de la cita. Solo incluyen la fecha, la hora y el nombre del profesional.</p>
+        <p>[[#{paciente.losAvisosSePrograman24Horas}]]</p>
     </section>
 
     <section th:fragment="bitacoraAvisos" class="bloque-reserva lista-historial bitacora">
-        <h2 id="tituloBitacora">Bitácora de envíos <span class="contador-citas" th:text="${avisos.size()}"></span></h2>
-        <p th:if="${avisos.isEmpty()}">Aún no tienes recordatorios. Al reservar una cita, aparecerán aquí.</p>
+        <h2 id="tituloBitacora">[[#{paciente.bitacoraDeEnvios}]] <span class="contador-citas" th:text="${avisos.size()}"></span></h2>
+        <p th:if="${avisos.isEmpty()}">[[#{paciente.aunNoTienesRecordatoriosAlReservar}]]</p>
         <th:block th:unless="${avisos.isEmpty()}">
-            <p>Cada horario tiene un aviso por canal. Puedes adelantar el envío o simular un fallo para probar el reintento.</p>
+            <p>[[#{paciente.cadaHorarioTieneUnAvisoPor}]]</p>
             <table aria-labelledby="tituloBitacora">
                 <thead>
                     <tr>
-                        <th scope="col">Cita</th>
-                        <th scope="col">Fecha y hora</th>
-                        <th scope="col">Canal</th>
-                        <th scope="col">Estado</th>
-                        <th scope="col">Último intento</th>
-                        <th scope="col">Acción</th>
+                        <th scope="col">[[#{paciente.cita}]]</th>
+                        <th scope="col">[[#{paciente.fechaYHoraDeLaCita}]]</th>
+                        <th scope="col">[[#{paciente.canal}]]</th>
+                        <th scope="col">[[#{general.estado}]]</th>
+                        <th scope="col">[[#{paciente.ultimoIntento}]]</th>
+                        <th scope="col">[[#{general.accion}]]</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr th:each="r : ${avisos}">
-                        <td data-etiqueta="Cita">
+                        <td th:data-etiqueta="#{paciente.cita}">
                             <a th:href="@{/paciente/citas/detalle(idCita=${r.cita.idCita})}" th:text="|#${r.cita.idCita}|"></a>
                         </td>
-                        <td data-etiqueta="Fecha y hora">
-                            <span th:text="${#temporals.format(r.fechaCita, 'dd/MM/yyyy HH:mm')}"></span>
+                        <td th:data-etiqueta="#{paciente.fechaYHoraDeLaCita}">
+                            <div>
+                                <span th:text="${#temporals.format(r.fechaCita, 'dd/MM/yyyy HH:mm')}"></span>
+                                <small th:if="${r.estado == 'PENDIENTE' && r.fechaCita.isAfter(ahora)}"
+                                       th:text="${r.programado.isAfter(ahora)} ? #{paciente.avisoProgramado(${#temporals.format(r.programado, 'dd/MM/yyyy HH:mm')})} : #{paciente.avisoEnLaProximaRevision}"></small>
+                            </div>
                         </td>
-                        <td data-etiqueta="Canal" th:text="${r.canal == 'SMS' ? 'SMS' : 'Correo'}"></td>
-                        <td data-etiqueta="Estado">
+                        <td th:data-etiqueta="#{paciente.canal}" th:text="${r.canal == 'SMS' ? 'SMS' : #messages.msg('general.correo')}"></td>
+                        <td th:data-etiqueta="#{general.estado}">
                             <span class="estado-cita" th:attr="data-estado=${r.estado}"
-                                  th:text="${#strings.capitalize(#strings.toLowerCase(r.estado))}"></span>
+                                  th:text="${@mensajes.etiqueta(r.estado)}"></span>
                         </td>
-                        <td data-etiqueta="Último intento">
+                        <td th:data-etiqueta="#{paciente.ultimoIntento}">
                             <div th:if="${r.ultimoIntento != null}">
                                 <span th:text="${#temporals.format(r.ultimoIntento, 'dd/MM/yyyy HH:mm')}"></span>
-                                <small th:text="|Intentos: ${r.intentos}|"></small>
+                                <small th:text="#{paciente.cantidadIntentos(${r.intentos})}"></small>
                             </div>
                             <span th:unless="${r.ultimoIntento != null}">—</span>
                         </td>
                         <td>
-                            <form th:if="${r.estado == 'PENDIENTE' || r.estado == 'ERROR'}"
-                                  method="post" th:action="@{/paciente/recordatorios/enviar}">
+                            <form th:if="${(r.estado == 'PENDIENTE' || r.estado == 'ERROR') && r.fechaCita.isAfter(ahora)}"
+                                  method="post" th:action="@{/paciente/recordatorios/enviar}"
+                                  th:attr="aria-label=#{paciente.recordatorioCanalFecha(${r.canal == 'SMS' ? 'SMS' : #messages.msg('paciente.correo')}, ${#temporals.format(r.fechaCita,'dd/MM/yyyy HH:mm')})}">
                                 <input type="hidden" name="idRecordatorio" th:value="${r.idRecordatorio}">
                                 <input type="hidden" name="tokenAvisos" th:value="${tokenAvisos}">
                                 <th:block th:if="${r.estado == 'PENDIENTE'}">
-                                    <button name="accion" value="enviar">Enviar ahora</button>
-                                    <button name="accion" value="fallo">Simular fallo</button>
+                                    <button name="accion" value="enviar">[[#{paciente.enviarAhora}]]</button>
+                                    <button name="accion" value="fallo">[[#{paciente.simularFallo}]]</button>
                                 </th:block>
-                                <button th:if="${r.estado == 'ERROR'}" name="accion" value="reintentar">Reintentar envío</button>
+                                <button th:if="${r.estado == 'ERROR'}" name="accion" value="reintentar">[[#{paciente.reintentarEnvio}]]</button>
                             </form>
                             <details th:if="${r.estado == 'SIMULADO'}">
-                                <summary>Ver mensaje</summary>
+                                <summary>[[#{paciente.verMensaje}]]</summary>
                                 <p th:text="${r.mensaje}"></p>
                             </details>
                             <span th:if="${r.estado == 'CANCELADO'}">—</span>
@@ -430,25 +447,25 @@
           th:action="@{/paciente/perfil/guardar}" th:object="${perfil}" method="post">
         <input type="hidden" name="tokenPerfil" th:value="${session.tokenPerfil}">
         <section>
-            <h2>Información personal</h2>
+            <h2>[[#{paciente.informacionPersonal}]]</h2>
             <div class="campos-perfil">
                 <div>
-                    <label for="nombre">Nombre</label>
+                    <label for="nombre">[[#{general.nombre}]]</label>
                     <input type="text" th:field="*{nombre}" maxlength="50" autocomplete="given-name" required>
                     <small role="alert" th:errors="*{nombre}"></small>
                 </div>
                 <div>
-                    <label for="apellidos">Apellidos</label>
+                    <label for="apellidos">[[#{paciente.apellidos}]]</label>
                     <input type="text" th:field="*{apellidos}" maxlength="80" autocomplete="family-name" required>
                     <small role="alert" th:errors="*{apellidos}"></small>
                 </div>
                 <div>
-                    <label for="correo">Correo electrónico</label>
+                    <label for="correo">[[#{acceso.correoElectronico}]]</label>
                     <input type="email" th:field="*{correo}" maxlength="120" autocomplete="email" required>
                     <small role="alert" th:errors="*{correo}"></small>
                 </div>
                 <div>
-                    <label for="telefono">Teléfono</label>
+                    <label for="telefono">[[#{paciente.telefono}]]</label>
                     <input type="tel" th:field="*{telefono}" maxlength="20" autocomplete="tel" required>
                     <small role="alert" th:errors="*{telefono}"></small>
                 </div>
@@ -456,57 +473,57 @@
         </section>
         <section class="preferencias-perfil">
             <div>
-                <h2>Preferencias de recordatorios</h2>
-                <p>Esta opción también se actualiza en Recordatorios.</p>
+                <h2>[[#{paciente.preferenciasDeRecordatorios}]]</h2>
+                <p>[[#{paciente.estaOpcionTambienSeActualizaEn}]]</p>
             </div>
             <div>
-                <label for="canalRecordatorio">Canal de envío</label>
+                <label for="canalRecordatorio">[[#{paciente.canalDeEnvio}]]</label>
                 <select th:field="*{canalRecordatorio}" required>
-                    <option value="CORREO">Correo electrónico</option>
+                    <option value="CORREO">[[#{acceso.correoElectronico}]]</option>
                     <option value="SMS">SMS</option>
-                    <option value="AMBOS">Ambos</option>
+                    <option value="AMBOS">[[#{paciente.ambos}]]</option>
                 </select>
                 <small role="alert" th:errors="*{canalRecordatorio}"></small>
             </div>
         </section>
         <section>
-            <h2>Seguridad de la cuenta</h2>
-            <p>Ingresa tu contraseña actual solo si cambias el correo o la contraseña.</p>
+            <h2>[[#{paciente.seguridadDeLaCuenta}]]</h2>
+            <p>[[#{paciente.ingresaTuContrasenaActualSoloSi}]]</p>
             <div class="campos-perfil claves-perfil">
                 <div>
-                    <label for="contrasenaActual">Contraseña actual</label>
+                    <label for="contrasenaActual">[[#{paciente.contrasenaActual}]]</label>
                     <div class="clave-perfil">
                         <input type="password" id="contrasenaActual" name="contrasenaActual" autocomplete="current-password">
                         <button type="button" class="mostrar" hidden aria-controls="contrasenaActual"
-                                aria-label="Mostrar contraseña actual">Ver</button>
+                                th:aria-label="#{paciente.mostrarContrasenaActual}">[[#{general.ver}]]</button>
                     </div>
                     <small role="alert" th:errors="*{contrasenaActual}"></small>
                 </div>
                 <div>
-                    <label for="contrasena">Nueva contraseña</label>
+                    <label for="contrasena">[[#{paciente.nuevaContrasena}]]</label>
                     <div class="clave-perfil">
                         <input type="password" id="contrasena" name="contrasena" autocomplete="new-password" minlength="8">
                         <button type="button" class="mostrar" hidden aria-controls="contrasena"
-                                aria-label="Mostrar nueva contraseña">Ver</button>
+                                th:aria-label="#{paciente.mostrarNuevaContrasena}">[[#{general.ver}]]</button>
                     </div>
                     <small role="alert" th:errors="*{contrasena}"></small>
                 </div>
                 <div>
-                    <label for="confirmacion">Confirmar contraseña</label>
+                    <label for="confirmacion">[[#{paciente.confirmarContrasena}]]</label>
                     <div class="clave-perfil">
                         <input type="password" id="confirmacion" name="confirmacion" autocomplete="new-password">
                         <button type="button" class="mostrar" hidden aria-controls="confirmacion"
-                                aria-label="Mostrar confirmar contraseña">Ver</button>
+                                th:aria-label="#{acceso.mostrarConfirmacionDeContrasena}">[[#{general.ver}]]</button>
                     </div>
                     <small role="alert" th:errors="*{confirmacion}"></small>
                 </div>
             </div>
-            <p>La nueva contraseña debe tener al menos 8 caracteres, con letras y números.</p>
+            <p>[[#{paciente.laNuevaContrasenaDebeTenerAl}]]</p>
         </section>
-        <p class="nota-perfil">Al actualizar tu perfil se conserva tu historial de citas.</p>
+        <p class="nota-perfil">[[#{paciente.alActualizarTuPerfilSeConserva}]]</p>
         <div class="botones-reserva">
-            <a th:href="@{/paciente/perfil}">Descartar</a>
-            <button type="submit" class="accion-reserva">Guardar cambios</button>
+            <a th:href="@{/paciente/perfil}">[[#{paciente.descartar}]]</a>
+            <button type="submit" class="accion-reserva">[[#{general.guardarCambios}]]</button>
         </div>
     </form>
 </body>

@@ -28,6 +28,8 @@ import org.springframework.web.server.ResponseStatusException;
 @RequiredArgsConstructor
 public class reprogramacionService {
 
+    private final Mensajes textos;
+
     private final citaRepository citaRepository;
     private final psicologoRepository psicologoRepository;
     private final reservaService reservaService;
@@ -60,7 +62,7 @@ public class reprogramacionService {
                 .orElseThrow(() ->
                         new ResponseStatusException(
                                 HttpStatus.NOT_FOUND,
-                                "La cita no existe"));
+                                textos.get("mensaje.laCitaNoExiste")));
 
         validarCita(citaActual);
 
@@ -81,7 +83,7 @@ public class reprogramacionService {
         if (nuevaFecha == null || nuevaHora == null) {
 
             throw new IllegalArgumentException(
-                    "Selecciona la nueva fecha y hora");
+                    textos.get("mensaje.seleccionaLaNuevaFechaYHora"));
         }
 
         cita citaActual = citaRepository
@@ -91,7 +93,7 @@ public class reprogramacionService {
                 .orElseThrow(() ->
                         new ResponseStatusException(
                                 HttpStatus.NOT_FOUND,
-                                "La cita no existe"));
+                                textos.get("mensaje.laCitaNoExiste")));
 
         Integer idPsicologo =
                 citaActual.getIdPsicologo();
@@ -100,7 +102,7 @@ public class reprogramacionService {
                 .buscarConBloqueo(idPsicologo)
                 .orElseThrow(() ->
                         new IllegalArgumentException(
-                                "El profesional no existe"));
+                                textos.get("mensaje.elProfesionalNoExiste")));
 
         entityManager.refresh(citaActual);
 
@@ -109,20 +111,20 @@ public class reprogramacionService {
 
             throw new ResponseStatusException(
                     HttpStatus.NOT_FOUND,
-                    "La cita no existe");
+                    textos.get("mensaje.laCitaNoExiste"));
         }
 
         if (!idPsicologo.equals(
                 citaActual.getIdPsicologo())) {
 
             throw new IllegalArgumentException(
-                    "La cita ha cambiado. Intenta nuevamente");
+                    textos.get("mensaje.laCitaHaCambiadoIntentaNuevamente"));
         }
 
         validarCita(citaActual);
 
         if (!citaActual.getFecha().atTime(citaActual.getHora()).equals(original)) {
-            throw new IllegalArgumentException("La cita cambió. Revisa el horario actual antes de continuar.");
+            throw new IllegalArgumentException(textos.get("mensaje.laCitaCambioRevisaElHorario"));
         }
 
         if (!profesional.isActivo()
@@ -132,7 +134,7 @@ public class reprogramacionService {
                         profesional.getUsuario().getRol())) {
 
             throw new IllegalArgumentException(
-                    "El profesional no está disponible");
+                    textos.get("mensaje.elProfesionalNoEstaDisponible"));
         }
 
         LocalDateTime nuevaFechaHora =
@@ -142,30 +144,26 @@ public class reprogramacionService {
                 LocalDateTime.now(ZONA))) {
 
             throw new IllegalArgumentException(
-                    "No puedes seleccionar una fecha pasada");
+                    textos.get("mensaje.noPuedesSeleccionarUnaFechaPasada"));
         }
 
         if (nuevaFecha.equals(citaActual.getFecha())
                 && nuevaHora.equals(citaActual.getHora())) {
 
             throw new IllegalArgumentException(
-                    "Selecciona un horario diferente");
+                    textos.get("mensaje.seleccionaUnHorarioDiferente"));
         }
 
-        Set<LocalTime> disponibles =
-                reservaService.consultarHoras(
-                        idPsicologo,
-                        nuevaFecha);
-
-        if (!disponibles.contains(nuevaHora)) {
+        Integer duracion = reservaService.consultarTurnos(idPsicologo, nuevaFecha).get(nuevaHora);
+        if (duracion == null) {
 
             throw new IllegalArgumentException(
-                    "El nuevo horario ya no está disponible");
+                    textos.get("mensaje.elNuevoHorarioYaNoEsta"));
         }
 
         reservaService.validarSolapamientoPaciente(
                 pacienteActual.getIdPaciente(),
-                idPsicologo,
+                duracion,
                 nuevaFecha,
                 nuevaHora,
                 idCita);
@@ -181,7 +179,7 @@ public class reprogramacionService {
 
         citaActual.setFecha(nuevaFecha);
         citaActual.setHora(nuevaHora);
-        citaActual.setDuracionSesion(reservaService.obtenerDuracion(idPsicologo, nuevaFecha));
+        citaActual.setDuracionSesion(duracion);
         citaActual.setEstado("REPROGRAMADA");
 
         citaRepository.saveAndFlush(citaActual);
@@ -206,7 +204,7 @@ public class reprogramacionService {
                 citaActual.getEstado())) {
 
             throw new IllegalArgumentException(
-                    "Esta cita no se puede reprogramar");
+                    textos.get("mensaje.estaCitaNoSePuedeReprogramar"));
         }
 
         LocalDateTime fechaHora =
@@ -217,7 +215,7 @@ public class reprogramacionService {
                 LocalDateTime.now(ZONA))) {
 
             throw new IllegalArgumentException(
-                    "No puedes reprogramar una cita pasada");
+                    textos.get("mensaje.noPuedesReprogramarUnaCitaPasada"));
         }
     }
 }

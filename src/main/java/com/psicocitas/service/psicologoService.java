@@ -34,6 +34,11 @@ public class psicologoService {
     }
 
     @Transactional(readOnly = true)
+    public long contarProfesionalesActivos() {
+        return psicologoRepository.countByActivoTrueAndUsuario_ActivoTrueAndUsuario_Rol("PSICOLOGO");
+    }
+
+    @Transactional(readOnly = true)
     public List<psicologo> getPsicologosActivos() {
         return psicologoRepository.findByActivoTrue().stream()
                 .filter(this::disponible)

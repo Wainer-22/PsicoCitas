@@ -1,29 +1,29 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{general/fragmentos :: head('Cancelar cita', 'paciente', 'misCitas')}"></head>
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{general/fragmentos :: head(#{paciente.cancelarCita}, 'paciente', 'misCitas')}"></head>
 <body class="inicio-paciente">
     <header th:replace="~{paciente/fragmentos :: encabezado('citas')}"></header>
-    <main class="panel gestion-citas">
-        <h1>Cancelar cita</h1>
+    <main id="contenido" tabindex="-1" class="panel gestion-citas">
+        <h1>[[#{paciente.cancelarCita}]]</h1>
         <p th:if="${error}" class="alert aviso-directorio" role="alert" th:text="${error}"></p>
         <div class="columnas-citas formularios-cita">
             <section th:replace="~{paciente/fragmentos :: citaActual}"></section>
             <form class="bloque-reserva cancelar-cita" method="post" th:action="@{/paciente/citas/cancelar}">
                 <input type="hidden" name="idCita" th:value="${cita.idCita}">
                 <input type="hidden" name="tokenCancelar" th:value="${tokenCancelar}">
-                <h2>Motivo de cancelación</h2>
-                <p>Al confirmar, el horario quedará libre y la cita pasará a tu historial.</p>
-                <label for="motivo">Motivo</label>
+                <h2>[[#{paciente.motivoDeCancelacion}]]</h2>
+                <p>[[#{paciente.alConfirmarElHorarioQuedaraLibre}]]</p>
+                <label for="motivo">[[#{general.motivo}]]</label>
                 <select id="motivo" name="motivo" required>
-                    <option value="">Selecciona un motivo</option>
-                    <option th:each="m : ${motivos}" th:text="${m}" th:value="${m}"></option>
+                    <option value="">[[#{paciente.seleccionaUnMotivo}]]</option>
+                    <option th:each="m : ${motivos}" th:text="${@mensajes.etiqueta(m)}" th:value="${m}"></option>
                 </select>
-                <label for="comentario">Comentario (opcional)</label>
+                <label for="comentario">[[#{paciente.comentarioOpcional}]]</label>
                 <textarea id="comentario" name="comentario" rows="4" maxlength="300" aria-describedby="limite"></textarea>
-                <small id="limite">Máximo 300 caracteres.</small>
+                <small id="limite">[[#{paciente.maximo300Caracteres}]]</small>
                 <div class="botones-reserva">
-                    <a th:href="@{/paciente/citas}">Volver sin cancelar</a>
-                    <button class="accion-reserva peligro" type="submit">Confirmar cancelación</button>
+                    <a th:href="@{/paciente/citas}">[[#{paciente.volverSinCancelar}]]</a>
+                    <button class="accion-reserva peligro" type="submit">[[#{paciente.confirmarCancelacion}]]</button>
                 </div>
             </form>
         </div>

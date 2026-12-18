@@ -154,6 +154,7 @@ input {
 
 .clave {
     position: relative;
+    min-width: 0;
 }
 
 .clave input {
@@ -214,9 +215,13 @@ button {
     margin-top: 18px;
 }
 
+#requisitos, #ayudaTelefono {
+    color: var(--texto);
+    font-size: 13px;
+}
+
 #requisitos {
     margin-top: 10px;
-    font-size: 13px;
 }
 
 .aviso {
@@ -232,6 +237,11 @@ button {
     background: #fff2ee;
     margin: 14px 0 0;
     color: var(--error);
+}
+
+.registro input[aria-invalid="true"] {
+    border-color: var(--error);
+    background: #fff7f3;
 }
 
 .error-campo {

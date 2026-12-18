@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{general/fragmentos :: head('Historial de citas', 'paciente', null)}"></head>
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{general/fragmentos :: head(#{paciente.historialDeCitas}, 'paciente', null)}"></head>
 <body class="inicio-paciente">
     <header th:replace="~{paciente/fragmentos :: encabezado('historial')}"></header>
-    <main class="panel gestion-citas">
-        <h1>Historial de citas</h1>
-        <p>Consulta todas tus citas o elige una o ambas fechas para filtrar los resultados.</p>
+    <main id="contenido" tabindex="-1" class="panel gestion-citas">
+        <h1>[[#{paciente.historialDeCitas}]]</h1>
+        <p>[[#{paciente.consultaTodasTusCitasOElige}]]</p>
         <section th:replace="~{paciente/fragmentos :: filtroHistorial}"></section>
         <th:block th:unless="${error}">
             <section th:replace="~{paciente/fragmentos :: listadoHistorial}"></section>

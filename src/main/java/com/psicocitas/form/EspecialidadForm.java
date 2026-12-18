@@ -11,12 +11,12 @@ public class EspecialidadForm {
 
     private Integer idEspecialidad;
 
-    @NotBlank(message = "Ingresa el nombre de la especialidad.")
-    @Size(max = 100, message = "Usa hasta 100 caracteres.")
+    @NotBlank(message = "{validacion.ingresaElNombreDeLaEspecialidad}")
+    @Size(max = 100, message = "{validacion.usaHasta100Caracteres}")
     private String nombre;
 
-    @NotBlank(message = "Ingresa una descripción.")
-    @Size(max = 500, message = "Usa hasta 500 caracteres.")
+    @NotBlank(message = "{validacion.ingresaUnaDescripcion}")
+    @Size(max = 500, message = "{validacion.usaHasta500Caracteres}")
     private String descripcion;
 
     public void setNombre(String nombre) {

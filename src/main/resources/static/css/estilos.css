@@ -50,3 +50,34 @@
     box-shadow: 0 0 0 2px white;
     z-index: 1;
 }
+
+.idioma {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 2px;
+    width: fit-content;
+    max-width: 100%;
+    margin: 8px auto;
+    padding: 3px;
+    background: #edf4f0;
+    border: 1px solid #c8d9cf;
+    border-radius: 20px;
+}
+
+.idioma a[hreflang] {
+    padding: 5px 9px;
+    border-radius: 16px;
+    color: #203e35;
+    font: 600 13px/1.5 "Segoe UI", system-ui, sans-serif;
+    text-decoration: none;
+}
+
+.idioma a[aria-current="true"] {
+    color: white;
+    background: #3e725e;
+}
+
+.idioma a:hover { text-decoration: underline; }
+.idioma a:focus-visible { outline: 3px solid #203e35; outline-offset: 2px; }
+@media print { .idioma { display: none; } }

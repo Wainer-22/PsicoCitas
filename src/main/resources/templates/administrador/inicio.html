@@ -1,49 +1,49 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{general/fragmentos :: head('Inicio de administración', 'administrador', null)}"></head>
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{general/fragmentos :: head(#{administrador.inicioDeAdministracion}, 'administrador', null)}"></head>
 <body>
 <div class="container py-4">
     <header th:replace="~{administrador/fragmentos :: encabezado('inicio')}"></header>
     <main id="contenido" tabindex="-1" class="panel-admin">
-        <p class="seccion-admin mb-1">Administración</p>
-        <h1 class="text-break mb-4" th:text="|Bienvenido, ${panel.nombre}|"></h1>
-        <section aria-label="Resumen de la clínica">
+        <p class="seccion-admin mb-1">[[#{administrador.administracion}]]</p>
+        <h1 class="text-break mb-4" th:text="#{administrador.bienvenida(${panel.nombre})}"></h1>
+        <section th:aria-label="#{administrador.resumenDeLaClinica}">
             <dl class="indicadores">
-                <div><dt>Usuarios activos</dt><dd th:text="${panel.usuarios}"></dd></div>
-                <div><dt>Psicólogos</dt><dd th:text="${panel.psicologos}"></dd></div>
-                <div><dt>Pacientes</dt><dd th:text="${panel.pacientes}"></dd></div>
-                <div><dt>Citas</dt><dd th:text="${panel.citas.total}"></dd></div>
-                <div><dt>Realizadas</dt><dd th:text="${panel.citas.realizadas}"></dd></div>
-                <div><dt>Pendientes</dt><dd th:text="${panel.citas.pendientes}"></dd></div>
-                <div><dt>Canceladas</dt><dd th:text="${panel.citas.canceladas}"></dd></div>
-                <div><dt>Especialidades</dt><dd th:text="${panel.especialidades}"></dd></div>
+                <div><dt>[[#{administrador.usuariosActivos}]]</dt><dd th:text="${panel.usuarios}"></dd></div>
+                <div><dt>[[#{administrador.psicologos}]]</dt><dd th:text="${panel.psicologos}"></dd></div>
+                <div><dt>[[#{administrador.pacientes}]]</dt><dd th:text="${panel.pacientes}"></dd></div>
+                <div><dt>[[#{general.citas}]]</dt><dd th:text="${panel.citas.total}"></dd></div>
+                <div><dt>[[#{administrador.realizadas}]]</dt><dd th:text="${panel.citas.realizadas}"></dd></div>
+                <div><dt>[[#{administrador.pendientes}]]</dt><dd th:text="${panel.citas.pendientes}"></dd></div>
+                <div><dt>[[#{administrador.canceladas}]]</dt><dd th:text="${panel.citas.canceladas}"></dd></div>
+                <div><dt>[[#{administrador.especialidades}]]</dt><dd th:text="${panel.especialidades}"></dd></div>
             </dl>
         </section>
         <div class="row g-4">
             <section class="col-lg-4">
                 <div class="tarjeta p-4 h-100">
-                    <h2>Accesos rápidos</h2>
+                    <h2>[[#{administrador.accesosRapidos}]]</h2>
                     <div class="accesos">
-                        <a th:href="@{/administrador/usuarios}">Crear y editar usuarios <span aria-hidden="true">→</span></a>
-                        <a th:href="@{/administrador/cuentas}">Activar y desactivar cuentas <span aria-hidden="true">→</span></a>
-                        <a th:href="@{/administrador/especialidades}">Especialidades <span aria-hidden="true">→</span></a>
-                        <a th:href="@{/administrador/reportes}">Reportes de citas <span aria-hidden="true">→</span></a>
+                        <a th:href="@{/administrador/usuarios}">[[#{administrador.crearYEditarUsuarios}]] <span aria-hidden="true">→</span></a>
+                        <a th:href="@{/administrador/cuentas}">[[#{administrador.activarYDesactivarCuentas}]] <span aria-hidden="true">→</span></a>
+                        <a th:href="@{/administrador/especialidades}">[[#{administrador.especialidades}]] <span aria-hidden="true">→</span></a>
+                        <a th:href="@{/administrador/reportes}">[[#{administrador.reportesDeCitas}]] <span aria-hidden="true">→</span></a>
                     </div>
                 </div>
             </section>
             <section class="col-lg-8">
                 <div class="tarjeta p-4 h-100">
-                    <h2 id="recientes">Últimas citas registradas</h2>
-                    <p class="ayuda my-4" th:if="${panel.recientes.isEmpty()}">Aún no hay citas registradas.</p>
+                    <h2 id="recientes">[[#{administrador.ultimasCitasRegistradas}]]</h2>
+                    <p class="ayuda my-4" th:if="${panel.recientes.isEmpty()}">[[#{administrador.aunNoHayCitasRegistradas}]]</p>
                     <table th:unless="${panel.recientes.isEmpty()}" class="table cuentas recientes align-middle mb-0" aria-labelledby="recientes">
-                        <thead><tr><th>Fecha de cita</th><th>Paciente</th><th>Psicólogo</th><th>Estado</th></tr></thead>
+                        <thead><tr><th>[[#{administrador.fechaDeCita}]]</th><th>[[#{general.paciente}]]</th><th>[[#{general.psicologo}]]</th><th>[[#{general.estado}]]</th></tr></thead>
                         <tbody>
                         <tr th:each="c : ${panel.recientes}">
                             <th scope="row" th:text="${#temporals.format(c.fecha, 'dd/MM/yyyy')}"></th>
-                            <td data-label="Paciente" th:text="${c.paciente}"></td>
-                            <td data-label="Psicólogo" th:text="${c.profesional}"></td>
-                            <td data-label="Estado"><span class="estado" th:classappend="${c.estado}"
-                                th:text="${c.estado == 'COMPLETADA' ? 'Realizada' : #strings.capitalize(#strings.toLowerCase(c.estado))}"></span></td>
+                            <td th:data-label="#{general.paciente}" th:text="${c.paciente}"></td>
+                            <td th:data-label="#{general.psicologo}" th:text="${c.profesional}"></td>
+                            <td th:data-label="#{general.estado}"><span class="estado" th:classappend="${c.estado}"
+                                th:text="${@mensajes.etiqueta(c.estado)}"></span></td>
                         </tr>
                         </tbody>
                     </table>

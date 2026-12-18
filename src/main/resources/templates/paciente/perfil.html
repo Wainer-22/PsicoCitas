@@ -1,10 +1,15 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{general/fragmentos :: head('Mi perfil', 'paciente', 'acceso')}"></head>
-<body class="inicio-paciente">
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{general/fragmentos :: head(#{paciente.miPerfil}, 'paciente', 'acceso')}"></head>
+<body
+      th:data-clave="#{acceso.contrasena}"
+      th:data-ocultar="#{accion.ocultar}"
+      th:data-ver="#{general.ver}"
+      th:data-mostrar="#{accion.mostrar}"
+      th:data-las-contrasenas-deben-coincidir="#{mensaje.lasContrasenasDebenCoincidir}" class="inicio-paciente">
     <header th:replace="~{paciente/fragmentos :: encabezado('perfil')}"></header>
-    <main class="panel perfil-paciente">
-        <h1>Mi perfil</h1>
+    <main id="contenido" tabindex="-1" class="panel perfil-paciente">
+        <h1>[[#{paciente.miPerfil}]]</h1>
         <form th:replace="~{paciente/fragmentos :: formularioPerfil}"></form>
     </main>
 </body>

@@ -22,6 +22,8 @@ import org.springframework.transaction.annotation.Propagation;
 @RequiredArgsConstructor
 public class transaccionCitaService {
 
+    private final Mensajes textos;
+
     private final transaccionCitaRepository
             transaccionCitaRepository;
 
@@ -54,13 +56,13 @@ public class transaccionCitaService {
                 || estadoNuevo == null) {
 
             throw new IllegalArgumentException(
-                    "Los datos de la transaccion son incompletos");
+                    textos.get("mensaje.losDatosDeLaTransaccionSon"));
         }
 
         if (!OPERACIONES.contains(tipoOperacion)) {
 
             throw new IllegalArgumentException(
-                    "El tipo de operacion no es valido");
+                    textos.get("mensaje.elTipoDeOperacionNoEs"));
         }
 
         transaccionCita registro =

@@ -1,27 +1,27 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{general/fragmentos :: head('Mis citas', 'paciente', 'misCitas')}"></head>
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{general/fragmentos :: head(#{paciente.misCitas}, 'paciente', 'misCitas')}"></head>
 <body class="inicio-paciente">
     <header th:replace="~{paciente/fragmentos :: encabezado('citas')}"></header>
-    <main class="panel gestion-citas">
-        <h1>Mis citas</h1>
+    <main id="contenido" tabindex="-1" class="panel gestion-citas">
+        <h1>[[#{paciente.misCitas}]]</h1>
         <p th:if="${error}" class="alert aviso-directorio" role="alert" th:text="${error}"></p>
         <p th:if="${mensaje}" role="status" class="alert aviso-citas" th:text="${mensaje}"></p>
         <div class="columnas-citas">
             <section id="proximas">
-                <h2>Citas programadas <span class="contador-citas" th:text="${proximas.size()}"></span></h2>
+                <h2>[[#{paciente.citasProgramadas}]] <span class="contador-citas" th:text="${proximas.size()}"></span></h2>
                 <div class="bloque-reserva" th:if="${proximas.isEmpty()}">
-                    <p>No tienes citas programadas.</p>
-                    <a class="accion-reserva" th:href="@{/paciente/reservar}">Reservar una cita</a>
+                    <p>[[#{paciente.noTienesCitasProgramadas}]]</p>
+                    <a class="accion-reserva" th:href="@{/paciente/reservar}">[[#{paciente.reservarUnaCita}]]</a>
                 </div>
                 <th:block th:each="cita : ${proximas}">
                     <article th:replace="~{paciente/fragmentos :: tarjetaCita(${cita}, true)}"></article>
                 </th:block>
             </section>
             <aside class="accesos bloque-reserva">
-                <h2>Gestionar mis citas</h2>
-                <a th:href="@{/paciente/reservar}">Reservar una cita</a>
-                <a th:href="@{/paciente/citas/historial}">Ver historial</a>
+                <h2>[[#{paciente.gestionarMisCitas}]]</h2>
+                <a th:href="@{/paciente/reservar}">[[#{paciente.reservarUnaCita}]]</a>
+                <a th:href="@{/paciente/citas/historial}">[[#{paciente.verHistorial}]]</a>
             </aside>
         </div>
     </main>

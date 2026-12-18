@@ -21,6 +21,19 @@
     border-bottom: 1px solid var(--borde);
 }
 
+.saltar-contenido:focus {
+    position: fixed;
+    z-index: 1050;
+    top: 12px;
+    left: 12px;
+    padding: 10px 16px;
+    border-radius: 12px;
+    background: var(--oscuro);
+    color: white;
+}
+
+.panel:focus-visible { outline: 2px solid var(--verde); outline-offset: 4px; }
+
 .barra-paciente, .barra-paciente nav, .barra-paciente a {
     display: flex;
     align-items: center;
@@ -180,6 +193,7 @@
 .accesos a:first-of-type:hover { background: #305a49; }
 
 @media (max-width: 1180px) {
+    .barra-paciente { reading-flow: flex-visual; }
     .barra-paciente nav { order: 1; width: 100%; }
 }
 
@@ -415,6 +429,10 @@
     background: white;
     cursor: pointer;
 }
+@media (min-width: 960px) {
+    .reserva .dias-reserva { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+    .reserva .dias-reserva button { padding-inline: 4px; }
+}
 .dias-reserva strong { font: bold 24px Georgia, serif; }
 .dias-reserva small { color: var(--verde); font-size: 14px; }
 .dias-reserva button:disabled {
@@ -460,6 +478,7 @@
     color: var(--texto);
 }
 .resultado-reserva::backdrop { background: #203e3566; backdrop-filter: blur(3px); }
+.resultado-reserva[open]:not(:modal) { position: static; margin: 20px auto; }
 .resultado-reserva > span {
     display: grid;
     place-items: center;
@@ -481,7 +500,8 @@
 @media (max-width: 560px) {
     .pasos-reserva { margin: 20px 0; }
     .pasos-reserva li { font-size: 12px; text-align: center; }
-    .botones-reserva { flex-direction: column-reverse; text-align: center; }
+    .botones-reserva { flex-direction: column; text-align: center; }
+    .botones-reserva a { padding-block: 10px; }
     .botones-reserva .accion-reserva { width: 100%; }
     .datos-reserva div { flex-direction: column; gap: 2px; padding: 8px 0; }
     .datos-reserva dd { text-align: left; }
@@ -532,7 +552,7 @@
 .estado-cita[data-estado="COMPLETADA"] { background: #eaf0f6; color: #345772; }
 .tarjeta-cita .info-cita {
     display: grid;
-    grid-template-columns: repeat(3,1fr);
+    grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
     padding: 16px;
     background: var(--suave);
     border-radius: 14px;
@@ -648,6 +668,8 @@
     }
     .lista-historial td[data-etiqueta]::before {
         content: attr(data-etiqueta);
+        white-space: normal;
+        text-align: left;
         color: var(--texto);
         font-weight: 400;
     }
@@ -685,6 +707,7 @@
 .bitacora .estado-cita[data-estado="ERROR"] { background: #fbeae5; color: #913629; }
 .bitacora .estado-cita[data-estado="CANCELADO"] { background: #eef1ef; color: var(--texto); }
 .bitacora small { display: block; }
+.bitacora td:nth-child(2) small { white-space: normal; color: var(--texto); }
 .bitacora td a { padding: 6px 10px; }
 .bitacora td:last-child { white-space: normal; }
 .bitacora td form { display: grid; gap: 4px; justify-items: end; }
@@ -695,7 +718,7 @@
     font: 600 15px/1.5 "Segoe UI", sans-serif;
     text-decoration: underline;
     text-underline-offset: 3px;
-    padding: 4px 0;
+    padding: 8px 0;
     cursor: pointer;
 }
 .bitacora button[value="fallo"] { color: var(--texto); font-weight: 400; font-size: 14px; }
@@ -756,6 +779,7 @@
     cursor: pointer;
 }
 .formulario-perfil :focus-visible { outline: 3px solid var(--verde); outline-offset: 2px; }
+.formulario-perfil [aria-invalid="true"] { border-color: #913629; background: #fff7f3; }
 .formulario-perfil small { display: block; color: #913629; margin-top: 5px; }
 .formulario-perfil .nota-perfil {
     margin-top: 24px;
@@ -770,7 +794,14 @@
 
 .filtro-directorio { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-top: 1.5rem; }
 .filtro-directorio label { font-weight: 600; }
-.filtro-directorio select { width: min(100%, 24rem); border-color: #c8d9cf; }
+.filtro-directorio select { width: min(100%, 24rem); border-color: var(--borde); }
+.filtro-directorio :is(select, button) { min-height: 44px; border-radius: 12px; }
+.filtro-directorio button { padding-inline: 22px; font-weight: 600; }
+@media (max-width: 560px) {
+    .filtro-directorio select { width: 100%; }
+    .filtro-directorio button { flex: 1; }
+    .filtro-directorio a { padding: 10px; }
+}
 .filtro-directorio :focus-visible { outline: 3px solid #3e725e; outline-offset: 3px; }
 .otras-especialidades { display: flex; flex-wrap: wrap; gap: .4rem; }
 .otras-especialidades span { margin-top: .45rem; padding: .25rem .65rem; border-radius: .8rem; color: #315e4d; background: #edf4f0; font-size: .88rem; }

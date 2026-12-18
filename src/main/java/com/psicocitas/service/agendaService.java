@@ -63,6 +63,7 @@ public class agendaService {
         if (fecha == null) fecha = hoy;
         LocalDate inicio = fecha, fin = fecha;
         LocalDate anterior, siguiente;
+        var idioma = org.springframework.context.i18n.LocaleContextHolder.getLocale();
         String titulo;
         switch (vista) {
             case "semana" -> {
@@ -70,20 +71,21 @@ public class agendaService {
                 fin = inicio.plusDays(6);
                 anterior = fecha.minusWeeks(1);
                 siguiente = fecha.plusWeeks(1);
-                titulo = inicio.format(FECHA) + " – " + fin.format(FECHA);
+                titulo = inicio.format(FECHA.withLocale(idioma)) + " – " + fin.format(FECHA.withLocale(idioma));
             }
             case "mes" -> {
                 inicio = fecha.withDayOfMonth(1);
                 fin = fecha.withDayOfMonth(fecha.lengthOfMonth());
                 anterior = fecha.minusMonths(1);
                 siguiente = fecha.plusMonths(1);
-                titulo = fecha.format(DateTimeFormatter.ofPattern("MMMM yyyy", IDIOMA));
+                titulo = fecha.format(DateTimeFormatter.ofPattern("MMMM yyyy", idioma));
             }
             default -> {
                 vista = "dia";
                 anterior = fecha.minusDays(1);
                 siguiente = fecha.plusDays(1);
-                titulo = fecha.format(DateTimeFormatter.ofPattern("EEEE d 'de' MMMM yyyy", IDIOMA));
+                titulo = fecha.format(DateTimeFormatter.ofPattern("en".equals(idioma.getLanguage())
+                        ? "EEEE d MMMM yyyy" : "EEEE d 'de' MMMM yyyy", idioma));
             }
         }
 

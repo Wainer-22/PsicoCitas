@@ -25,6 +25,8 @@ import org.springframework.web.server.ResponseStatusException;
 @RequiredArgsConstructor
 public class especialidadService {
 
+    private final Mensajes textos;
+
     private final especialidadRepository especialidades;
     private final psicologoRepository profesionales;
     private final usuarioRepository usuarios;
@@ -87,7 +89,7 @@ public class especialidadService {
         var especialidad = vigente(anterior.especialidad());
         var perfiles = profesionales.findAllByOrderByUsuario_NombreAscUsuario_ApellidosAscIdPsicologoAsc();
         if (!especialidad.isActivo() || !anterior.equals(opciones(anterior.especialidad(), perfiles))) {
-            throw new IllegalStateException("Las asignaciones cambiaron. Revisa los perfiles antes de guardar.");
+            throw new IllegalStateException(textos.get("mensaje.lasAsignacionesCambiaronRevisaLosPerfiles"));
         }
         // Las principales solo se sustituyen desde Usuarios. No modificar perfiles históricos.
         var editables = new HashMap<Integer, psicologo>();
@@ -98,7 +100,7 @@ public class especialidadService {
             }
         }
         if (!editables.keySet().containsAll(seleccion)) {
-            throw new IllegalArgumentException("Selecciona perfiles activos que no tengan esta especialidad como principal.");
+            throw new IllegalArgumentException(textos.get("mensaje.seleccionaPerfilesActivosQueNoTengan"));
         }
         editables.forEach((id, perfil) -> {
             if (seleccion.contains(id)) {
@@ -119,7 +121,7 @@ public class especialidadService {
     private especialidad vigente(Datos anterior) {
         return especialidades.findById(anterior.id())
                 .filter(e -> Datos.de(e).equals(anterior))
-                .orElseThrow(() -> new IllegalStateException("La especialidad cambió o ya no existe. Revisa el listado."));
+                .orElseThrow(() -> new IllegalStateException(textos.get("mensaje.laEspecialidadCambioOYaNo")));
     }
 
     private String clave(String nombre) {
@@ -134,7 +136,7 @@ public class especialidadService {
         var nombre = clave(datos.getNombre());
         if (especialidades.findAll().stream().anyMatch(e ->
                 !e.getIdEspecialidad().equals(registro.getIdEspecialidad()) && clave(e.getNombre()).equals(nombre))) {
-            throw new IllegalArgumentException("Ya existe una especialidad con ese nombre.");
+            throw new IllegalArgumentException(textos.get("mensaje.yaExisteUnaEspecialidadConEse"));
         }
         registro.setNombre(datos.getNombre());
         registro.setDescripcion(datos.getDescripcion());
@@ -146,7 +148,7 @@ public class especialidadService {
         bloquear(actor);
         var registro = vigente(anterior);
         if (profesionales.existsByEspecialidad_IdEspecialidadOrAdicionales_IdEspecialidad(anterior.id(), anterior.id())) {
-            throw new IllegalStateException("No se puede eliminar una especialidad con psicólogos asociados.");
+            throw new IllegalStateException(textos.get("mensaje.noSePuedeEliminarUnaEspecialidad"));
         }
         especialidades.delete(registro);
         especialidades.flush();

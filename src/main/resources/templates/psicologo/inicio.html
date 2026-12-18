@@ -1,38 +1,38 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{general/fragmentos :: head('Inicio', 'agenda', null)}"></head>
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{general/fragmentos :: head(#{general.inicio}, 'agenda', null)}"></head>
 <body>
 <div class="app">
     <aside th:replace="~{psicologo/fragmentos :: menu('inicio')}"></aside>
     <main id="contenido" tabindex="-1" class="panel-profesional mx-auto w-100">
         <header class="cabecera">
             <p class="especialidad mb-2" th:text="${resumen.especialidad}"></p>
-            <h1 th:text="|¡Hola, ${resumen.nombre}!|"></h1>
-            <p class="fecha" th:text="${#temporals.format(resumen.fecha, 'EEEE d MMMM yyyy', idioma)}"></p>
+            <h1 th:text="#{paciente.saludo(${resumen.nombre})}"></h1>
+            <p class="fecha" th:text="${#temporals.format(resumen.fecha, 'EEEE d MMMM yyyy', #locale)}"></p>
         </header>
-        <section aria-label="Resumen de citas">
+        <section th:aria-label="#{psicologo.resumenDeCitas}">
             <dl class="row g-3 mb-4">
                 <div class="col-6 col-xl-3">
                     <div class="indicador h-100">
-                        <dt>Citas de hoy</dt>
+                        <dt>[[#{psicologo.citasDeHoy}]]</dt>
                         <dd th:text="${resumen.hoy.size()}"></dd>
                     </div>
                 </div>
                 <div class="col-6 col-xl-3">
                     <div class="indicador h-100">
-                        <dt>Próximas</dt>
+                        <dt>[[#{psicologo.proximas}]]</dt>
                         <dd th:text="${resumen.proximas}"></dd>
                     </div>
                 </div>
                 <div class="col-6 col-xl-3">
                     <div class="indicador h-100">
-                        <dt>Realizadas</dt>
+                        <dt>[[#{administrador.realizadas}]]</dt>
                         <dd th:text="${resumen.realizadas}"></dd>
                     </div>
                 </div>
                 <div class="col-6 col-xl-3">
                     <div class="indicador h-100">
-                        <dt>Pendientes de cierre</dt>
+                        <dt>[[#{psicologo.pendientesDeCierre}]]</dt>
                         <dd th:text="${resumen.pendientes}"></dd>
                     </div>
                 </div>
@@ -41,29 +41,29 @@
         <div class="row g-4">
             <div class="col-xl-8">
                 <section class="tarjeta-panel" aria-labelledby="hoy">
-                    <h2 id="hoy">Citas de hoy</h2>
-                    <p class="mb-0 mt-3" th:if="${resumen.hoy.isEmpty()}">No tienes citas para hoy.</p>
+                    <h2 id="hoy">[[#{psicologo.citasDeHoy}]]</h2>
+                    <p class="mb-0 mt-3" th:if="${resumen.hoy.isEmpty()}">[[#{psicologo.noTienesCitasParaHoy}]]</p>
                     <article class="fila-panel" th:each="fila : ${resumen.hoy}" th:with="c=${fila.actual}">
                         <div>
                             <p class="hora-panel mb-1" th:text="|${#temporals.format(c.hora,'HH:mm')} – ${#temporals.format(fila.fin,'HH:mm')}|"></p>
                             <h3 class="h6 mb-1" th:text="|${c.paciente.nombre} ${c.paciente.apellidos}|"></h3>
-                            <span class="modalidad" th:text="${#strings.capitalize(#strings.toLowerCase(c.modalidad))}"></span>
+                            <span class="modalidad" th:text="${@mensajes.etiqueta(c.modalidad)}"></span>
                         </div>
                         <span th:replace="~{psicologo/fragmentos :: estado(${c})}"></span>
-                        <a th:if="${fila.permiteCierre}" th:href="@{/psicologo/estados} + '#cita-' + ${c.idCita}">Registrar resultado</a>
-                        <a th:if="${c.estado == 'COMPLETADA'}" th:href="@{/psicologo/notas/{id}(id=${c.idCita})}">Nota clínica</a>
-                        <a th:if="${!fila.permiteCierre and c.estado != 'COMPLETADA'}" th:href="@{/psicologo/agenda(vista='dia',fecha=${resumen.fecha})}">Ver agenda</a>
+                        <a th:if="${fila.permiteCierre}" th:href="@{/psicologo/estados} + '#cita-' + ${c.idCita}">[[#{psicologo.registrarResultado}]]</a>
+                        <a th:if="${c.estado == 'COMPLETADA'}" th:href="@{/psicologo/notas/{id}(id=${c.idCita})}">[[#{psicologo.notaClinica}]]</a>
+                        <a th:if="${!fila.permiteCierre and c.estado != 'COMPLETADA'}" th:href="@{/psicologo/agenda(vista='dia',fecha=${resumen.fecha})}">[[#{psicologo.verAgenda}]]</a>
                     </article>
                 </section>
             </div>
             <div class="col-xl-4">
                 <section class="tarjeta-panel d-grid gap-3" aria-labelledby="acciones">
-                    <h2 id="acciones">Accesos rápidos</h2>
-                    <a class="btn btn-success" th:href="@{/psicologo/agenda(vista='dia',fecha=${resumen.fecha})}">Ver agenda</a>
-                    <a class="btn btn-outline-success" th:href="@{/psicologo/estados}">Gestionar estados</a>
-                    <a class="btn btn-outline-success" th:href="@{/psicologo/notas}">Notas clínicas</a>
-                    <a class="btn btn-outline-success" th:href="@{/psicologo/disponibilidad}">Configurar disponibilidad</a>
-                    <a class="btn btn-outline-success" th:href="@{/psicologo/bloqueos}">Bloquear fechas</a>
+                    <h2 id="acciones">[[#{administrador.accesosRapidos}]]</h2>
+                    <a class="btn btn-success" th:href="@{/psicologo/agenda(vista='dia',fecha=${resumen.fecha})}">[[#{psicologo.verAgenda}]]</a>
+                    <a class="btn btn-outline-success" th:href="@{/psicologo/estados}">[[#{psicologo.gestionarEstados}]]</a>
+                    <a class="btn btn-outline-success" th:href="@{/psicologo/notas}">[[#{psicologo.notasClinicas}]]</a>
+                    <a class="btn btn-outline-success" th:href="@{/psicologo/disponibilidad}">[[#{psicologo.configurarDisponibilidad}]]</a>
+                    <a class="btn btn-outline-success" th:href="@{/psicologo/bloqueos}">[[#{psicologo.bloquearFechas}]]</a>
                 </section>
             </div>
         </div>

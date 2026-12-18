@@ -1,26 +1,26 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{general/fragmentos :: head('Mi agenda', 'calendario', null)}"></head>
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{general/fragmentos :: head(#{psicologo.miAgenda}, 'calendario', null)}"></head>
 <body>
 <div class="app">
     <aside th:replace="~{psicologo/fragmentos :: menu('agenda')}"></aside>
     <main id="contenido" tabindex="-1" class="panel-profesional mi-agenda mx-auto w-100">
         <header class="cabecera">
             <p class="especialidad mb-1" th:text="${agenda.nombre}"></p>
-            <h1>Mi agenda</h1>
+            <h1>[[#{psicologo.miAgenda}]]</h1>
             <div class="d-flex flex-wrap gap-3 align-items-center justify-content-between my-3">
-                <nav class="btn-group" aria-label="Vista de agenda">
+                <nav class="btn-group" th:aria-label="#{psicologo.vistaDeAgenda}">
                     <a th:each="v : ${ {'dia','semana','mes'} }" class="btn btn-outline-success"
                        th:classappend="${agenda.vista == v ? 'active' : ''}"
                        th:attr="aria-current=${agenda.vista == v ? 'page' : null}"
                        th:href="@{/psicologo/agenda(vista=${v},fecha=${agenda.fecha})}"
-                       th:text="${v == 'dia' ? 'Día' : #strings.capitalize(v)}"></a>
+                       th:text="${v == 'dia' ? #messages.msg('psicologo.dia') : (v == 'mes' ? #messages.msg('agenda.mes') : #messages.msg('agenda.semana'))}"></a>
                 </nav>
                 <form class="d-flex flex-wrap align-items-center gap-2" th:action="@{/psicologo/agenda}" method="get">
                     <input type="hidden" name="vista" th:value="${agenda.vista}">
-                    <label for="fecha">Fecha</label>
+                    <label for="fecha">[[#{general.fecha}]]</label>
                     <input class="form-control w-auto" type="date" id="fecha" name="fecha" th:value="${agenda.fecha}" required>
-                    <button class="btn btn-success" type="submit">Ir</button>
+                    <button class="btn btn-success" type="submit">[[#{psicologo.ir}]]</button>
                 </form>
             </div>
         </header>
@@ -28,10 +28,10 @@
         <section class="papel" aria-labelledby="periodo">
             <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
                 <h2 id="periodo" th:text="${agenda.titulo}"></h2>
-                <nav class="btn-group" aria-label="Cambiar período">
-                    <a class="btn btn-outline-success" th:href="@{/psicologo/agenda(vista=${agenda.vista},fecha=${agenda.anterior})}">Anterior</a>
-                    <a class="btn btn-outline-success" th:href="@{/psicologo/agenda(vista=${agenda.vista})}">Hoy</a>
-                    <a class="btn btn-outline-success" th:href="@{/psicologo/agenda(vista=${agenda.vista},fecha=${agenda.siguiente})}">Siguiente</a>
+                <nav class="btn-group" th:aria-label="#{psicologo.cambiarPeriodo}">
+                    <a class="btn btn-outline-success" th:href="@{/psicologo/agenda(vista=${agenda.vista},fecha=${agenda.anterior})}">[[#{psicologo.anterior}]]</a>
+                    <a class="btn btn-outline-success" th:href="@{/psicologo/agenda(vista=${agenda.vista})}">[[#{psicologo.hoy}]]</a>
+                    <a class="btn btn-outline-success" th:href="@{/psicologo/agenda(vista=${agenda.vista},fecha=${agenda.siguiente})}">[[#{psicologo.siguiente}]]</a>
                 </nav>
             </div>
             <th:block th:if="${agenda.vista == 'dia'}">
@@ -44,8 +44,8 @@
                 <div th:replace="~{psicologo/calendario :: mes}"></div>
             </th:block>
         </section>
-        <ul class="list-unstyled d-flex flex-wrap gap-2 mt-3" aria-label="Leyenda">
-            <li th:each="e : ${estados}" class="clave" th:classappend="${e.name()}" th:text="${e.texto}"></li>
+        <ul class="list-unstyled d-flex flex-wrap gap-2 mt-3" th:aria-label="#{psicologo.leyenda}">
+            <li th:each="e : ${estados}" class="clave" th:classappend="${e.name()}" th:text="${@mensajes.etiqueta(e.texto)}"></li>
         </ul>
     </main>
 </div>

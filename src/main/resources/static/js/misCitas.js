@@ -13,10 +13,3 @@ for (const formulario of document.querySelectorAll(".gestion-citas form[method=p
         formulario.querySelector("button[type=submit]").disabled = true;
     });
 }
-
-const confirmacion = document.querySelector(".resultado-reserva");
-if (confirmacion?.showModal) {
-    confirmacion.removeAttribute("open");
-    confirmacion.showModal();
-    confirmacion.addEventListener("close", () => confirmacion.show());
-}

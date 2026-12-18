@@ -1,7 +1,6 @@
 package com.psicocitas.controller;
 
-import com.psicocitas.domain.cita;
-import com.psicocitas.repository.citaRepository;
+import com.psicocitas.service.Mensajes;
 import com.psicocitas.service.pacienteService;
 import com.psicocitas.service.reservaService;
 import jakarta.servlet.http.HttpSession;
@@ -9,8 +8,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeParseException;
 import java.time.ZoneId;
-import java.util.ArrayList;
-import java.util.Collections;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -26,24 +23,15 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequestMapping("/paciente/citas")
 public class historialController {
 
-    private final citaRepository citaRepository;
+    private final Mensajes textos;
+
     private final reservaService reservaService;
     private final pacienteService pacienteService;
     private static final ZoneId ZONA = ZoneId.of("America/Costa_Rica");
 
     @GetMapping
     public String misCitas(@SessionAttribute Integer idUsuario, Model model) {
-        var paciente = reservaService.obtenerPaciente(idUsuario);
-        var todas = citaRepository.findByIdPacienteOrderByFechaDescHoraDesc(paciente.getIdPaciente());
-        var proximas = new ArrayList<cita>();
-        var ahora = LocalDateTime.now(ZONA);
-        for (var cita : todas) {
-            if (pacienteService.esProxima(cita, ahora)) {
-                proximas.add(cita);
-            }
-        }
-        Collections.reverse(proximas);
-        model.addAttribute("proximas", proximas);
+        model.addAttribute("proximas", pacienteService.getProximas(idUsuario));
         return "paciente/misCitas";
     }
 
@@ -58,7 +46,7 @@ public class historialController {
             var hasta = fin.isBlank() ? null : LocalDate.parse(fin);
             model.addAttribute("historial", pacienteService.getHistorial(idUsuario, desde, hasta));
         } catch (DateTimeParseException e) {
-            model.addAttribute("error", "Introduce fechas válidas para consultar el historial.");
+            model.addAttribute("error", textos.get("mensaje.introduceFechasValidasParaConsultarEl"));
         } catch (IllegalArgumentException e) {
             model.addAttribute("error", e.getMessage());
         }
@@ -86,7 +74,7 @@ public class historialController {
         var paciente = reservaService.obtenerPaciente(idUsuario);
         var actual = reservaService.getCitaPaciente(idCita, paciente.getIdPaciente());
         if (!pacienteService.esProxima(actual, LocalDateTime.now(ZONA))) {
-            atributos.addFlashAttribute("error", "Esta cita ya no se puede cancelar.");
+            atributos.addFlashAttribute("error", textos.get("mensaje.estaCitaYaNoSePuede"));
             return "redirect:/paciente/citas";
         }
         model.addAttribute("cita", actual);
@@ -104,7 +92,7 @@ public class historialController {
         var original = TokenCita.consumir(sesion, "cancelar", idCita, tokenCancelar);
         try {
             reservaService.cancelar(idUsuario, idCita, original, motivo, comentario);
-            atributos.addFlashAttribute("mensaje", "Tu cita se canceló correctamente.");
+            atributos.addFlashAttribute("mensaje", textos.get("mensaje.tuCitaSeCanceloCorrectamente"));
         } catch (IllegalArgumentException e) {
             atributos.addFlashAttribute("error", e.getMessage());
             atributos.addAttribute("idCita", idCita);

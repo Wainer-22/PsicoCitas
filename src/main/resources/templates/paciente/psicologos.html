@@ -1,20 +1,20 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{general/fragmentos :: head('Profesionales de psicología', 'paciente', null)}"></head>
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{general/fragmentos :: head(#{paciente.profesionalesDePsicologia}, 'paciente', null)}"></head>
 <body class="inicio-paciente">
     <header th:replace="~{paciente/fragmentos :: encabezado('psicologos')}"></header>
-    <main class="panel">
-        <h1>Profesionales de psicología</h1>
-        <p>Conoce a los profesionales y consulta sus horarios de atención.</p>
+    <main id="contenido" tabindex="-1" class="panel">
+        <h1>[[#{paciente.profesionalesDePsicologia}]]</h1>
+        <p>[[#{paciente.conoceALosProfesionalesYConsulta}]]</p>
         <form class="filtro-directorio" th:action="@{/paciente/psicologos}" method="get">
-            <label for="idEspecialidad">Especialidad</label>
+            <label for="idEspecialidad">[[#{paciente.especialidad}]]</label>
             <select id="idEspecialidad" class="form-select" name="idEspecialidad">
-                <option value="">Todas las especialidades</option>
+                <option value="">[[#{paciente.todasLasEspecialidades}]]</option>
                 <option th:each="e : ${especialidades}" th:value="${e.idEspecialidad}"
                         th:selected="${e.idEspecialidad == filtro}" th:text="${e.nombre}"></option>
             </select>
-            <button type="submit" class="btn btn-success">Filtrar</button>
-            <a th:if="${filtro != null}" th:href="@{/paciente/psicologos}">Ver todos</a>
+            <button type="submit" class="btn btn-success">[[#{paciente.filtrar}]]</button>
+            <a th:if="${filtro != null}" th:href="@{/paciente/psicologos}">[[#{paciente.verTodos}]]</a>
         </form>
         <section th:replace="~{paciente/fragmentos :: directorio}"></section>
     </main>
